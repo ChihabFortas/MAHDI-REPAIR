@@ -1454,7 +1454,25 @@ Close to go to the next ticket|Fermez pour passer au ticket suivant|أغلق ل�
 Stop|Arrêter|إيقاف
 Default phone number|Téléphone par défaut|رقم الهاتف الافتراضي
 When the customer gives no phone|Quand le client ne donne pas de téléphone|عندما لا يعطي العميل رقم هاتف
-default|par défaut|افتراضي`;
+default|par défaut|افتراضي
+✈️ Telegram|✈️ Telegram|✈️ تيليغرام
+🌐 Online shop|🌐 Boutique en ligne|🌐 المتجر الإلكتروني
+✈️ New Telegram order|✈️ Nouvelle commande Telegram|✈️ طلب جديد من تيليغرام
+Private channel (@name or -100… id)|Canal privé (@nom ou id -100…)|القناة الخاصة (@الاسم أو المعرف -100…)
+Posting hours (shop time)|Heures de publication (heure de la boutique)|ساعات النشر (توقيت المحل)
+Products per post|Produits par publication|عدد المنتجات في كل منشور
+“Few left” from (quantity)|« Presque épuisé » à partir de (quantité)|« كمية قليلة » ابتداءً من (الكمية)
+Stock words and button language|Langue du stock et du bouton|لغة حالة المخزون والزر
+Shop name in posts|Nom de la boutique dans les posts|اسم المحل في المنشورات
+WhatsApp numbers in posts (one per line)|Numéros WhatsApp dans les posts (un par ligne)|أرقام الواتساب في المنشورات (رقم في كل سطر)
+Post template|Modèle de publication|قالب المنشور
+Tag: new product|Étiquette : nouveau produit|الوسم: منتج جديد
+Tag: back in stock|Étiquette : de retour en stock|الوسم: عاد إلى المخزون
+Tag: new price|Étiquette : nouveau prix|الوسم: سعر جديد
+Post automatically|Publier automatiquement|النشر تلقائياً
+🔌 Connect the bot|🔌 Connecter le bot|🔌 ربط البوت
+👁 Preview next post|👁 Aperçu de la prochaine publication|👁 معاينة المنشور التالي
+📣 Post now|📣 Publier maintenant|📣 انشر الآن`;
 const D=new Map();RAW.split('\n').forEach(l=>{const [e,f,a]=l.split('|');D.set(e,{fr:f,ar:a})});
 const PAT=[[/^(\d+) in stock( · .*)?$/,'$1 en stock$2','$1 في المخزون$2'],[/^Out of stock( · .*)?$/,'Rupture de stock$1','نفد من المخزون$1'],[/^(\d+) available$/,'$1 disponible(s)','$1 متوفر'],[/^Held \((\d+)\)$/,'En attente ($1)','معلّق ($1)'],[/^(\d+) items$/,'$1 articles','$1 عنصر'],[/^Quote total: (.*)$/,'Total du devis : $1','إجمالي العرض: $1'],[/^Total: (.*)$/,'Total : $1','المجموع: $1'],[/^(.*) \(late\)$/,'$1 (en retard)','$1 (متأخر)'],[/^Quote (.+)$/,'Devis $1','عرض $1'],[/^Clocked out · (.*) worked$/,'Parti · $1 travaillées','تم الانصراف · عمل $1'],[/^On break since (.*)$/,'En pause depuis $1','في استراحة منذ $1'],[/^Working since (.*) · (.*)$/,'Au travail depuis $1 · $2','يعمل منذ $1 · $2'],[/^Camera not available: (.*)$/,'Caméra indisponible : $1','الكاميرا غير متاحة: $1'],[/^Could not complete the hand-over: (.*)$/,'Impossible de terminer la remise : $1','تعذّر إتمام التسليم: $1'],[/^Print failed: (.*)$/,'Échec de l’impression : $1','فشلت الطباعة: $1'],[/^Role: (.*)$/,'Rôle : $1','الدور: $1'],[/^User: (.*)$/,'Utilisateur : $1','المستخدم: $1'],[/^(.*) – repair tracking$/,'$1 – suivi des réparations','$1 – تتبع الإصلاح']];
 export function t(s){if(S.lang==='en')return s;const k=String(s).trim();if(!k)return s;const e=D.get(k);if(e&&e[S.lang])return String(s).replace(k,()=>e[S.lang]);

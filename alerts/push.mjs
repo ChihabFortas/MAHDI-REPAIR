@@ -7,8 +7,9 @@ const {default:admin}=await import('firebase-admin');admin.initializeApp({creden
 const st=(await db.doc('settings/pushState').get()).data()||{},since=st.lastRun||now-10*60000;
 const get=async q=>(await q.get()).docs.map(d=>({...d.data(),id:d.id})),ts=m=>admin.firestore.Timestamp.fromMillis(m);
 const [tickets,orders,needs,tokens]=await Promise.all([get(db.collection('tickets').where('updatedAt','>',ts(since))),get(db.collection('orders').where('createdAt','>',ts(since))),get(db.collection('partNeeds').where('createdAt','>',ts(since))),get(db.collection('fcmTokens'))]);
+const requests=await get(db.collection('b2b').where('createdAt','>',ts(since))).catch(()=>[]);
 let sent=0;
-for(const p of buildPushes({tickets,orders,needs,sinceMs:since})){
+for(const p of buildPushes({tickets,orders,needs,requests,sinceMs:since})){
  const mark=db.doc('pushSent/'+p.key);try{await mark.create({at:now})}catch(e){continue} // already sent
  const T=targets(p,tokens);if(!T.length)continue;
  const r=await admin.messaging().sendEachForMulticast({tokens:T.map(x=>x.id),notification:{title:p.title,body:p.body},data:{href:p.href},android:{priority:'high',notification:{channelId:'default'}},apns:{payload:{aps:{sound:'default'}}}});
