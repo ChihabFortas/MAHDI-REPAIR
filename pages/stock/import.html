@@ -3,7 +3,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>#tabs{display:none!important}main{max-width:1300px!important}
 .stp{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}.stp span{padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-size:13.5px;color:var(--mut)}.stp span.on{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:700}.stp span.dn{color:var(--ink)}
-.pn[hidden]{display:none}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.opt{display:grid;gap:4px;margin-bottom:12px}.opt label{font-weight:700;margin:0}.opt small{color:var(--mut)}
+.pn[hidden]{display:none}.tpl{display:flex;gap:12px;align-items:center;flex-wrap:wrap;border:1px dashed var(--ac);border-radius:12px;padding:10px 12px;margin:0 0 12px;background:color-mix(in srgb,var(--ac) 6%,transparent)}.tpl span{flex:1 1 320px}.tpl button{flex:0 0 auto}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.opt{display:grid;gap:4px;margin-bottom:12px}.opt label{font-weight:700;margin:0}.opt small{color:var(--mut)}
 .rad{display:flex;gap:8px;flex-wrap:wrap}.rad label{display:flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-weight:600;cursor:pointer;background:var(--card)}.rad input{width:auto}.rad label.on{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 12%,var(--card))}
 .tw{overflow:auto;max-height:340px;border:1px solid var(--line);border-radius:10px;background:var(--card)}table.t2{border-collapse:collapse;font-size:13px;min-width:100%}.t2 th,.t2 td{padding:6px 9px;border-bottom:1px solid var(--line);border-inline-end:1px solid var(--line);white-space:nowrap;text-align:start;max-width:260px;overflow:hidden;text-overflow:ellipsis}.t2 th{position:sticky;top:0;background:color-mix(in srgb,var(--ac) 12%,var(--card));z-index:1}.t2 th b{display:block;color:var(--ac);font-size:15px}
 .mp td input[type=number]{width:70px;text-align:center;font-weight:700}.mp td select{min-width:200px}.mp .rq{color:#dc2626}.mp td.sm{color:var(--mut);max-width:340px}
@@ -17,6 +17,7 @@
 <!-- STEP 1 -->
 <section class="pn card" id="p1"><div class="two"><div class="opt"><label>1. What are you importing?</label><div class="rad" id="rt"><label class="on"><input type="radio" name="tg" value="products" checked>🎧 Accessories &amp; products</label><label><input type="radio" name="tg" value="parts">📱 Repair parts (phone models)</label></div><small>Accessories live in "products"; repair parts need a phone model and type.</small></div>
  <div class="opt"><label>2. Choose the file (.xlsx, .xls, .csv)</label><input type="file" id="fi" accept=".csv,.txt,.xlsx,.xls"><small id="fn"></small></div></div>
+<div class="tpl"><span>📄 <b>No file ready?</b> Download the template, paste your products from PME Pro (or any list) under the column titles, save, and choose it above. Columns are recognised automatically; the example lines are skipped.</span><button type="button" id="tpl" class="p">⬇ Download the template (Excel)</button></div>
  <div class="two" id="shw" hidden><div class="opt"><label>Sheet</label><select id="sh"></select></div><div class="opt"><label>First row</label><div class="rad" id="rh"><label class="on"><input type="radio" name="hd" value="1" checked>Column titles</label><label><input type="radio" name="hd" value="0">Already data</label></div></div></div>
  <div id="pv" hidden><b>Preview</b> <small id="pvn" style="color:var(--mut)"></small><div class="tw" id="pvt" style="margin-top:6px"></div></div>
  <div class="nv2"><span></span><button class="p" id="n1" disabled>Next: match columns →</button></div></section>
@@ -74,14 +75,34 @@ $('fi').onchange=async e=>{const f=e.target.files[0];if(!f)return;fileName=f.nam
   else{const buf=await f.arrayBuffer();let t=new TextDecoder('utf-8').decode(buf);if(t.includes('\ufffd'))t=new TextDecoder('windows-1252').decode(buf);t=t.replace(/^\ufeff/,'');book={csv:parseCSV(t)};$('shw').hidden=true;load()}}
  catch(x){alert('Could not read the file: '+x.message)}};
 $('sh').onchange=load;
+/* ---------- downloadable template: column titles match Auto-detect (French, like PME Pro exports) ---------- */
+const TPL_HEAD=['Code','Désignation','Famille / Modèle','Marque','Quantité','Stock min','Prix achat','Prix gros','Prix réparation','Prix vente','Emplacement','Type pièce','Qualité','Fournisseur','Autre code (alias)'];
+const TPL_ROWS=[['EXEMPLE-1','Écran Samsung Galaxy A12 OLED','Galaxy A12','Samsung',10,2,1200,1650,1800,2500,'A-03','LCD','Original','',''],
+ ['EXEMPLE-2','Batterie iPhone 11','iPhone 11','Apple',5,2,1500,2100,2300,3200,'B-01','Batterie','Copie AAA','',''],
+ ['EXEMPLE-3','Chargeur rapide 20W USB-C','Chargeurs','Baseus',25,5,600,900,'',1400,'C-10','','','','6970000000011']];
+const TPL_HELP=[['Modèle de catalogue produits — mode d’emploi'],[''],
+ ['1. Dans PME Pro, exportez la liste des articles vers Excel (Articles → Exporter / Imprimer → Excel).'],
+ ['2. Copiez chaque colonne de PME Pro sous le titre correspondant de la feuille « Produits » (Référence → Code, Désignation → Désignation, Famille → Famille / Modèle, Stock → Quantité, PA → Prix achat, PV1 → Prix vente, PV2 → Prix gros…).'],
+ ['3. Seule la colonne Désignation est obligatoire. Laissez vide ce que vous n’avez pas.'],
+ ['4. Pièces de réparation : mettez le modèle de téléphone dans « Famille / Modèle » et le type (LCD, Batterie, Connecteur…) dans « Type pièce ».'],
+ ['5. Les lignes dont le code commence par EXEMPLE- ne sont jamais importées : vous pouvez les laisser ou les supprimer.'],
+ ['6. Enregistrez, puis dans l’app : Stock → Import products → choisissez le fichier. Les colonnes sont reconnues automatiquement ; vérifiez l’aperçu avant d’enregistrer.'],
+ [''],['Astuce : vous pouvez aussi importer directement le fichier exporté par PME Pro — l’app reconnaît Référence, Désignation, Famille, Stock, PA, PV1, PV2…']];
+function downloadTemplate(){const name='modele-catalogue-produits';
+ if(window.XLSX){const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet([TPL_HEAD,...TPL_ROWS]);ws['!cols']=TPL_HEAD.map((h,i)=>({wch:i===1?34:Math.max(12,h.length+3)}));ws['!freeze']={xSplit:0,ySplit:1};
+  XLSX.utils.book_append_sheet(wb,ws,'Produits');const wh=XLSX.utils.aoa_to_sheet(TPL_HELP);wh['!cols']=[{wch:140}];XLSX.utils.book_append_sheet(wb,wh,'Mode d’emploi');XLSX.writeFile(wb,name+'.xlsx');return}
+ /* no Excel library (offline): a CSV that Excel opens too */
+ const q=v=>{const s=String(v??'');return /[;"\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s},csv='\ufeff'+[TPL_HEAD,...TPL_ROWS].map(r=>r.map(q).join(';')).join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=name+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+$('tpl').onclick=downloadTemplate;
 function load(){if(!book)return;let r=book.csv||XLSX.utils.sheet_to_json(book.Sheets[book.SheetNames[+$('sh').value||0]],{header:1,defval:'',raw:true});
- r=r.map(x=>x.map(c=>c instanceof Date?c.toISOString().slice(0,10):c)).filter(x=>x.some(c=>!blank(c)));rows=r;const w=Math.max(0,...r.slice(0,200).map(x=>x.length));rows=r.map(x=>{const y=x.slice();while(y.length<w)y.push('');return y});
+ r=r.map(x=>x.map(c=>c instanceof Date?c.toISOString().slice(0,10):c)).filter(x=>x.some(c=>!blank(c))&&!x.some(c=>/^EXEMPLE-/i.test(String(c).trim())));/* template example lines are never imported */rows=r;const w=Math.max(0,...r.slice(0,200).map(x=>x.length));rows=r.map(x=>{const y=x.slice();while(y.length<w)y.push('');return y});
  $('pv').hidden=!rows.length;$('n1').disabled=!rows.length;$('pvn').textContent=rows.length?`${rows.length-(header?1:0)} data lines, ${w} columns`:'';$('pvt').innerHTML=tbl(rows.slice(0,8),w,true);autoDetect(true)}
 function tbl(r,w,head){const hd='<tr>'+Array.from({length:w},(_,i)=>`<th><b>${i+1}</b>${header&&rows[0]?esc(String(rows[0][i]??'')):''}</th>`).join('')+'</tr>',body=r.slice(header&&head?1:0).map(x=>'<tr>'+Array.from({length:w},(_,i)=>`<td>${esc(String(x[i]??''))}</td>`).join('')+'</tr>').join('');return `<table class="t2"><thead>${hd}</thead><tbody>${body}</tbody></table>`}
 $('n1').onclick=()=>{mapUI();go(2)};
 /* ---------- step 2: mapping ---------- */
 const heads=()=>header?rows[0]:rows[0].map((_,i)=>'');const W=()=>rows[0]?rows[0].length:0;
-function autoDetect(silent){MAP={};const hs=heads().map(nm),used=new Set(),order=['sku','name','qty','buy','wholesale','repair','normal','brand','model','location','supplier','quality','type','aliases'];
+function autoDetect(silent){MAP={};const hs=heads().map(nm),used=new Set(),order=['sku','name','qty','minQty','buy','wholesale','repair','normal','brand','model','location','supplier','quality','type','aliases'];
  if(header)order.forEach(f=>{let best=-1,bs=0;hs.forEach((h,i)=>{if(!h||used.has(i))return;KW[f].forEach(k=>{const kk=nm(k),s=h===kk?3:(` ${h} `.includes(` ${kk} `)?2:(kk.length>3&&h.includes(kk)?1:0));if(s>bs){bs=s;best=i}})});if(best>=0&&bs>=2||(best>=0&&bs>=1&&f==='name')){MAP[f]=best+1;used.add(best)}});
  if(!silent||step===2)mapUI()}
 $('ad').onclick=()=>autoDetect(false);

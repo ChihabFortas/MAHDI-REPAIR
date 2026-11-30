@@ -40,6 +40,10 @@ Run `node scripts/checklinks.mjs` to check every path.
 
 # Changelog
 
+## Product import template
+- **Stock → Import products → ⬇ Download the template (Excel)**: `modele-catalogue-produits.xlsx` with French column titles (Code, Désignation, Famille / Modèle, Marque, Quantité, Stock min, Prix achat, Prix gros, Prix réparation, Prix vente, Emplacement, Type pièce, Qualité, Fournisseur, Autre code) that Auto-detect matches, 3 example lines (code `EXEMPLE-…`, never imported) and a *Mode d’emploi* sheet for copying a PME Pro list. Offline it downloads a CSV instead.
+- Auto-detect now also fills *Minimum stock*.
+- Test: `node tests/import-template.test.cjs` (needs `npm i xlsx@0.18.5`).
 ## Technician list, screen protector card, ticket defaults kept
 - **Admin panel → Technician list**: every name shown in the Technician lists (tickets, quotes, dashboard, technician board) with the staff login behind it, its open tickets, **Login active**, **Show in ticket lists** and the role. Switching off *Show in ticket lists* hides an old name without deleting the login or touching past tickets (`technicians/{uid}.hidden`). Names whose login was deleted are removed automatically.
 - New ticket: the screen protector choice is now a large card with an on/off switch (orange and pulsing until chosen, green when on); tap anywhere on it.
