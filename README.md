@@ -40,6 +40,11 @@ Run `node scripts/checklinks.mjs` to check every path.
 
 # Changelog
 
+## Device lock on repair tickets
+- New ticket → **Device lock**: *No lock*, *Pattern*, *PIN (numbers)* or *Password*. A pattern is drawn on 3×3 dots with the mouse, a finger or a pen (dots you jump over are added, like on a phone) and can be redrawn.
+- The ticket list and the **technician board** show a 🔒 button on tickets with a lock: it replays the pattern as a small looping animation (dot by dot, with the order 1→4→7…) or shows the PIN / password. Each look is written to the audit log (`ticket.lock.view`).
+- Stored on the ticket as `lock: {type, value}` (pattern = dot order 0–8, row by row). It is never printed on the receipt or sent to the public tracking page; technicians only see the lock of tickets assigned to them (database rules).
+- Code: `js/lock.js`. Test: `node tests/reception.test.cjs` (draws a pattern with the mouse).
 ## Telegram: wholesale bot + private channel
 - **Bot** (for approved wholesale clients only): the client presses *Start* and shares their phone; it is matched with **Wholesale clients**. An unknown number becomes a request there (✈️ badge) for you to approve, and the client is told in Telegram when it is approved. Clients type a product or model to search (French/Arabic/English words, *écran = lcd = شاشة*), `/compat <model>` for compatible parts, see **their** price list and discount, and the stock as 🟢 in stock / 🟠 few left / 🔴 out of stock (never the quantity). Cart ➕/➖ → pickup or delivery (address) → summary with delivery fee → confirm. Payment: cash on delivery / at pickup.
 - **Orders**: a Telegram order is a normal order (`channel: 'telegram'`, code `TG-…`) in **Online orders → ✈️ Telegram** (separate tab, same buttons, same stock handling). You get the “✈️ New Telegram order” notification. Each status change (confirmed, preparing, sent + tracking number, delivered, cancelled) and the message to the customer are sent to the client in Telegram.

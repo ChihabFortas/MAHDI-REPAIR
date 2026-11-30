@@ -16,7 +16,7 @@ const SEED={users:{'u-admin':{role:'admin',active:true,name:'Test admin'}},
   T('RD-AAAA02','Karim','Haddad','0555123456','iPhone 11','Battery','returned','2026-09-01',{customerId:'C-KARIM'}),
   T('RD-BBBB01','Amina','Belkacem','0661234567','Redmi Note 10','Charging port','received','2026-11-20'),
   T('RD-BBBB02','Yanis','Cherif','0770112233','Galaxy S21','Screen','diagnose','2026-11-21'),
-  T('RD-BBBB03','Sara','Mansouri','0550998877','Oppo A74','Camera','repair','2026-11-22'),
+  T('RD-BBBB03','Sara','Mansouri','0550998877','Oppo A74','Camera','repair','2026-11-22',{lock:{type:'pattern',value:'2-4-6-7-8'}}),
   T('RD-BBBB04','Walid','Ziani','0699887766','iPhone 12','Face ID','received','2026-11-23'),
   T('RD-BBBB05','Lina','Saadi','0541122334','Huawei P30','Speaker','waiting_parts','2026-11-24')])};
 let failures=0;const check=(ok,msg)=>{console.log((ok?'✓ ':'✗ ')+msg);if(!ok)failures++};
@@ -70,5 +70,32 @@ let failures=0;const check=(ok,msg)=>{console.log((ok?'✓ ':'✗ ')+msg);if(!ok
  await f.fill('#s','');await f.evaluate(()=>document.getElementById('nw').click());await f.fill('#ffn','Omar');await f.fill('#fph','0790123456');await f.fill('#fprob','Battery');await f.press('#fprob','Enter');
  const b2=Object.keys((await DB()).tickets);await f.click('#sv');await page.waitForTimeout(900);db=await DB();
  const ok=Object.keys(db.tickets).find(k=>!b2.includes(k));check(ok&&db.tickets[ok].noPhone===false&&!!db.tickets[ok].customerId&&db.trackingPhone&&db.trackingPhone['0790123456'],'a real phone still creates a client file and phone tracking');
+ // ---- 4. device lock: draw a pattern, type a PIN, see them again ----
+ await f.fill('#s','');await f.evaluate(()=>document.getElementById('nw').click());await f.fill('#ffn','Yasmine');await f.fill('#fph','0551002003');await f.fill('#fprob','Screen');await f.press('#fprob','Enter');
+ await f.selectOption('#flock .lk-t','pattern');const pad=await f.$('#flock .lk-pad');await pad.scrollIntoViewIfNeeded();const bb=await pad.boundingBox(),P=i=>[bb.x+bb.width*[25,75,125][i%3]/150,bb.y+bb.height*[25,75,125][Math.floor(i/3)]/150];
+ // finger/mouse path: top-left dot → bottom-left (crosses the middle-left dot) → bottom-right (crosses bottom-middle)
+ await page.mouse.move(...P(0));await page.mouse.down();for(const [a,b] of [[0,6],[6,8]])for(let k=1;k<=12;k++){const [x1,y1]=P(a),[x2,y2]=P(b);await page.mouse.move(x1+(x2-x1)*k/12,y1+(y2-y1)*k/12)}await page.mouse.up();
+ check((await f.textContent('#flock .lk-h')).includes('1 → 4 → 7 → 8 → 9'),'pattern drawn with the mouse; dots jumped over are added like on a phone (1 → 4 → 7 → 8 → 9)');
+ await page.screenshot({path:path.join(OUT,'6-ticket-draw-pattern.png')});
+ const b4=Object.keys((await DB()).tickets);await f.click('#sv');await page.waitForTimeout(900);db=await DB();const lk=Object.keys(db.tickets).find(k=>!b4.includes(k));
+ check(lk&&db.tickets[lk].lock&&db.tickets[lk].lock.type==='pattern'&&db.tickets[lk].lock.value==='0-3-6-7-8','pattern saved on the ticket');
+ check(!(db.tracking&&db.tracking[lk]&&'lock' in db.tracking[lk]),'the lock is not copied to the public tracking page');
+ await f.fill('#s','Yasmine');await page.waitForTimeout(300);await f.click(`[data-lk="${lk}"]`);await page.waitForTimeout(1700);
+ check(await f.$eval('dialog.lk-dlg[open]',d=>d.querySelectorAll('.d.on').length>0&&d.textContent.includes('1 → 4 → 7 → 8 → 9')),'🔒 Pattern button replays the pattern as a small animation');
+ await page.screenshot({path:path.join(OUT,'7-pattern-replay.png')});await f.click('dialog.lk-dlg button');
+ await f.click(`[data-e="${lk}"]`);await page.waitForTimeout(300);check(await f.$eval('#flock .lk-h',e=>e.textContent.includes('1 → 4 → 7 → 8 → 9')),'opening the ticket again shows the saved pattern');
+ await f.selectOption('#flock .lk-t','pin');await f.fill('#flock .lk-i','12a34');check((await f.inputValue('#flock .lk-i'))==='1234','PIN field keeps numbers only');
+ await f.click('#sv');await page.waitForTimeout(800);db=await DB();check(db.tickets[lk].lock.type==='pin'&&db.tickets[lk].lock.value==='1234','PIN saved');
+ await f.click(`[data-lk="${lk}"]`);await page.waitForTimeout(200);check((await f.textContent('dialog.lk-dlg[open] .lk-code'))==='1234','🔒 PIN button shows the code');await f.click('dialog.lk-dlg button');
+ await f.click(`[data-e="${lk}"]`);await f.selectOption('#flock .lk-t','password');await f.click('#sv');await page.waitForTimeout(300);
+ check(await f.isVisible('#dlg'),'choosing Password without typing it does not save (asks for it)');
+ await f.evaluate(()=>document.getElementById('dlg').close());
+ // technician board: the technician sees the same lock on the ticket card
+ db=await DB();await page.goto(BASE+'app.html?board=1#technician.html');let tf;for(let i=0;i<60&&!tf;i++){tf=page.frames().find(x=>/\/pages\/repairs\/technician\.html/.test(x.url()));if(tf&&!(await tf.$('.tk').catch(()=>null)))tf=null;if(!tf)await page.waitForTimeout(250)}
+ if(!tf)throw new Error('technician board did not load');
+ check(!!(await tf.$('[data-lk="RD-BBBB03"]')),'technician board: the ticket card has the 🔒 button');
+ await tf.click('[data-lk="RD-BBBB03"]');await page.waitForTimeout(1500);
+ check(await tf.$eval('dialog.lk-dlg[open]',d=>d.querySelectorAll('.d.on').length>0),'technician sees the pattern replayed');
+ await page.screenshot({path:path.join(OUT,'8-technician-lock.png')});
  check(!errs.length,'no JavaScript errors'+(errs.length?': '+errs.join(' | '):''));
  await b.close();console.log(failures?`\n${failures} check(s) FAILED`:'\nAll checks passed');process.exit(failures?1:0)})().catch(e=>{console.error('ERROR',e.message);process.exit(2)});
