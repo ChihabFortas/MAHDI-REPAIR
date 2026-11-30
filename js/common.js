@@ -75,7 +75,7 @@ function nav(){document.querySelectorAll('header button[onclick]').forEach(b=>{c
 let it;function idle(){if(window.self!==window.top)return;const r=()=>{clearTimeout(it);const mn=S.idleMin!==undefined&&S.idleMin!==''&&S.idleMin!==null?+S.idleMin:(IDLE_MINUTES||30);if(mn>0)it=setTimeout(()=>signOut(auth),mn*6e4)};['click','keydown','mousemove','touchstart'].forEach(e=>addEventListener(e,r,{passive:true}));r()}
 /* Per-user settings: pulled from the account once per browser tab, pushed after every "Save" */
 let _pt=null;
-async function syncPrefs(u){const ref=doc(db,'userPrefs',u.uid),push=()=>{clearTimeout(_pt);_pt=setTimeout(()=>setDoc(ref,{prefs:JSON.parse(JSON.stringify(S)),updatedAt:serverTimestamp(),by:u.email||''}).catch(()=>{}),400)};
+async function syncPrefs(u){const ref=doc(db,'userPrefs',u.uid),push=()=>{clearTimeout(_pt);_pt=setTimeout(()=>setDoc(ref,{prefs:JSON.parse(JSON.stringify(S)),updatedAt:serverTimestamp(),by:u.email||''},{merge:true}).catch(()=>{}),400)};
  onSave(push);let k='';try{k=sessionStorage.getItem('rd_prefs_uid')}catch(_){}if(k===u.uid)return false;
  try{const s=await Promise.race([getDoc(ref),new Promise((_,j)=>setTimeout(j,4000))]);try{sessionStorage.setItem('rd_prefs_uid',u.uid)}catch(_){}
   if(s.exists()&&s.data().prefs){if(adopt(s.data().prefs)){location.reload();return true}}else push()}catch(e){}

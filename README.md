@@ -44,6 +44,11 @@ Run `node scripts/checklinks.mjs` to check every path.
 - **Stock → Import products → ⬇ Download the template (Excel)**: `modele-catalogue-produits.xlsx` with French column titles (Code, Désignation, Famille / Modèle, Marque, Quantité, Stock min, Prix achat, Prix gros, Prix réparation, Prix vente, Emplacement, Type pièce, Qualité, Fournisseur, Autre code) that Auto-detect matches, 3 example lines (code `EXEMPLE-…`, never imported) and a *Mode d’emploi* sheet for copying a PME Pro list. Offline it downloads a CSV instead.
 - Auto-detect now also fills *Minimum stock*.
 - Test: `node tests/import-template.test.cjs` (needs `npm i xlsx@0.18.5`).
+## Technician list, screen protector card, ticket defaults kept
+- **Admin panel → Technician list**: every name shown in the Technician lists (tickets, quotes, dashboard, technician board) with the staff login behind it, its open tickets, **Login active**, **Show in ticket lists** and the role. Switching off *Show in ticket lists* hides an old name without deleting the login or touching past tickets (`technicians/{uid}.hidden`). Names whose login was deleted are removed automatically.
+- New ticket: the screen protector choice is now a large card with an on/off switch (orange and pulsing until chosen, green when on); tap anywhere on it.
+- Ticket defaults (⚙ Defaults) are saved on the user's account in their own field (`userPrefs/{uid}.tkDef`), so saving another setting or updating the app no longer resets them. Defaults saved the old way are moved there automatically.
+- Tests: `node tests/technician-list.test.cjs`, `node tests/reception.test.cjs`.
 
 ## Device lock on repair tickets
 - New ticket → **Device lock**: *No lock*, *Pattern*, *PIN (numbers)* or *Password*. A pattern is drawn on 3×3 dots with the mouse, a finger or a pen (dots you jump over are added, like on a phone) and can be redrawn.
