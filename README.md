@@ -40,6 +40,12 @@ Run `node scripts/checklinks.mjs` to check every path.
 
 # Changelog
 
+## Device lock on repair tickets
+- New ticket → **Device lock**: *No lock*, *Pattern*, *PIN (numbers)* or *Password*. A pattern is drawn on 3×3 dots with the mouse, a finger or a pen (dots you jump over are added, like on a phone) and can be redrawn.
+- The ticket list and the **technician board** show a 🔒 button on tickets with a lock: it replays the pattern as a small looping animation (dot by dot, with the order 1→4→7…) or shows the PIN / password. Each look is written to the audit log (`ticket.lock.view`).
+- Stored on the ticket as `lock: {type, value}` (pattern = dot order 0–8, row by row). It is never printed on the receipt or sent to the public tracking page; technicians only see the lock of tickets assigned to them (database rules).
+- Code: `js/lock.js`. Test: `node tests/reception.test.cjs` (draws a pattern with the mouse).
+
 ## Reception: several tickets at once, default phone
 - **☑ Select** on the reception desk shows a checkbox on every ticket (Shift-click ticks a range, the header box or **Select all** ticks the whole list). Choose an action and press **Set**: change status, assign technician, change urgency, print receipts or labels, delete (manager), or **hand over one after another** (closing the hand over window opens the next ticket; **Stop** ends it).
 - **Default phone number** in ⚙ Defaults of the new ticket: when the customer gives no phone, leave it empty and the default is used. Such tickets are marked `noPhone`: no client file, no loyalty, no WhatsApp/SMS button, and they are not listed on the public tracking page under that number.
