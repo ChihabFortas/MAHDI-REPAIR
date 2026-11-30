@@ -41,6 +41,15 @@ let failures=0;const check=(ok,msg)=>{console.log((ok?'✓ ':'✗ ')+msg);if(!ok
  for(let i=0;i<20;i++){const y=await f.$('dialog[open] button:has-text("Set")')||await page.$('dialog[open] button:has-text("Set")');if(y){await y.click();break}await page.waitForTimeout(150)}
  await page.waitForTimeout(800);let db=await f.evaluate(()=>window.__DB.tickets);
  check(db['RD-000001'].status==='repair'&&db['RD-000003'].status==='ready','bulk: Diagnose → Repair done, Ready ticket not sent back');
+ // after diagnosis the device goes back without repair: button → reason → then Hand over
+ for(const fx of [f,page.mainFrame()]){const ok=await fx.$('dialog.appdlg[open] button');if(ok)await ok.click()}/* close the "some tickets were not changed" message */
+ await f.click('#bks');await page.waitForTimeout(200);
+ check(!(await f.$('[data-nrb="RD-000003"]')),'Ready ticket has no "Return without repair" button');
+ await f.click('[data-nrb="RD-000002"]');check(await f.isVisible('#nrd'),'↩ Return without repair opens the reason window');
+ await f.selectOption('#nrf [name=reason]','unrepairable');await f.fill('#nrf [name=note]','Motherboard dead');await page.screenshot({path:path.join(OUT,'13-return-without-repair.png')});
+ await f.click('#nrf button.p');await page.waitForTimeout(500);db=await f.evaluate(()=>window.__DB.tickets['RD-000002']);
+ check(db.status==='no_repair'&&db.noRepair.reason==='unrepairable'&&db.noRepair.note==='Motherboard dead','saved as Return without repair, reason "Cannot be repaired" + note');
+ check(!!(await f.$('[data-ho="RD-000002"]'))&&!!(await f.$eval('[data-s="RD-000002"]',s=>s.disabled)),'then only Hand over can give the device back (menu locked)');
  check(page.errs.length===0,'no JavaScript errors'+(page.errs.length?': '+page.errs.join(' | '):''));
  await page.context().close();
  // ---- manager: may step back to fix a mistake, still never to Returned ----
