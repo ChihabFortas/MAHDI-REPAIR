@@ -40,6 +40,11 @@ Run `node scripts/checklinks.mjs` to check every path.
 
 # Changelog
 
+## Repair status: forward only, Returned only through Hand over
+- At reception the status menu only moves a ticket forward (Reception → Diagnose → Waiting approval → Waiting parts → Repair → Ready for pickup). **Returned** is never offered: it is set only by **Hand over** (payment and customer). *Return without repair* keeps its own button (reason). Ready / returned / returned-without-repair tickets have a locked menu; a ready ticket shows “Next: Hand over”.
+- Managers and admins may move a ticket back to fix a mistake, never to Returned. The bulk “Change status” follows the same rules and lists the tickets it skipped.
+- Test: `node tests/status-rules.test.cjs`.
+
 ## Device lock on repair tickets
 - New ticket → **Device lock**: *No lock*, *Pattern*, *PIN (numbers)* or *Password*. A pattern is drawn on 3×3 dots with the mouse, a finger or a pen (dots you jump over are added, like on a phone) and can be redrawn.
 - The ticket list and the **technician board** show a 🔒 button on tickets with a lock: it replays the pattern as a small looping animation (dot by dot, with the order 1→4→7…) or shows the PIN / password. Each look is written to the audit log (`ticket.lock.view`).

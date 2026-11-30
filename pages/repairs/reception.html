@@ -17,7 +17,7 @@ input,select,textarea{font:inherit;padding:9px 10px;border:1px solid var(--line)
 .tbl{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow-x:auto}
 table{width:100%;border-collapse:collapse;min-width:820px}th,td{padding:10px 12px;text-align:start;border-bottom:1px solid var(--line);vertical-align:middle}
 th{font-size:13px;color:var(--mut);font-weight:600;background:#f7f9fa}tr:last-child td{border:0}tr.late td:nth-child(6){color:var(--bad);font-weight:600}
-td select{padding:5px;width:auto;border-left:4px solid var(--c)}.acts{display:flex;gap:6px}.ck-c{display:none;width:34px}.selm .ck-c{display:table-cell}.ck-c input{width:18px;height:18px;margin:0;cursor:pointer}tr.pk td{background:color-mix(in srgb,var(--ac) 10%,transparent)}.bk-t.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+td select{padding:5px;width:auto;border-left:4px solid var(--c)}.acts{display:flex;gap:6px}.ho-h{color:#16a34a;font-weight:700;white-space:nowrap}td select:disabled{opacity:.85;cursor:not-allowed}.ck-c{display:none;width:34px}.selm .ck-c{display:table-cell}.ck-c input{width:18px;height:18px;margin:0;cursor:pointer}tr.pk td{background:color-mix(in srgb,var(--ac) 10%,transparent)}.bk-t.on{background:var(--ac);color:#fff;border-color:var(--ac)}
 .bk-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;position:sticky;top:64px;z-index:4;background:var(--card);border:1px solid var(--ac);border-radius:12px;padding:8px 12px;margin:0 0 10px;box-shadow:0 6px 20px #0002}.bk-bar[hidden]{display:none}.bk-bar select{width:auto;min-width:150px}.bk-sp{flex:1}.acts button{padding:5px 9px;font-size:13px}.empty{padding:30px;text-align:center;color:var(--mut)}
 dialog{border:0;border-radius:14px;padding:0;width:min(560px,96vw)}dialog::backdrop{background:#0008}
 form.m{padding:20px;display:grid;grid-template-columns:1fr 1fr;gap:12px}form.m h2{grid-column:1/-1;margin:0}.w{grid-column:1/-1}
@@ -186,7 +186,7 @@ $('bks').onclick=()=>{selM=!selM;if(!selM)SEL.clear();LASTI=-1;render()};
 $('bkall').onclick=()=>{VIS.forEach(c=>SEL.add(c));render()};$('bkclr').onclick=()=>{SEL.clear();LASTI=-1;render()};
 $('bkh').onclick=()=>{const all=VIS.length&&VIS.every(c=>SEL.has(c));VIS.forEach(c=>all?SEL.delete(c):SEL.add(c));render()};
 $('bka').onchange=()=>{const a=$('bka').value,s=$('bkv');
- s.innerHTML=a==='status'?ST.map(x=>`<option value="${x[0]}">${esc(tr(x[1]))}</option>`).join(''):a==='tech'?`<option value="">${esc(tr('Unassigned'))}</option>`+techs.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join(''):a==='urg'?$('furg').innerHTML:'';
+ s.innerHTML=a==='status'?ST.filter(x=>FLOW.includes(x[0])).map(x=>`<option value="${x[0]}">${esc(tr(x[1]))}</option>`).join(''):a==='tech'?`<option value="">${esc(tr('Unassigned'))}</option>`+techs.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join(''):a==='urg'?$('furg').innerHTML:'';
  if(a==='urg')s.value='2';s.hidden=!['status','tech','urg'].includes(a);bkDraw()};
 function bkOpts(){$('bka').innerHTML=[['',tr('Choose an action…')],['status',tr('Change status')],['tech',tr('Assign technician')],['urg',tr('Change urgency')],['ho',tr('Hand over (one after another)')],['rc',tr('Print receipts')],['lb',tr('Print labels')],...(canManage()?[['del',tr('Delete tickets')]]:[])].map(([k,l])=>`<option value="${k}">${esc(l)}</option>`).join('')}
 $('bkgo').onclick=async()=>{const a=$('bka').value,v=$('bkv').value,L=tickets.filter(t=>SEL.has(t.code));if(!a||!L.length)return;
@@ -196,7 +196,7 @@ $('bkgo').onclick=async()=>{const a=$('bka').value,v=$('bkv').value,L=tickets.fi
  if(a==='del'&&!(await askYes(`${tr('Delete')} ${L.length} ${tr('ticket(s)')}? ${tr('This cannot be undone.')}`,tr('Delete'))))return;
  const b=$('bkgo'),err=[];b.disabled=true;let n=0;
  for(const t of L){b.textContent=`${++n}/${L.length}`;try{
-  if(a==='status'){if(t.status!==v)await setStatus(t.code,v)}
+  if(a==='status'){if(t.status===v)continue;if(!canMove(t,v)){err.push(t.code+': '+tr('not allowed (')+tr(SM[t.status][1])+' → '+tr(SM[v][1])+')');continue}await setStatus(t.code,v)}
   else if(a==='tech'){const tc=techs.find(x=>x.id===v);await updateDoc(doc(db,'tickets',t.code),{techId:v,techName:tc?tc.name:'',assignedAt:Date.now(),updatedAt:serverTimestamp()});logAudit('ticket.assign',t.code+' → '+(tc?tc.name:'-'))}
   else if(a==='urg'){await updateDoc(doc(db,'tickets',t.code),{urgency:Number(v)||2,updatedAt:serverTimestamp()});logAudit('ticket.urgency',t.code+' → '+v)}
   else if(a==='rc'||a==='lb')await print(a,t);
@@ -213,7 +213,7 @@ function render(){
  const list=tickets.filter(t=>(filter==='all'||t.status===filter)&&!($('hr').checked&&filter==='all'&&t.status==='returned')&&(!q||hit([t.code,t.firstName,t.lastName,t.phone,t.model,t.techName].join(' '),q)));VIS=list.map(t=>t.code);bkOpts.done||(bkOpts(),bkOpts.done=1);
  $('rows').innerHTML=list.length?list.map(t=>{const late=t.estDelivery&&t.estDelivery<today()&&!['ready','returned'].includes(t.status);
  return `<tr class="${late?'late':''}${SEL.has(t.code)?' pk':''}"><td class="ck-c"><input type="checkbox" data-bk="${t.code}" ${SEL.has(t.code)?'checked':''} aria-label="${t.code}"></td><td><b>${t.code}</b>${t.isReturn?' <span class="bd" style="background:#fdf0d5;color:#8a5a00">↩ Return</span>':''}${(t.returnCodes||[]).length?' <span class="bd">↩ ×'+t.returnCodes.length+'</span>':''}</td><td>${esc(t.firstName)} ${esc(t.lastName)}</td><td>${esc(t.phone)}${t.noPhone?' <small class="bd">'+esc(tr('default'))+'</small>':''}</td><td>${urgChip(t)} ${esc(t.model)} ${esc(t.color)}${hasLock(t)?` <button type="button" class="lk-chip" data-lk="${t.code}" title="${esc(tr('Show the device lock'))}">${lockLabel(t.lock)}</button>`:''}<br><small>${esc(t.problem)}</small>${t.screenProtector?' <small>· 🛡 Screen protector</small>':''}</td>
- <td><select data-s="${t.code}" style="--c:${SM[t.status][2]}">${ST.map(s=>`<option value="${s[0]}" ${s[0]===t.status?'selected':''}>${s[1]}</option>`).join('')}</select></td>
+ <td>${(()=>{const al=nextStatuses(t);return `<select data-s="${t.code}" style="--c:${SM[t.status][2]}" ${al.length<2?'disabled':''} title="${esc(t.status==='ready'?tr('Use Hand over to give the device back'):t.status==='returned'?tr('Handed over'):'')}">${al.map(s=>`<option value="${s}" ${s===t.status?'selected':''}>${SM[s][1]}</option>`).join('')}</select>${t.status==='ready'?`<br><small class="ho-h">${esc(tr('Next: Hand over'))} →</small>`:''}`})()}</td>
  <td>${t.estDelivery||'-'}${late?' (late)':''}</td><td>${t.price!=null&&t.price!==''?money(t.price):'-'}</td><td>${t.level==null?'-':'L'+t.level}</td><td>${esc(t.techName||'')}</td>
  <td class="acts"><button data-e="${t.code}">Edit</button>${t.noPhone?'':`<button class="wa-b" data-wa="${t.code}" title="WhatsApp: ${esc(WA_TITLE[msgKind(t)]||'')}">${WA_SVG}<span>WhatsApp</span></button>`}${!t.noPhone&&['ready','no_repair'].includes(t.status)?`<button data-sm="${t.code}">SMS</button>`:''}<button data-q="${t.code}">Parts &amp; quote</button>${t.status!=='returned'?`<button class="p" data-ho="${t.code}" style="background:#16a34a;border-color:#16a34a">Hand over</button>`:''}<button data-r="${t.code}">Receipt</button><button data-l="${t.code}">Label</button>${canManage()?`<button class="d" data-x="${t.code}">Delete</button>`:''}</td></tr>`}).join(''):'<tr><td colspan="11" class="empty">No tickets here. Click “New ticket” to add one.</td></tr>';
  const g=a=>tickets.find(t=>t.code===a);
@@ -377,7 +377,14 @@ $('f').onsubmit=async e=>{e.preventDefault();if(saving)return;addPr();if(!PR.len
    /* the ticket exists now: if a later step fails and Save is clicked again, update this ticket instead of creating a second one */
    editing={...t,history:hs};await sync(t)}
   if(PH.length||DEL.length){try{for(const id of DEL)await deletePhoto(db,t.code,id);await savePhotos(db,t.code,PH,user.email)}catch(pe){alert('Photos not saved: '+pe.message)}}logAudit(editing?'ticket.update':'ticket.create',t.code);rememberDevice(v.device.type,v.device.brand,typedModel).catch(()=>{});busy(false);$('dlg').close();if(after){await print('rc',t);await print('lb',t)}}catch(err){alert('Could not save: '+err.message)}finally{busy(false)}};
-async function setStatus(code,s){const t=tickets.find(x=>x.code===code);let fee;if(s==='returned'&&t.noRepair){const f=prompt(code+' · '+tr('Diagnosis fee (0 if none):'),'0');if(f===null){render();return}fee=Number(f)||0}
+/* statuses only move forward; "Returned" is set only by the Hand over procedure (payment + customer),
+   "Return without repair" only by its own button (reason). Managers may step back to fix a mistake. */
+const FLOW=['received','diagnose','awaiting_approval','waiting_parts','repair','ready'];
+function nextStatuses(t){if(!t||t.status==='returned')return [t&&t.status||'returned'];const i=FLOW.indexOf(t.status);
+ const L=FLOW.filter((s,j)=>i<0?canManage():j>=i||canManage());return L.includes(t.status)?L:[t.status,...L]}
+const canMove=(t,s)=>s!==t.status&&nextStatuses(t).includes(s);
+async function setStatus(code,s){const t=tickets.find(x=>x.code===code);if(!t)return;
+ if(!canMove(t,s)){alert(s==='returned'?tr('A device is returned only through Hand over (payment and customer).'):tr('This status change is not allowed: a ticket only moves forward.'));render();return}let fee;if(s==='returned'&&t.noRepair){const f=prompt(code+' · '+tr('Diagnosis fee (0 if none):'),'0');if(f===null){render();return}fee=Number(f)||0}
  await updateDoc(doc(db,'tickets',code),{status:s,...(fee!==undefined?{noRepairFee:fee}:{}),history:arrayUnion({s,t:Date.now()}),updatedAt:serverTimestamp()});await sync({...t,status:s});logAudit('ticket.status',code+' → '+s)}
 async function del(t,quiet){if(!quiet&&!(await askYes(`Delete ticket ${t.code} for ${t.firstName} ${t.lastName}? This cannot be undone.`)))return;
  await deleteDoc(doc(db,'tickets',t.code));logAudit('ticket.delete',t.code);await deleteDoc(doc(db,'tracking',t.code));
