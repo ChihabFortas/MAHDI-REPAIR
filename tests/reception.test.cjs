@@ -21,7 +21,8 @@ const SEED={users:{'u-admin':{role:'admin',active:true,name:'Test admin'}},
   T('RD-BBBB05','Lina','Saadi','0541122334','Huawei P30','Speaker','waiting_parts','2026-11-24')])};
 let failures=0;const check=(ok,msg)=>{console.log((ok?'✓ ':'✗ ')+msg);if(!ok)failures++};
 (async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1440,height:900},deviceScaleFactor:2});
- await ctx.addInitScript(s=>{if(!window.__DB)window.__DB=JSON.parse(s)},JSON.stringify(SEED));
+ // the fake database survives page loads in this tab (like the real one)
+ await ctx.addInitScript(s=>{try{if(window!==top&&top.__DB){window.__DB=top.__DB;return}}catch(_){}/* pages inside the app share the app's database */let d=null;try{d=JSON.parse(sessionStorage.getItem('__db')||'null')}catch(_){}if(!window.__DB)window.__DB=d||JSON.parse(s);setInterval(()=>{try{sessionStorage.setItem('__db',JSON.stringify(window.__DB))}catch(_){}},150)},JSON.stringify(SEED));
  await ctx.route('**/*',async r=>{const u=new URL(r.request().url());
   if(u.host==='www.gstatic.com'){const f=u.pathname.split('/').pop();return r.fulfill({contentType:'text/javascript',body:f==='firebase-app.js'?'export const initializeApp=()=>({});':f==='firebase-auth.js'?AUTH:fs.readFileSync(path.join(HERE,'fake-firestore.js'),'utf8')})}
   if(u.origin+'/'===BASE){let p=path.join(ROOT,decodeURIComponent(u.pathname));if(!fs.existsSync(p)||fs.statSync(p).isDirectory())return r.fulfill({status:404,body:''});return r.fulfill({contentType:TYPES[path.extname(p)]||'application/octet-stream',body:fs.readFileSync(p)})}
@@ -56,7 +57,11 @@ let failures=0;const check=(ok,msg)=>{console.log((ok?'✓ ':'✗ ')+msg);if(!ok
  // ---- 2. default phone number ----
  await f.evaluate(()=>document.getElementById('nw').click());await f.click('#tkdb');await f.fill('#dfPhone','0000000000');await f.click('#dfSave');
  check(await f.$eval('#fph',e=>!e.required&&e.placeholder.includes('0000000000')),'saved default phone: phone field no longer required, shows the default');
+ await page.waitForTimeout(300);db=await DB();check(db.userPrefs&&db.userPrefs['u-admin']&&db.userPrefs['u-admin'].tkDef&&db.userPrefs['u-admin'].tkDef.phone==='0000000000','ticket defaults are saved on the user account (userPrefs.tkDef)');
  await f.fill('#ffn','Nadia');await f.fill('#fmodel','Nokia G20');await f.fill('#fprob','Screen');await f.press('#fprob','Enter');
+ check(!!(await f.waitForSelector('#spw',{state:'visible',timeout:3000}).catch(()=>null)),'screen problem → the screen protector card appears');
+ await f.click('#spw');check(await f.$eval('#fsp',e=>e.checked),'tapping anywhere on the card switches the screen protector on');
+ await f.$eval('#spw',e=>e.scrollIntoView({block:'center'}));await page.screenshot({path:path.join(OUT,'2b-screen-protector.png')});
  await page.screenshot({path:path.join(OUT,'2-new-ticket-default-phone.png')});
  const before=Object.keys((await DB()).tickets);await f.click('#sv');await page.waitForTimeout(900);
  db=await DB();const nk=Object.keys(db.tickets).find(k=>!before.includes(k)),nt=nk&&db.tickets[nk];
@@ -97,5 +102,10 @@ let failures=0;const check=(ok,msg)=>{console.log((ok?'✓ ':'✗ ')+msg);if(!ok
  await tf.click('[data-lk="RD-BBBB03"]');await page.waitForTimeout(1500);
  check(await tf.$eval('dialog.lk-dlg[open]',d=>d.querySelectorAll('.d.on').length>0),'technician sees the pattern replayed');
  await page.screenshot({path:path.join(OUT,'8-technician-lock.png')});
+ // an app update: the browser's saved settings are wiped and an old copy of the preferences is written over them
+ await page.evaluate(()=>{try{localStorage.clear()}catch(_){}});await tf.evaluate(()=>{const p=window.__DB.userPrefs['u-admin'];if(p&&p.prefs)delete p.prefs.tkDef});await page.waitForTimeout(400);
+ await page.goto(BASE+'app.html?after=update#reception.html');let rf;for(let i=0;i<60&&!rf;i++){rf=page.frames().find(x=>/\/pages\/repairs\/reception\.html/.test(x.url()));if(rf&&!(await rf.$('#rows tr td').catch(()=>null)))rf=null;if(!rf)await page.waitForTimeout(250)}
+ await page.waitForTimeout(600);await rf.evaluate(()=>document.getElementById('nw').click());await page.waitForTimeout(300);
+ check(await rf.$eval('#fph',e=>e.placeholder.includes('0000000000')&&!e.required),'after an update the ticket defaults are still there (default phone)');
  check(!errs.length,'no JavaScript errors'+(errs.length?': '+errs.join(' | '):''));
  await b.close();console.log(failures?`\n${failures} check(s) FAILED`:'\nAll checks passed');process.exit(failures?1:0)})().catch(e=>{console.error('ERROR',e.message);process.exit(2)});

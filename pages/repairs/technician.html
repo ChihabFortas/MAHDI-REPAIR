@@ -27,7 +27,7 @@ const items=()=>[...P.map(p=>({...p,_c:'parts'})),...A.map(p=>({...p,_c:'product
 const sub=(q,set)=>onSnapshot(q,s=>{const m={};s.docs.forEach(d=>m[d.id]=d.data());set(m);MAP={...S1,...S2};draw()},e=>console.warn(e.message));
 start(()=>{const tech=role==='technician';if(tech)document.documentElement.classList.add('tech');
  if(tech){sub(query(collection(db,'tickets'),where('techId','==',user.uid)),m=>S1=m);sub(query(collection(db,'tickets'),where('repairedBy','==',user.uid)),m=>S2=m)}
- else{$('tfb').hidden=false;sub(collection(db,'tickets'),m=>S1=m);onSnapshot(collection(db,'technicians'),s=>{TC=s.docs.map(d=>({...d.data(),id:d.id}));$('tf').innerHTML='<option value="">All</option><option value="none">Unassigned</option>'+TC.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('');$('tf').value=tfv})}
+ else{$('tfb').hidden=false;sub(collection(db,'tickets'),m=>S1=m);onSnapshot(collection(db,'technicians'),s=>{TC=s.docs.map(d=>({...d.data(),id:d.id}));$('tf').innerHTML='<option value="">All</option><option value="none">Unassigned</option>'+TC.filter(t=>!t.hidden).map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('');$('tf').value=tfv})}
  onSnapshot(doc(db,'settings','bonus'),s=>{BN={rates:[0,0,0,0],overrides:{},...(s.data()||{})};draw()},()=>{});watchParts(p=>{P=p});onSnapshot(collection(db,'products'),s=>{A=s.docs.map(d=>({...d.data(),id:d.id})).filter(p=>!p.hidden)})});
 $('tf').onchange=()=>{tfv=$('tf').value;draw()};
 const rate=(uid,l)=>{const o=(BN.overrides||{})[uid];return o&&o[l]!=null?num(o[l]):num((BN.rates||[])[l])};
