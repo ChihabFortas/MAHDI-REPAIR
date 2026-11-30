@@ -40,6 +40,12 @@ Run `node scripts/checklinks.mjs` to check every path.
 
 # Changelog
 
+## Technician list, screen protector card, ticket defaults kept
+- **Admin panel → Technician list**: every name shown in the Technician lists (tickets, quotes, dashboard, technician board) with the staff login behind it, its open tickets, **Login active**, **Show in ticket lists** and the role. Switching off *Show in ticket lists* hides an old name without deleting the login or touching past tickets (`technicians/{uid}.hidden`). Names whose login was deleted are removed automatically.
+- New ticket: the screen protector choice is now a large card with an on/off switch (orange and pulsing until chosen, green when on); tap anywhere on it.
+- Ticket defaults (⚙ Defaults) are saved on the user's account in their own field (`userPrefs/{uid}.tkDef`), so saving another setting or updating the app no longer resets them. Defaults saved the old way are moved there automatically.
+- Tests: `node tests/technician-list.test.cjs`, `node tests/reception.test.cjs`.
+
 ## Device lock on repair tickets
 - New ticket → **Device lock**: *No lock*, *Pattern*, *PIN (numbers)* or *Password*. A pattern is drawn on 3×3 dots with the mouse, a finger or a pen (dots you jump over are added, like on a phone) and can be redrawn.
 - The ticket list and the **technician board** show a 🔒 button on tickets with a lock: it replays the pattern as a small looping animation (dot by dot, with the order 1→4→7…) or shows the PIN / password. Each look is written to the audit log (`ticket.lock.view`).
