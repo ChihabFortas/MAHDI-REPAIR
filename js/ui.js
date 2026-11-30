@@ -1470,6 +1470,12 @@ Show the device lock|Voir le verrouillage|عرض قفل الجهاز
 🔒 Pattern|🔒 Schéma|🔒 نمط
 🔒 PIN|🔒 PIN|🔒 رمز PIN
 🔒 Password|🔒 Mot de passe|🔒 كلمة السر
+Use Hand over to give the device back|Utilisez « Remettre » pour rendre l’appareil|استعمل « التسليم » لإرجاع الجهاز
+Handed over|Remis au client|تم التسليم
+Next: Hand over|Suite : remettre|التالي: التسليم
+A device is returned only through Hand over (payment and customer).|Un appareil n’est remis qu’avec « Remettre » (paiement et client).|لا يُسلَّم الجهاز إلا عبر « التسليم » (الدفع والعميل).
+This status change is not allowed: a ticket only moves forward.|Changement non autorisé : un ticket avance seulement.|هذا التغيير غير مسموح: التذكرة تتقدم فقط.
+not allowed (|non autorisé (|غير مسموح (
 Screen protector|Protection d’écran|واقي الشاشة
 Add a screen protector with the screen replacement|Ajouter une protection d’écran avec le remplacement de l’écran|إضافة واقي شاشة مع تغيير الشاشة
 Defaults not saved:|Valeurs par défaut non enregistrées :|لم يتم حفظ القيم الافتراضية:

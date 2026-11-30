@@ -40,6 +40,10 @@ Run `node scripts/checklinks.mjs` to check every path.
 
 # Changelog
 
+## Repair status: forward only, Returned only through Hand over
+- At reception the status menu only moves a ticket forward (Reception → Diagnose → Waiting approval → Waiting parts → Repair → Ready for pickup). **Returned** is never offered: it is set only by **Hand over** (payment and customer). *Return without repair* keeps its own button (reason). Ready / returned / returned-without-repair tickets have a locked menu; a ready ticket shows “Next: Hand over”.
+- Managers and admins may move a ticket back to fix a mistake, never to Returned. The bulk “Change status” follows the same rules and lists the tickets it skipped.
+- Test: `node tests/status-rules.test.cjs`.
 ## Product import template
 - **Stock → Import products → ⬇ Download the template (Excel)**: `modele-catalogue-produits.xlsx` with French column titles (Code, Désignation, Famille / Modèle, Marque, Quantité, Stock min, Prix achat, Prix gros, Prix réparation, Prix vente, Emplacement, Type pièce, Qualité, Fournisseur, Autre code) that Auto-detect matches, 3 example lines (code `EXEMPLE-…`, never imported) and a *Mode d’emploi* sheet for copying a PME Pro list. Offline it downloads a CSV instead.
 - Auto-detect now also fills *Minimum stock*.
