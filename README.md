@@ -40,6 +40,11 @@ Run `node scripts/checklinks.mjs` to check every path.
 
 # Changelog
 
+## Product import template
+- **Stock → Import products → ⬇ Download the template (Excel)**: `modele-catalogue-produits.xlsx` with French column titles (Code, Désignation, Famille / Modèle, Marque, Quantité, Stock min, Prix achat, Prix gros, Prix réparation, Prix vente, Emplacement, Type pièce, Qualité, Fournisseur, Autre code) that Auto-detect matches, 3 example lines (code `EXEMPLE-…`, never imported) and a *Mode d’emploi* sheet for copying a PME Pro list. Offline it downloads a CSV instead.
+- Auto-detect now also fills *Minimum stock*.
+- Test: `node tests/import-template.test.cjs` (needs `npm i xlsx@0.18.5`).
+
 ## Device lock on repair tickets
 - New ticket → **Device lock**: *No lock*, *Pattern*, *PIN (numbers)* or *Password*. A pattern is drawn on 3×3 dots with the mouse, a finger or a pen (dots you jump over are added, like on a phone) and can be redrawn.
 - The ticket list and the **technician board** show a 🔒 button on tickets with a lock: it replays the pattern as a small looping animation (dot by dot, with the order 1→4→7…) or shows the PIN / password. Each look is written to the audit log (`ticket.lock.view`).
