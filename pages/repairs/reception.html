@@ -52,6 +52,14 @@ form.m.tk{display:flex;flex-direction:column;padding:0;gap:0;width:100%;height:1
 .tk-col h3 i{font-style:normal;display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:color-mix(in srgb,var(--ac) 15%,transparent);color:var(--ac);font-size:13px;letter-spacing:0}
 .tk-g{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;align-content:start}
 .tk-g>div{min-width:0}
+#spw.sp-card{display:flex;align-items:center;gap:12px;margin:10px 0 0;padding:12px 14px;border:2px dashed #f59e0b;border-radius:14px;background:#f59e0b14;cursor:pointer;position:relative;color:inherit;font-weight:400;animation:spPulse 1.4s ease-in-out 3;-webkit-tap-highlight-color:transparent}
+#spw.sp-card[hidden]{display:none}#spw.sp-card input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+#spw .sp-ic{font-size:28px;line-height:1}#spw .sp-tx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}#spw .sp-tx b{font-size:16px}#spw .sp-tx small{color:var(--mut);font-size:13px}
+#spw .sp-sw{width:54px;height:32px;border-radius:99px;background:#cbd5e1;position:relative;flex:none;transition:background .2s}
+#spw .sp-sw::after{content:'';position:absolute;top:4px;inset-inline-start:4px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:inset-inline-start .2s}
+#spw.sp-card:has(input:checked){border-style:solid;border-color:#16a34a;background:#16a34a1c;animation:none}#spw.sp-card:has(input:checked) .sp-sw{background:#16a34a}#spw.sp-card:has(input:checked) .sp-sw::after{inset-inline-start:26px}
+#spw.sp-card:has(input:focus-visible){outline:3px solid var(--ac);outline-offset:2px}
+@keyframes spPulse{50%{box-shadow:0 0 0 7px #f59e0b33}}
 .cs-s{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:-6px;max-height:300px;overflow-y:auto;background:var(--card)}.cs-s>small{display:block;padding:6px 12px;color:var(--mut);font-size:12px;border-bottom:1px solid var(--line)}.cs-s [data-k]{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 12px;cursor:pointer;border-bottom:1px solid var(--line)}.cs-s [data-k]:last-child{border-bottom:0}.cs-s [data-k]:hover,.cs-s [data-k].on{background:color-mix(in srgb,var(--ac) 12%,transparent)}.cs-s [data-k] small{color:var(--mut)}
 .cs-l{display:flex;gap:8px;align-items:center;flex-wrap:wrap;border:1px solid color-mix(in srgb,var(--ac) 45%,transparent);background:color-mix(in srgb,var(--ac) 8%,transparent);border-radius:12px;padding:8px 12px;margin-top:-6px;font-size:14px}.cs-l[hidden],.cs-s[hidden],.ly-b[hidden]{display:none}.cs-l button{padding:3px 9px;font-size:13px}.cs-l .sp{flex:1}
 .ly-b{border:1px solid #f59e0b77;background:#f59e0b14;border-radius:12px;padding:9px 12px;font-size:14px}.ly-b label{display:flex;gap:8px;align-items:center;font-weight:700;margin:6px 0 0;color:inherit}.ly-b input{width:auto}.cs-b{background:#f59e0b22;color:#b45309;padding:1px 8px;border-radius:99px;font-size:12px;font-weight:800;white-space:nowrap}
@@ -114,7 +122,7 @@ dialog.hod[open]{display:flex;flex-direction:column}
 <div class="w"><label>Device lock</label><div id="flock"></div></div>
 </div></section>
 <section class="tk-col"><h3><i>2</i>Problem &amp; condition</h3><div class="tk-g">
-<div class="w"><label>Problem</label><div id="pchips" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px"></div><input id="fprob" list="dlp" autocomplete="off" placeholder="Choose a problem – you can add several"><input type="hidden" name="problem"><datalist id="dlp"></datalist><div class="tk-quick" id="pquick" aria-label="Common problems"></div><div class="tk-new" id="pnew" role="status" hidden></div><label class="ck" id="spw" hidden style="margin-top:8px;font-weight:700"><input type="checkbox" id="fsp"> <span>🛡 Add a screen protector with the screen replacement</span></label></div>
+<div class="w"><label>Problem</label><div id="pchips" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px"></div><input id="fprob" list="dlp" autocomplete="off" placeholder="Choose a problem – you can add several"><input type="hidden" name="problem"><datalist id="dlp"></datalist><div class="tk-quick" id="pquick" aria-label="Common problems"></div><div class="tk-new" id="pnew" role="status" hidden></div><label class="sp-card" id="spw" hidden><input type="checkbox" id="fsp"><span class="sp-ic" aria-hidden="true">🛡️</span><span class="sp-tx"><b>Screen protector</b><small>Add a screen protector with the screen replacement</small></span><span class="sp-sw" aria-hidden="true"></span></label></div>
 <div class="w"><label>Accessories received</label><div id="facc"><label class="ck"><input type="checkbox" data-a="sim"> SIM card</label> <label class="ck"><input type="checkbox" data-a="tray"> SIM tray</label> <label class="ck"><input type="checkbox" data-a="cover"> Cover</label> <label class="ck"><input type="checkbox" data-a="plastic"> Screen film</label> <label class="ck"><input type="checkbox" data-a="pin"> SIM pin</label> <label class="ck"><input type="checkbox" data-a="charger"> Charger</label></div></div>
 <div class="w"><label>Photos of the device</label><div id="phs" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="phc" class="tk-phb">📷 Take photo</button><button type="button" id="phu" class="tk-phb">🖼 Upload</button></div><small id="phhint" class="tk-hint" hidden>Add photos of what you find during the repair, like water damage or a swollen battery.</small><input type="file" id="phf" accept="image/*" capture="environment" multiple hidden><input type="file" id="phg" accept="image/*" multiple hidden></div>
 
@@ -171,7 +179,7 @@ function lists(){fill('dlb',brandsOf());fill('dlp',PROBLEMS[ft()],1);fill('dlc',
 $('ftype').onchange=()=>{$('fbrand').value='';$('fmodel').value='';lists()};$('fbrand').oninput=lists;$('fbrand').onchange=()=>{$('fmodel').value=''; lists()};
 const WA_TITLE={receipt:'device received',diagnose:'being checked',quote:'quote waiting for approval',parts:'waiting for parts',repair:'being repaired',ready:'ready for pickup',nr:'return without repair',returned:'thank you'};let CFG={};watchShopCfg(c=>{CFG=c});let rcv=[],techs=[],pend=[],lastN=null,tickets=[],filter='all',unsub;
 const pk=p=>String(p||'').replace(/\D/g,''),today=()=>new Date().toISOString().slice(0,10);
-start(()=>{onSnapshot(collection(db,'customers'),s=>{CU=s.docs.map(d=>({...d.data(),id:d.id}))},()=>{});watchLoyalty(l=>{LOY=l;if($('dlg').open)loyDraw()});onSnapshot(collection(db,'deviceList'),s=>{CDEV={};s.docs.forEach(d=>CDEV[d.id]=d.data().list||[]);if($('dlg').open)lists()},()=>{});onSnapshot(collection(db,'technicians'),s=>{techs=s.docs.map(d=>({...d.data(),id:d.id})).filter(x=>x.active!==false);const v=$('ttech').value;$('ttech').innerHTML='<option value="">Unassigned</option>'+techs.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');$('ttech').value=v});
+start(()=>{watchTkDef();onSnapshot(collection(db,'customers'),s=>{CU=s.docs.map(d=>({...d.data(),id:d.id}))},()=>{});watchLoyalty(l=>{LOY=l;if($('dlg').open)loyDraw()});onSnapshot(collection(db,'deviceList'),s=>{CDEV={};s.docs.forEach(d=>CDEV[d.id]=d.data().list||[]);if($('dlg').open)lists()},()=>{});onSnapshot(collection(db,'technicians'),s=>{techs=s.docs.map(d=>({...d.data(),id:d.id})).filter(x=>x.active!==false&&!x.hidden);const v=$('ttech').value;$('ttech').innerHTML='<option value="">Unassigned</option>'+techs.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');$('ttech').value=v});
  onSnapshot(query(collection(db,'tickets'),where('status','==','awaiting_approval')),s=>{pend=s.docs.map(d=>d.data()).filter(t=>t.pendingQuote);if(lastN!==null&&pend.length>lastN)beep();lastN=pend.length;drawNf()});
  unsub=onSnapshot(query(collection(db,'tickets'),orderBy('createdAt','desc')),s=>{tickets=s.docs.map(d=>d.data());render();const pc=new URLSearchParams(location.search).get('print');if(pc&&tickets.find(x=>x.code===pc)){history.replaceState(null,'',location.pathname);print('rc',tickets.find(x=>x.code===pc))}})});
 /* ---- several tickets at once: ☑ Select, tick rows (Shift = range), choose an action, Set ---- */
@@ -308,7 +316,12 @@ $('f').price.addEventListener('input',loyDraw);
 /* v73: ticket defaults. Empty fields fall back to the user's defaults (S.tkDef, synced with their settings). */
 const TK_STD={type:'phone',level:'1',problem:'Needs diagnosis',acc:[],techId:'',phone:''};
 const TK_ACC=[['sim','SIM card'],['tray','SIM tray'],['cover','Cover'],['plastic','Screen film'],['pin','SIM pin'],['charger','Charger']];
-const tkDef=()=>({...TK_STD,...(US.tkDef||{})});
+let TKD=null;/* the user's ticket defaults, from userPrefs/{uid}.tkDef */
+const tkDef=()=>({...TK_STD,...(TKD||US.tkDef||{})});
+function watchTkDef(){const ref=doc(db,'userPrefs',user.uid);onSnapshot(ref,s=>{const v=s.exists()?s.data().tkDef:undefined;
+ if(v===undefined){if(US.tkDef)setDoc(ref,{tkDef:US.tkDef},{merge:true}).catch(()=>{});return} /* first time: keep the defaults saved the old way */
+ TKD=v||{};if($('dlg').open&&!editing){applyDefaults();if(!$('tkdefs').hidden)drawDefs()}},()=>{})}
+const saveTkDef=v=>{TKD=v;if(Object.keys(v).length)US.tkDef=v;else delete US.tkDef;usave();return setDoc(doc(db,'userPrefs',user.uid),{tkDef:v,tkDefAt:serverTimestamp()},{merge:true}).catch(e=>alert(tr('Defaults not saved:')+' '+e.message))};
 /* v73: the shop's own problems (problemList/{type}.list), shared by all staff. Typing a new problem offers to add it. */
 const CPK='rd_myprobs';let CPROB={},cpUnsub=null;
 const localProbs=()=>{try{return JSON.parse(localStorage.getItem(CPK)||'{}')}catch(e){return {}}};
@@ -358,9 +371,9 @@ function drawDefs(){const d=tkDef();$('dfPhone').value=d.phone||'';$('dfType').v
  $('dfTech').innerHTML=$('ttech').innerHTML;$('dfTech').value=[...$('dfTech').options].some(o=>o.value===d.techId)?d.techId:'';
  $('dfAcc').innerHTML=TK_ACC.map(([k,l])=>`<label class="ck"><input type="checkbox" data-d="${k}" ${d.acc.includes(k)?'checked':''}> ${esc(tr(l))}</label>`).join(' ')}
 $('tkdb').onclick=()=>{const open=$('tkdefs').hidden;if(open)drawDefs();$('tkdefs').hidden=!open;$('tkdb').setAttribute('aria-expanded',String(open))};
-$('dfSave').onclick=()=>{US.tkDef={type:$('dfType').value,level:$('dfLevel').value,problem:$('dfProb').value.trim()||TK_STD.problem,techId:$('dfTech').value,phone:$('dfPhone').value.trim(),acc:[...$('dfAcc').querySelectorAll('input:checked')].map(c=>c.dataset.d)};
- usave();$('tkdefs').hidden=true;$('tkdb').setAttribute('aria-expanded','false');if(!editing)applyDefaults()};
-$('dfReset').onclick=()=>{delete US.tkDef;usave();drawDefs();if(!editing)applyDefaults()};
+$('dfSave').onclick=()=>{const v={type:$('dfType').value,level:$('dfLevel').value,problem:$('dfProb').value.trim()||TK_STD.problem,techId:$('dfTech').value,phone:$('dfPhone').value.trim(),acc:[...$('dfAcc').querySelectorAll('input:checked')].map(c=>c.dataset.d)};
+ saveTkDef(v);$('tkdefs').hidden=true;$('tkdb').setAttribute('aria-expanded','false');if(!editing)applyDefaults()};
+$('dfReset').onclick=()=>{saveTkDef({});drawDefs();if(!editing)applyDefaults()};
 
 const track=t=>({code:t.code,firstName:t.firstName,model:t.model+(t.color?' ('+t.color+')':''),problem:t.problem,status:t.status,price:t.price??null,priceText:t.price!=null&&t.price!==''?money(t.price):'',receivedDate:t.receivedDate,estDelivery:t.estDelivery||''});
 async function sync(t,oldPhone){
