@@ -21,7 +21,7 @@ import {firebaseConfig} from "../../js/firebase-config.js?v=72";
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,createUserWithEmailAndPassword,sendPasswordResetEmail,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {collection,onSnapshot,doc,setDoc,getDoc,getDocs,updateDoc,deleteDoc,query,orderBy,limit,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-const T=[['us','Users'],['tl','Technician list'],['bn','Repair bonuses'],['ms','Customer messages'],['au','Audit log'],['ac','Access rights'],['fe','Features']],ROLES=['reception','sales','technician','inventory','manager','admin'];let TECH=[],BN={rates:[0,0,0,0],overrides:{}};let U=[],L=[];
+const T=[['us','Users'],['tl','Technician list'],['bn','Repair bonuses'],['ms','Customer messages'],['au','Audit log'],['ac','Access rights'],['fe','Features']],ROLES=['reception','sales','technician','inventory','tablet','manager','admin'];let TECH=[],BN={rates:[0,0,0,0],overrides:{}};let U=[],L=[];
 onSnapshot(doc(db,'settings','features'),s=>{$('fsi').checked=!!(s.data()||{}).salesInvoices},()=>{});$('fsv').onclick=async()=>{try{await setDoc(doc(db,'settings','features'),{salesInvoices:$('fsi').checked,updatedBy:user.email,at:serverTimestamp()},{merge:true});$('fmsg').textContent='Saved ✔'}catch(e){$('fmsg').textContent=e.message}};
 $('tabs').innerHTML=T.map(([k,l])=>`<button data-t="${k}">${l}</button>`).join('');
 const tab=k=>{T.forEach(([x])=>$('t-'+x).hidden=x!==k);document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===k))};document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.t));tab('us');

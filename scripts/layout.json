@@ -16,7 +16,8 @@
     "technician.html",
     "partsqueue.html",
     "tasks.html",
-    "board.html"
+    "board.html",
+    "tablet.html"
   ],
   "pages/sales": [
     "pos.html",
