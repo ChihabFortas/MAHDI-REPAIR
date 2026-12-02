@@ -40,6 +40,21 @@ Run `node scripts/checklinks.mjs` to check every path.
 
 # Changelog
 
+## Popups keep your place, one menu entry per job, registers locked to the admin
+- **Popups**: opening any popup remembers where you were in the list; closing it (✕, Escape, Save) puts you back there, even when the list refreshes with new data behind it. Close handlers that move the cursor (e.g. back to the search box) no longer jump to the top. Scrolling by hand afterwards is never undone.
+- **Menu**: *My stats* (empty, overlapped Pay & bonuses) and *Live board* (it only redirected to the Dashboard) are gone. *Staff insights* + *Staff reports* are now one entry, **Staff performance** (analytics with the printable report below; old “Reports” links land there). Team menu entries now open their own tab (Attendance today, Timesheets, Shifts & schedule, Leaves) instead of all showing “Today”.
+- **Registers (Finance → Treasury)**:
+  - *Create default registers* makes **CAISSE JOURNALIÈRE**, **COFFRE** (locked) and **CCP** (new type: Postal account).
+  - Only the **admin** creates, edits or deletes registers, and edits/deletes manual entries and transfers. Everyone else records money only with Cash in, Cash out or Transfer.
+  - **Cash in / Cash out** works like PME Pro: date (today), payment mode, register, *destination* (or *comes from*), old balance → amount → new balance, remark. Defaults: the selected register, Cash (CCP for the CCP account), and the last destination you used; a cash out of the day register goes to the Safe by default. Choosing a register as destination records a transfer.
+  - The history shows a **role tag** (Admin, Manager, Reception, Technician…) instead of the account name, and the **source/reference is clickable**: ticket deposit → the ticket in Reception, sale → delivery note, supplier payment → receiving note, customer payment → the customer, expense → the expense, manual entry/transfer → edit (admin).
+  - `firestore.rules`: registers are admin-only; manual entries and transfers can only be changed by the admin — **publish the rules**.
+- **Statistics**: one filter only (Month, Type of sale, Type of customer, Staff / account, Product). The From/To/By-month bar is gone; an empty month means this year by month. Print and Excel stay at the top of the page.
+- **Speed**: the app keeps only the last 5 pages open (the counter sale and any page with an open form are never closed). Before, every page you visited stayed loaded with its own database connection and live lists, so each change in the shop redrew dozens of hidden pages and the app got slower the longer it was open. Pages opened inside the app also reuse the profile and access rights already read in this tab (checked again in the background), so they show at once instead of waiting for two database reads.
+- **Menu entries opening the wrong tab**: a page's tab (e.g. *Timesheets*, *Sales invoices*) is now selected even when the tabs are built after the data arrives; before, on a slow connection, several menu entries showed the same first tab.
+- **Version number**: the deploy now counts it: v73 was commit `b16221a`, and every update merged into main adds 1 (v74, v75…). The build is still the commit code.
+- Tests: `node tests/scroll-team.test.cjs`, `node tests/registers.test.cjs`.
+
 ## Device list: type → brand → model, new devices reviewed before use
 - **Built-in list** rebuilt for the Algerian market: phones (Apple, Samsung incl. older J/A models, Xiaomi, Redmi, Poco, Oppo, Realme, Vivo, Huawei, Honor, Infinix, Tecno, Itel, Condor, Iris, Nokia/HMD, Motorola, Google, OnePlus, ZTE…), tablets and laptops. iPads moved from phones to tablets; rare brands removed. Existing model names were kept so the parts catalog still matches.
 - **Reception**: each device type shows only its own brands, each brand only its models (built-in + approved).

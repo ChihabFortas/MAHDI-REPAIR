@@ -82,8 +82,12 @@ async function syncPrefs(u){const ref=doc(db,'userPrefs',u.uid),push=()=>{clearT
  return false}
 if(window.top!==window.self)addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();try{window.top.postMessage({rdPalette:1},location.origin)}catch(_){}}});
 export function start(cb){let ready=false;(auth.authStateReady?auth.authStateReady():Promise.resolve()).then(()=>onAuthStateChanged(auth,async u=>{if(!u){setTimeout(()=>{if(!auth.currentUser)(window.top||window).location.replace(ROOT+'index.html')},1500);return}if(ready)return;ready=true;user=u;if(await syncPrefs(u))return;
- try{const p=await loadProfile(u);if(!p){deny('Your account is waiting for an administrator to give it a role.');return}if(p.active!==true){deny('This account has been disabled.');return}
-  profile=p;role=p.role;await loadAccess();const pg=location.pathname.split('/').pop()||'index.html',al=PAGES[pg];
+ /* pages opened inside the app reuse the profile and access rights the app already read in this tab (checked again in the background) */
+ const SK='rd_sess',sess=(()=>{try{const x=JSON.parse(sessionStorage.getItem(SK)||'null');return x&&x.uid===u.uid&&Date.now()-x.at<36e5?x:null}catch(_){return null}})(),saveSess=p=>{try{sessionStorage.setItem(SK,JSON.stringify({uid:u.uid,at:Date.now(),p,a:ACCESS_RAW}))}catch(_){}};
+ try{let p;if(sess&&window.self!==window.top){p=sess.p;applyAccess(sess.a);Promise.all([loadProfile(u),getDoc(doc(db,'settings','access')).catch(()=>null)]).then(([q,a])=>{const am=a&&a.exists()?(a.data().pages||{}):sess.a;if(!q||q.active!==true||q.role!==p.role||JSON.stringify(am)!==JSON.stringify(sess.a)){try{sessionStorage.removeItem(SK)}catch(_){}location.reload();return}if(q.name!==p.name)saveSess(q)}).catch(()=>{})}
+  else{p=await loadProfile(u);if(p&&p.active===true){await loadAccess();saveSess(p)}}
+  if(!p){deny('Your account is waiting for an administrator to give it a role.');return}if(p.active!==true){deny('This account has been disabled.');return}
+  profile=p;role=p.role;const pg=location.pathname.split('/').pop()||'index.html',al=PAGES[pg];
   /* a counter tablet login only ever shows the customer screen */
   if(role==='tablet'&&pg!=='tablet.html'){(window.top||window).location.replace(ROOT+'pages/repairs/tablet.html');return}if(al&&!al.includes(role)){deny('You do not have access to this page.');return}
   if(window.self===window.top&&!['app.html','index.html','track.html','tablet.html'].includes(pg)){window.top.location.replace(ROOT+'app.html#'+encodeURIComponent(pg+location.search+location.hash));return}nav();idle();reveal();cb(u);hashNav();if(role!=='technician')import('./tasks.js?v=72').then(m=>m.genRecurring(db,user,profile)).catch(()=>{})}catch(e){deny('Access check failed: '+e.message)}}));
@@ -123,18 +127,28 @@ export function linesEditor(host,{items,price=()=>0,label='Price',allowFree=fals
  return {refresh(){opts=items().map(p=>`<option value="${esc(p.id)} – ${esc(p.name)}">`).join('')},set(l){L=(l&&l.length?l:[blank()]).map(x=>({...x}));draw();onChange()},get:()=>L.filter(l=>l.name&&Number(l.qty)>0).map(l=>({...l,qty:Number(l.qty),price:Number(l.price)||0})),total}}
 
 // ---- hash tabs (e.g. inventory.html#rc) and the PME-style menu bar + ribbon
-function hashNav(){const go=()=>{const h=location.hash.slice(1);if(!h)return;const b=document.querySelector(`#tabs button[data-t="${h}"],#tabs button[data-k="${h}"]`);if(b)b.click()};setTimeout(go,80);addEventListener('hashchange',go)}
+function hashNav(){/* the tab named in the address (#rg, #sale…): tabs are often built only after the data arrives, so keep trying until the button exists */
+ let mo=null,stop=0;const sel=h=>`#tabs button[data-t="${h}"],#tabs button[data-k="${h}"],[data-tabs] button[data-t="${h}"],[data-tabs] button[data-k="${h}"]`;
+ const go=()=>{if(mo){mo.disconnect();mo=null}const h=location.hash.slice(1);if(!h||!/^[\w-]+$/.test(h))return;const hit=()=>{const b=document.querySelector(sel(h));if(b){if(!b.classList.contains('on'))b.click();return true}return false};if(hit())return;
+  stop=Date.now()+8000;mo=new MutationObserver(()=>{if(hit()||Date.now()>stop){mo&&mo.disconnect();mo=null}});mo.observe(document.body,{childList:true,subtree:true})};setTimeout(go,0);addEventListener('hashchange',go)}
+// ---- keep the list where it was: opening a popup remembers the scroll position, closing it puts the
+// page back there even when the list behind re-renders with fresh data or a close handler moves focus.
+(()=>{if(window.__keepScroll||typeof HTMLDialogElement==='undefined')return;window.__keepScroll=1;const P=HTMLDialogElement.prototype,sm=P.showModal,se=document.scrollingElement||document.documentElement;let open=0,saved=null,until=0,touched=0;
+ const user=()=>{touched=1};['wheel','touchstart','mousedown','keydown'].forEach(e=>addEventListener(e,ev=>{if(!document.querySelector('dialog[open]'))user()},{capture:true,passive:true}));
+ const hold=()=>{if(touched||saved==null||Date.now()>until){saved=open?saved:null;return}if(Math.abs(se.scrollTop-saved)>2&&se.scrollHeight-innerHeight>=saved-2)se.scrollTop=saved;requestAnimationFrame(hold)};
+ P.showModal=function(){if(!open++||saved==null)saved=se.scrollTop;const r=sm.apply(this,arguments);if(!this.__ks){this.__ks=1;this.addEventListener('close',()=>{open=Math.max(0,open-1);if(open||saved==null)return;touched=0;until=Date.now()+2500;se.scrollTop=saved;requestAnimationFrame(hold)})}return r};
+ const fo=HTMLElement.prototype.focus;HTMLElement.prototype.focus=function(o){return fo.call(this,saved!=null&&!document.querySelector('dialog[open]')?{...(o||{}),preventScroll:true}:o)}})();
 const MENUS=[['File',[['Settings','settings.html'],['Admin panel','admin.html']]],
  ['Stock',[['Parts catalog','inventory.html#cat'],['Storage map','locations.html'],['Devices & brands','devices.html'],['Accessories','pos.html#acc'],['Movements','inventory.html#mv'],['Import products','import.html'],['Daily stock check','dailycount.html'],['Stock counts','stockmgmt.html#count']]],
  ['Purchases',[['Receiving notes','receiving.html']]],
  ['Sales',[['Counter dashboard','salesdash.html'],['Marketing','marketing.html'],['Counter sale','pos.html#pos'],['Delivery notes','delivery.html'],['Wholesale clients','b2b.html'],['Sales journal','pos.html#sal'],['Returns','pos.html#ret'],['Proforma invoices','invoices.html#proforma'],['Sales invoices','invoices.html#sale'],['Credit note invoices','invoices.html#saleCredit'],['New quote','quotes.html']]],
- ['Workshop',[['Hand over (scan)','handover.html'],['Tasks','tasks.html'],['Live board','board.html'],['Reception desk','reception.html'],['Technician board','technician.html'],['Parts queue','partsqueue.html'],['Pay & bonuses','techreport.html'],['New quote','quotes.html']]],
+ ['Workshop',[['Hand over (scan)','handover.html'],['Tasks','tasks.html'],['Reception desk','reception.html'],['Technician board','technician.html'],['Parts queue','partsqueue.html'],['Pay & bonuses','techreport.html'],['New quote','quotes.html']]],
  ['Suppliers',[['Supplier list','suppliers.html#sp']]],
  ['Customers',[['Customers & debts','pos.html#cus']]],
  ['Costs & losses',[['Expenses','treasury.html#ex'],['Losses','treasury.html#ls']]],
  ['Customers',[['CRM dashboard','crm.html'],['Customers & debts','pos.html#cus']]],['Statistics',[['Analytics (AI)','analytics.html'],['Statistics','statistics.html'],['Manager overview','manager.html']]],
  ['Treasury',[['Registers','treasury.html#rg'],['Daily closing','treasury.html#cl']]]];
-const RIB=[['General',[['📌','Live board','board.html'],['📦','Products','inventory.html#cat'],['🗂️','Storage map','locations.html'],['📱','Devices & brands','devices.html'],['🧾','Receiving notes','receiving.html'],['🏭','Supplier list','suppliers.html#sp'],['🛒','Counter sale','pos.html#pos'],['📤','Delivery notes','delivery.html'],['📒','Sales journal','pos.html#sal'],['👥','Customers & debts','pos.html#cus'],['📄','Invoices','invoices.html'],['📋','Stock counts','stockmgmt.html#count']]],
+const RIB=[['General',[['📦','Products','inventory.html#cat'],['🗂️','Storage map','locations.html'],['📱','Devices & brands','devices.html'],['🧾','Receiving notes','receiving.html'],['🏭','Supplier list','suppliers.html#sp'],['🛒','Counter sale','pos.html#pos'],['📤','Delivery notes','delivery.html'],['📒','Sales journal','pos.html#sal'],['👥','Customers & debts','pos.html#cus'],['📄','Invoices','invoices.html'],['📋','Stock counts','stockmgmt.html#count']]],
  ['Additional',[['💸','Expenses','treasury.html#ex'],['🗑️','Losses','treasury.html#ls'],['🔐','Registers','treasury.html#rg'],['🧮','Daily closing','treasury.html#cl'],['📊','Statistics','statistics.html']]],
  ['Workshop',[['✅','Tasks','tasks.html'],['🛠️','Reception desk','reception.html'],['🔧','Technician board','technician.html'],['📦','Parts queue','partsqueue.html'],['🏅','Pay & bonuses','techreport.html'],['🧾','New quote','quotes.html']]]];
 function buildPME(){const h=document.querySelector('header');if(window.self!==window.top||!h||document.querySelector('.pm-bar'))return;document.documentElement.classList.add('pme-nav');
@@ -200,19 +214,20 @@ export const chip=s=>{const x=STATUS[s]||[s,'#64748b'];return `<span class="chip
 export const goPage=(href,focus)=>{if(window.self!==window.top)window.top.postMessage({rdGo:href,focus:!!focus},location.origin);else location.href=pageUrl(href)};
 export {PAGES};
 /* Main menu (v75): [group, [[icon,label,page,focus?]…]]. Used by the app shell and by Admin → Access rights. */
-export const MENU=[['Repairs',[['📊','Dashboard','dashboard.html'],['🛠️','Reception desk','reception.html'],['🧾','Quick estimate','quotes.html'],['🔧','Technician board','technician.html#my'],['📋','History','technician.html#hs'],['📈','My stats','technician.html#st'],['📦','Parts to order','partsqueue.html#rq'],['✅','Tasks','tasks.html'],['📺','Live board','board.html']]],
+export const MENU=[['Repairs',[['📊','Dashboard','dashboard.html'],['🛠️','Reception desk','reception.html'],['🧾','Quick estimate','quotes.html'],['🔧','Technician board','technician.html#my'],['📋','History','technician.html#hs'],['📦','Parts to order','partsqueue.html#rq'],['✅','Tasks','tasks.html']]],
  ['Sales',[['🏪','Counter dashboard','salesdash.html'],['🛒','Counter sale','pos.html#pos',1],['📒','Sales journal','pos.html#sal'],['📤','Delivery notes','delivery.html'],['↩️','Returns','pos.html#ret'],['🌐','Online orders','orders.html'],['🛍️','Online shop','shop.html']]],
  ['Clients',[['👥','Client database','customers.html'],['🏢','Wholesale access','b2b.html']]],
  ['Purchases',[['🧾','Receiving notes','receiving.html'],['🏭','Supplier list','suppliers.html#sp'],['📄','Purchase invoices','invoices.html#purchase']]],
  ['Stock',[['📦','Products','inventory.html#cat'],['🔄','Movements','inventory.html#mv'],['✅','Daily stock check','dailycount.html'],['📋','Stock counts','stockmgmt.html#count'],['🗂️','Storage map','locations.html'],['📱','Devices & brands','devices.html'],['📸','Shop content','catalog.html'],['⬆️','Import products','import.html']]],
  ['Accounting',[['📄','Sales invoices','invoices.html#sale'],['📄','Proforma invoices','invoices.html#proforma'],['📄','Credit note invoices','invoices.html#saleCredit'],['🔐','Registers','treasury.html#rg'],['🧮','Daily closing','treasury.html#cl'],['💸','Expenses','treasury.html#ex'],['🗑️','Losses','treasury.html#ls']]],
  ['Reports',[['🧭','Manager overview','manager.html'],['📊','Statistics','statistics.html'],['💬','CRM dashboard','crm.html'],['🧠','Analytics (AI)','analytics.html'],['📤','Data export','export.html']]],
- ['Team',[['🧑‍💼','People','team.html'],['🟢','Attendance today','staffhr.html#today'],['🗓️','Timesheets','staffhr.html#time'],['🕘','Shifts & schedule','staffhr.html#plan'],['🌴','Leaves','staffhr.html#leave'],['🏅','Pay & bonuses','techreport.html'],['📈','Staff insights','staffhr.html#stat'],['🧾','Staff reports','staffhr.html#rep'],['⏱️','My attendance','attend.html']]],
+ ['Team',[['🧑‍💼','People','team.html'],['🟢','Attendance today','staffhr.html#today'],['🗓️','Timesheets','staffhr.html#time'],['🕘','Shifts & schedule','staffhr.html#plan'],['🌴','Leaves','staffhr.html#leave'],['🏅','Pay & bonuses','techreport.html'],['📈','Staff performance','staffhr.html#stat'],['⏱️','My attendance','attend.html']]],
  ['System',[['🔑','Access rights','admin.html#ac'],['🧩','Features','admin.html#fe'],['💬','Customer messages','admin.html#ms'],['🔔','Alerts','alerts.html'],['🧾','Audit log','admin.html#au']]]];
 /* Access rights (v75): the admin can tick which roles see each page (settings/access.pages = {page:[roles]}).
    PAGES_DEF keeps the built-in defaults; ACCESS_SET lists pages the admin has set. Data stays protected by firestore.rules. */
 export const PAGES_DEF=JSON.parse(JSON.stringify(PAGES)),ACCESS_SET=new Set(),TECH_DEF=['tasks.html','technician.html','attend.html','settings.html'];
-async function loadAccess(){try{const a=await getDoc(doc(db,'settings','access')),m=(a.exists()&&a.data().pages)||{};Object.entries(m).forEach(([pg,rs])=>{if(!Array.isArray(rs))return;const r=[...new Set([...rs,...(['admin.html','settings.html'].includes(pg)?['admin']:[])])];PAGES[pg]=r;ACCESS_SET.add(pg)})}catch(e){}}
+let ACCESS_RAW={};function applyAccess(m){ACCESS_RAW=m||{};Object.entries(ACCESS_RAW).forEach(([pg,rs])=>{if(!Array.isArray(rs))return;const r=[...new Set([...rs,...(['admin.html','settings.html'].includes(pg)?['admin']:[])])];PAGES[pg]=r;ACCESS_SET.add(pg)})}
+async function loadAccess(){try{const a=await getDoc(doc(db,'settings','access'));applyAccess((a.exists()&&a.data().pages)||{})}catch(e){}}
 
 // ---- customer notifications (WhatsApp / SMS) and tracking link
 export const trackBase=()=>(!SHOP.trackUrl||/YOUR-/.test(SHOP.trackUrl))?new URL('track.html',ROOT).href.split('?')[0].split('#')[0]:SHOP.trackUrl;

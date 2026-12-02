@@ -10,7 +10,7 @@ dialog.dd{width:min(560px,96vw)}dialog.dd .in{padding:16px;display:grid;gap:10px
 #rp{background:#fff;color:#000;padding:22px;border:1px solid var(--line);border-radius:12px}#rp h1{margin:0 0 2px}#rp table{width:100%;border-collapse:collapse;margin:10px 0;font-size:13px}#rp th,#rp td{border:1px solid #999;padding:5px 7px;text-align:start}#rp .kk{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}#rp .kk div{border:1px solid #999;padding:6px 12px;border-radius:6px}#rp .kk b{display:block;font-size:18px}
 #pa .rep{font:12px/1.4 Arial,sans-serif;color:#000}#pa .rep table{width:100%;border-collapse:collapse;margin:10px 0}#pa .rep th,#pa .rep td{border:1px solid #444;padding:4px 6px;text-align:start}#pa .rep .kk{display:flex;gap:10px;flex-wrap:wrap}#pa .rep .kk div{border:1px solid #444;padding:5px 10px}#pa .rep .kk b{display:block;font-size:16px}</style></head><body><main>
 <div class="bar" style="margin-bottom:8px"><h1 style="margin:0;flex:1;align-self:center">👥 Staff attendance</h1><input type="month" id="mo" style="flex:0 0 170px"><button id="kio" style="flex:0 0 auto">📲 Open clock-in kiosk</button></div>
-<div class="tbs" id="tb"></div>
+<div class="tbs" id="tb" data-tabs></div>
 
 <section class="pn" id="p-today"><div class="kp3" id="tk"></div><div class="tw"><table class="t3"><thead><tr><th>Employee</th><th>Role</th><th>Shift today</th><th>Status</th><th>In</th><th>Break</th><th>Worked</th><th></th></tr></thead><tbody id="tt"></tbody></table></div></section>
 
@@ -42,8 +42,8 @@ import {ymd,pad,fmtH,clock,atMs,monthStats,dayCalc,expectedFor,monthDates,DAYS,t
 let U=[],L=[],SC={},cfg={shifts:[],holidays:[]},LV=[],TK=[],DL=[],unsubL=null,tab='today';const T=()=>ymd(new Date()),M=()=>$('mo').value||T().slice(0,7);
 $('mo').value=T().slice(0,7);
 /* staff files live in Team (People) */
-const TABS=[['today','Today'],['time','Timesheets'],['plan','Shifts & schedule'],['leave','Leaves'],['stat','Analytics'],['rep','Reports']];
-$('tb').innerHTML=TABS.map(([k,l])=>`<button data-t="${k}">${l}</button>`).join('');const show=k=>{tab=k;TABS.forEach(([x])=>$('p-'+x).hidden=x!==k);document.querySelectorAll('#tb button').forEach(b=>b.classList.toggle('on',b.dataset.t===k));draw()};document.querySelectorAll('#tb button').forEach(b=>b.onclick=()=>show(b.dataset.t));
+const TABS=[['today','Today'],['time','Timesheets'],['plan','Shifts & schedule'],['leave','Leaves'],['stat','Staff performance']];
+$('tb').innerHTML=TABS.map(([k,l])=>`<button data-t="${k}">${l}</button>`).join('');const show=k=>{if(k==='rep')k='stat';tab=k;TABS.forEach(([x])=>$('p-'+x).hidden=x!==k);$('p-rep').hidden=k!=='stat';document.querySelectorAll('#tb button').forEach(b=>b.classList.toggle('on',b.dataset.t===k));draw()};document.querySelectorAll('#tb button').forEach(b=>b.onclick=()=>show(b.dataset.t));const oldRep=()=>{if(location.hash==='#rep')setTimeout(()=>show('stat'),120)};addEventListener('hashchange',oldRep);
 $('kio').onclick=()=>goPage('kiosk.html',true);
 const who=u=>u.name||u.email||u.id,byId=id=>U.find(u=>u.id===id)||{id,name:'(removed user)'};
 const shifts=()=>cfg.shifts||[],hol=()=>cfg.holidays||[];
@@ -52,7 +52,7 @@ start(()=>{const q=n=>collection(db,n);
  onSnapshot(q('staffSchedules'),s=>{SC={};s.docs.forEach(d=>SC[d.id]=d.data());draw()});onSnapshot(doc(db,'settings','attendance'),s=>{cfg={shifts:[],holidays:[],...(s.exists()?s.data():{})};draw()});
  onSnapshot(q('leaves'),s=>{LV=s.docs.map(d=>({...d.data(),id:d.id}));draw()});onSnapshot(q('tickets'),s=>{TK=s.docs.map(d=>d.data());if(tab==='stat'||tab==='rep')draw()});
  if(canManage())onSnapshot(collection(db,'staffProfiles'),s=>{SF=s.docs.map(d=>({...d.data(),id:d.id}));if(tab==='files')dFiles()},e=>console.warn(e.message));
- sub();show('today');setInterval(()=>{if(tab==='today')draw()},30000)});
+ sub();show('today');oldRep();setInterval(()=>{if(tab==='today')draw()},30000)});
 function sub(){if(unsubL)unsubL();const m=M();unsubL=onSnapshot(query(collection(db,'attendanceLogs'),where('date','>=',m+'-01'),where('date','<=',m+'-31')),s=>{L=s.docs.map(d=>({...d.data(),id:d.id}));draw()});
  onSnapshot(query(collection(db,'deliveries'),where('date','>=',m+'-01'),where('date','<=',m+'-31')),s=>{DL=s.docs.map(d=>d.data());if(tab==='stat'||tab==='rep')draw()})}
 $('mo').onchange=()=>{sub()};
@@ -60,7 +60,7 @@ function fillSel(){const o=U.map(u=>`<option value="${u.id}">${esc(who(u))}</opt
 const logsOf=(id,m)=>L.filter(l=>l.uid===id&&l.date.startsWith(m));
 const stats=(u,m)=>monthStats(m,logsOf(u.id,m||M()),SC[u.id],shifts(),hol(),LV.filter(l=>l.uid===u.id),cfg,T());
 function output(u,m){const s=m+'-01',e=m+'-31',tk=TK.filter(t=>t.repairedBy===u.id&&t.repairedAt&&ymd(new Date(t.repairedAt))>=s&&ymd(new Date(t.repairedAt))<=e).length,sl=DL.filter(d=>d.by===u.email),rev=sl.reduce((a,d)=>a+num(d.total),0);return {tk,sales:sl.length,rev}}
-function draw(){if(tab==='files'){dFiles();return}if(!U.length&&tab!=='plan')return;({today:dToday,time:dTime,plan:dPlan,leave:dLeave,stat:dStat,rep:dRep})[tab]()}
+function draw(){if(tab==='files'){dFiles();return}if(!U.length&&tab!=='plan')return;({today:dToday,time:dTime,plan:dPlan,leave:dLeave,stat:()=>{dStat();dRep()}})[tab]()}
 /* ---- today ---- */
 function dToday(){const t=T(),now=new Date(),nm=now.getHours()*60+now.getMinutes(),grace=+cfg.graceMin||10,rows=U.map(u=>{const m=t.slice(0,7),ev=m===M()?L.filter(l=>l.uid===u.id&&l.date===t):[],ex=expectedFor(t,SC[u.id],shifts(),hol(),LV.filter(l=>l.uid===u.id)),c=dayCalc(ev,ex.shift,cfg,true),last=[...ev].sort((a,b)=>atMs(a.at)-atMs(b.at)).pop(),st=!ev.length?'none':last.type==='out'?'out':last.type==='breakStart'?'br':'in';
   const late=ex.kind==='work'&&((c.first&&new Date(c.first).getHours()*60+new Date(c.first).getMinutes()>tmin(ex.shift.start)+grace)||(!c.first&&nm>tmin(ex.shift.start)+grace)),abs=ex.kind==='work'&&!ev.length&&nm>tmin(ex.shift.start)+grace;return {u,ex,c,st,late,abs,ev}});
@@ -112,7 +112,7 @@ function dStat(){const m=M(),T0=team(m).sort((a,b)=>(b.r.score??-1)-(a.r.score??
  $('sk').innerHTML=[['Total hours',fmtH(sum(r=>r.worked)),'#1c93c2'],['Overtime',fmtH(sum(r=>r.overtime)),'#8b5cf6'],['Late arrivals',sum(r=>r.late),'#f59e0b'],['Absences',sum(r=>r.absent),'#dc2626'],['Avg attendance',att.length?Math.round(att.reduce((a,x)=>a+x.r.attendance,0)/att.length)+'%':'—','#16a34a']].map(([l,v,c])=>`<div class="k3" style="--c:${c}"><span>${l}</span><b>${v}</b></div>`).join('');
  const mx=Math.max(1,...T0.map(x=>Math.max(x.r.worked,x.r.expected)));
  $('st').innerHTML=T0.map(({u,r,o})=>`<tr><td><b>${esc(who(u))}</b><br><small style="color:var(--mut)">${esc(u.role||'')}</small></td><td>${fmtH(r.worked)}<br><span class="bd" style="width:${Math.round(r.worked/mx*120)}px"></span></td><td>${fmtH(r.expected)}<br><span class="bd e" style="width:${Math.round(r.expected/mx*120)}px"></span></td><td style="color:${r.overtime>0?'#7c3aed':'inherit'}">${fmtH(r.overtime)}</td><td>${r.late}${r.lateMin?` <small>(${r.lateMin}m)</small>`:''}</td><td style="color:${r.absent?'#dc2626':'inherit'}">${r.absent}</td><td>${r.attendance===null?'—':Math.round(r.attendance)+'%'}</td><td>${r.punctuality===null?'—':Math.round(r.punctuality)+'%'}</td><td><span class="pl ${r.score===null?'':r.score>=90?'g':r.score>=75?'b':r.score>=60?'o':'r'}">${r.score===null?'—':r.score+' · '+rating(r.score)}</span></td><td>${o.tk?o.tk+' repairs<br>':''}${o.sales?o.sales+' sales · '+money(o.rev):''}${!o.tk&&!o.sales?'—':''}</td><td><button data-r="${u.id}">Report</button></td></tr>`).join('');
- $('st').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{$('re').value=b.dataset.r;show('rep')})}
+ $('st').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{$('re').value=b.dataset.r;dRep();$('p-rep').scrollIntoView({behavior:'smooth'})})}
 /* ---- reports ---- */
 function notes(r,o){const n=[];if(r.score===null)n.push('No schedule assigned — hours only.');else{if(r.absent)n.push(r.absent+' unexplained absence(s).');if(r.late>=3)n.push('Frequent late arrivals ('+r.late+').');if(r.overtime>600)n.push('High overtime ('+fmtH(r.overtime)+').');if(r.incomplete)n.push(r.incomplete+' day(s) without clock-out.');if(!n.length)n.push('No issues recorded.')}return n.join(' ')}
 function reportHTML(){const m=M(),id=$('re').value,shop=esc((SHOP&&SHOP.name)||'Mahdi Repair'),mn=new Date(m+'-15').toLocaleDateString(undefined,{month:'long',year:'numeric'});

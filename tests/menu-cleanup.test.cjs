@@ -24,7 +24,7 @@ const frameOf=async(page,re,sel='body')=>{for(let i=0;i<60;i++){const f=page.fra
  check(targets.length===new Set(targets).size,'every menu entry opens a different page ('+targets.length+' entries in '+groups.length+' groups: '+groups.join(', ')+')');
  const gone=['admin.html#us','admin.html#tl','admin.html#bn','kiosk.html','pos.html#acc','pos.html#cus','partseditor.html','marketing.html','techreport.html#x','settings.html'];
  check(!targets.some(t=>gone.includes(t)),'removed from the menu: Users, Technician list, Repair bonuses, kiosk, Accessories, Customers & debts, Part editor, Marketing, Settings');
- check(['board.html','manager.html','crm.html','b2b.html','catalog.html','techreport.html'].every(t=>targets.includes(t))&&groups.includes('System')&&groups.includes('Team')&&groups.includes('Clients'),'added or regrouped: Live board, Manager overview, CRM in Reports, Wholesale access in Clients, Shop content, Pay & bonuses, System');
+ check(['manager.html','crm.html','b2b.html','catalog.html','techreport.html'].every(t=>targets.includes(t))&&groups.includes('System')&&groups.includes('Team')&&groups.includes('Clients'),'added or regrouped: Manager overview, CRM in Reports, Wholesale access in Clients, Shop content, Pay & bonuses, System');
  const names=MENU.flatMap(g=>g[1].map(x=>x[1]));check(['Quick estimate','Parts to order','Products','Shop content'].every(n=>names.includes(n)),'clear names: Quick estimate, Parts to order, Products, Shop content');
  // avatar → my preferences
  await page.click('#av');check(!!(await frameOf(page,/\/pages\/admin\/settings\.html/,'main')),'clicking the avatar opens My preferences (colours, language)');

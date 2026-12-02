@@ -20,7 +20,7 @@ import {collection,onSnapshot,doc,setDoc,updateDoc,query,where,arrayUnion,server
 const LV=['Basic','Normal','Difficult','Most difficult'],ST=[["received","Reception","#6b7c8a"],["diagnose","Diagnose","#c27a00"],["awaiting_approval","Waiting approval","#a44fb3"],["waiting_parts","Waiting parts","#8a5a3c"],["repair","Repair","#1f6fd1"],["ready","Ready for pickup","#1e8e4e"],["no_repair","Return without repair","#7a7a7a"],["returned","Returned","#14212b"]],SM=Object.fromEntries(ST.map(s=>[s[0],s]));
 const COLS=[['To diagnose',['received','diagnose']],['Waiting',['awaiting_approval','waiting_parts']],['In repair',['repair']],['Ready for pickup',['ready','no_repair']]];
 let S1={},S2={},MAP={},BN={rates:[0,0,0,0],overrides:{}},P=[],A=[],TC=[],cur=null,tfv='';const fm=money,today=()=>new Date().toISOString().slice(0,10),ym=today().slice(0,7);
-const T=[['my','My devices'],['hs','History'],['st','My stats']];$('tabs').innerHTML=T.map(([k,l])=>`<button data-t="${k}">${l}</button>`).join('');
+const T=[['my','My devices'],['hs','History']];$('tabs').innerHTML=T.map(([k,l])=>`<button data-t="${k}">${l}</button>`).join('');
 const tab=k=>{T.forEach(([x])=>$('t-'+x).hidden=x!==k);document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===k))};document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.t));tab('my');
 document.querySelectorAll('.cx').forEach(b=>b.onclick=()=>b.closest('dialog').close());$('hm').value='';$('sm').value=ym;
 const items=()=>[...P.map(p=>({...p,_c:'parts'})),...A.map(p=>({...p,_c:'products'}))],colOf=k=>P.find(x=>x.id===k)?'parts':'products',buy=k=>num((P.find(x=>x.id===k)||A.find(x=>x.id===k)||{}).buy);

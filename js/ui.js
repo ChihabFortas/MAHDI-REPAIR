@@ -551,6 +551,26 @@ Total balance|Solde total|الرصيد الإجمالي
 + Cash out|+ Décaissement|+ سحب
 Cash in|Encaissement|إيداع
 Cash out|Décaissement|سحب
+Staff performance|Performance du personnel|أداء الموظفين
+Postal account (CCP)|Compte postal (CCP)|حساب بريدي (CCP)
+Destination|Destination|الوجهة
+Comes from|Provenance|المصدر
+Old balance|Ancien solde|الرصيد السابق
+New balance|Nouveau solde|الرصيد الجديد
+Amount received|Montant encaissé|المبلغ المستلم
+Amount paid out|Montant de décaissement|المبلغ المسحوب
+Outside (money brought in)|Extérieur (apport)|من الخارج (إيداع)
+Outside (spent / withdrawn)|Extérieur (dépense / retrait)|إلى الخارج (صرف / سحب)
+Bank transfer|Virement bancaire|تحويل بنكي
+Ticket deposit|Acompte réparation|عربون التذكرة
+Customer payment|Règlement client|دفعة زبون
+Customer refund|Remboursement client|استرجاع للزبون
+Supplier payment|Règlement fournisseur|دفعة للمورد
+Supplier refund|Remboursement fournisseur|استرجاع من المورد
+Manual|Manuel|يدوي
+Edit Cash in|Modifier l’encaissement|تعديل الإيداع
+Edit Cash out|Modifier le décaissement|تعديل السحب
+Only the administrator can change registers.|Seul l’administrateur peut modifier les caisses.|المسؤول فقط يمكنه تعديل الصناديق.
 Transfer between registers|Transfert entre caisses|تحويل بين الصناديق
 Source|Source|المصدر
 Mode|Mode|الطريقة

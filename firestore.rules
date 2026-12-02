@@ -156,9 +156,9 @@ service cloud.firestore {
       allow update: if boss() || anyOf(['reception','inventory']);
       allow delete: if noteKeepers() && resource.data.get('lines', []).size() == 0;
     }
-    match /registers/{id} { allow read: if counter(); allow write: if boss(); }
+    match /registers/{id} { allow read: if counter(); allow write: if anyOf(['admin']); }
     // staff cannot post to a register marked bossOnly (the safe)
-    match /cashEntries/{id} { allow read: if boss(); allow create: if boss() || (counter() && get(/databases/$(db)/documents/registers/$(request.resource.data.registerId)).data.get('bossOnly', false) == false); allow update, delete: if boss(); }
+    match /cashEntries/{id} { allow read: if boss(); allow create: if boss() || (counter() && get(/databases/$(db)/documents/registers/$(request.resource.data.registerId)).data.get('bossOnly', false) == false); allow update, delete: if anyOf(['admin']) || (boss() && !(resource.data.get('source', '') in ['MANUAL', 'TRANSFER'])); }
     match /expenses/{id} {
       allow read: if boss() && (resource.data.adminOnly == false || anyOf(['admin']));
       allow create: if boss();
