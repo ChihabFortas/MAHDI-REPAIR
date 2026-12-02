@@ -215,7 +215,7 @@ async function save(){if(!editable()||busy)return;if(!sup||(!sup.id&&!sup._ghost
   if(mode==='new')no='RN-'+today().replace(/-/g,'')+'-'+gen('').slice(0,3);else no=cur.no;
   old.forEach(x=>mp.set(x.sku,{...x,col:x.col||colOf(x.sku),d:-num(x.qty)}));L.forEach(x=>{const e=mp.get(x.sku);if(e)e.d+=num(x.qty);else mp.set(x.sku,{...x,d:num(x.qty)})});
   for(const x of mp.values()){if(!x.d)continue;await moveStock(x.sku,x.d,x.d>0?'in':'out',no,who,x.col);done.push(x)}
-  for(const l of L){const p=lget(l.col,l.sku)||{},ch={buy:num(l.price),supplier:who};if(num(l.sale)&&num(l.sale)!==num(p.normal)){ch.normal=num(l.sale);if(l.col==='parts'){ch.special=specialOf(p.wholesale,ch.normal);ch.fixed=fixedOf(ch.normal,p.repair)}}
+  for(const l of L){const p=lget(l.col,l.sku)||{},ch={buy:num(l.price),supplier:who};if(num(l.sale)&&num(l.sale)!==num(p.normal)){ch.normal=num(l.sale);if(l.col==='parts'){ch.fixed=fixedOf(ch.normal,p.repair)}}
    await setDoc(doc(db,l.col,l.sku),ch,{merge:true});await logPrices(l.col,l.sku,p,{buy:ch.buy,normal:ch.normal},user,'Receiving '+no)}
   const prev=balOf(sup,mode==='edit'?no:undefined);
   if(mode==='new')await setDoc(doc(db,'receivings',no),{no,...base,prevBalance:prev,by:user.email,createdAt:serverTimestamp()});else await updateDoc(doc(db,'receivings',cur._id),{...base,prevBalance:prev,editedBy:user.email,editedAt:serverTimestamp()});

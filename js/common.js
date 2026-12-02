@@ -51,7 +51,8 @@ export function listNav(inputId,itemSel,pick){const inp=document.getElementById(
  inp.addEventListener('keydown',e=>{const k=e.key;if(k!=='ArrowDown'&&k!=='ArrowUp'&&k!=='Enter')return;const L=items();if(!L.length)return;
   if(k==='Enter'){if(i<0||!L[i])return;e.preventDefault();e.stopImmediatePropagation();const el=L[i];i=-1;L.forEach(x=>x.classList.remove('navon'));pick?pick(el):el.click();return}
   e.preventDefault();i=k==='ArrowDown'?Math.min(L.length-1,i+1):Math.max(0,i-1);mark(L)},true)}
-export const specialOf=(w,n)=>(num(w)+num(n))/2;
+/* special price = (wholesale + repair price) / 2 — the shop's rule (PME Pro PV3) */
+export const specialOf=(w,r)=>(num(w)+num(r))/2;
 export const gen=p=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c=p;for(let i=0;i<6;i++)c+=A[Math.floor(Math.random()*A.length)];return c};
 export let user=null,role=null,profile=null;
 export const HOME={sales:'app.html',reception:'app.html',technician:'app.html',inventory:'app.html',manager:'app.html',admin:'app.html'};

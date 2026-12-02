@@ -84,5 +84,10 @@ const PI=/\/pages\/admin\/pmeimport\.html/;
  // a manager cannot use it
  const c2=await context(b,'u-admin','manager',{...SEED,users:{'u-admin':{role:'manager',active:true,name:'M'}}});const p2=await c2.newPage();await p2.goto(BASE+'app.html#pmeimport.html');await p2.waitForTimeout(2500);
  const mf=p2.frames().find(x=>PI.test(x.url()));check(!mf||!(await mf.$('#fi').then(e=>e&&e.isVisible()).catch(()=>false)),'a manager cannot open the import page');
+ // the app uses the shop's special price rule everywhere: (wholesale + repair) / 2
+ check(await page.evaluate(()=>import('./js/common.js?v=72').then(m=>m.specialOf(3000,4500)===3750)),'special price = (wholesale + repair) / 2 (3000 and 4500 → 3750)');
+ const ap=await context(b,'u-admin','admin',SEED);const pp=await ap.newPage();await pp.goto(BASE+'app.html#inventory.html%23cat');const ivf=await frameOf(pp,/\/pages\/stock\/inventory\.html/,'#pf');await pp.waitForTimeout(800);
+ const spv=await ivf.evaluate(()=>{const f=document.getElementById('pf');f.wholesale.value='1000';f.repair.value='2000';f.normal.value='1600';f.repair.dispatchEvent(new Event('input'));return document.getElementById('spv').value});
+ check(spv==='1500.00','product form: wholesale 1000, repair 2000 → special '+spv+' (retail does not change it)');
  check(!errs.length,'no JavaScript errors'+(errs.length?': '+errs.join(' | '):''));
  await b.close();console.log(failures?`\n${failures} check(s) FAILED`:'\nAll checks passed');process.exit(failures?1:0)})().catch(e=>{console.error('ERROR',e.message);process.exit(2)});

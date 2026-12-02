@@ -48,7 +48,7 @@ function openE(p){const f=$('pkf2');f.reset();$('pkt2').textContent=p?'Modify pr
 async function save(e){e.preventDefault();const f=e.target,v=Object.fromEntries(new FormData(f));v.col=f.col.value;const edit=ed.dataset.edit?all().find(x=>key(x)===ed.dataset.edit):null,id=edit?edit.id:((v.id||'').trim()||gen(v.col==='parts'?'P-':'A-'));
  if(!edit&&all().some(x=>x.id===id&&x.col===v.col)){alert('This code already exists.');return}
  const d={name:v.name.trim(),model:v.model.trim(),brand:v.brand||'',supplier:v.supplier||'',minQty:num(v.minQty),buy:num(v.buy),wholesale:num(v.wholesale),normal:num(v.normal),location:v.location||''};
- if(v.col==='parts'){Object.assign(d,{mk:norm(v.model),type:v.type,quality:v.quality,repair:num(v.repair),special:specialOf(v.wholesale,v.normal),fixed:fixedOf(v.normal,v.repair)})}
+ if(v.col==='parts'){Object.assign(d,{mk:norm(v.model),type:v.type,quality:v.quality,repair:num(v.repair),special:specialOf(v.wholesale,v.repair),fixed:fixedOf(v.normal,v.repair)})}
  try{if(edit){await updateDoc(doc(db,v.col,id),d);try{await logPrices(v.col,id,edit,d,user,'Edit')}catch(_){}}else await setDoc(doc(db,v.col,id),{...d,qty:0,createdAt:serverTimestamp()});
   logAudit(edit?'product.edit':'product.create',id+' · '+d.name);LOC.set(v.col+'_'+id,{...(edit||{}),...d,id,col:v.col,qty:edit?edit.qty:0});sel=Math.max(0,all().filter(x=>0).length);ed.close();$('pkq').value='';draw();const i=rows.findIndex(x=>x.id===id&&x.col===v.col);if(i>=0){sel=i;mark()}$('pkq').focus()}catch(x){alert(x.message)}}
 async function del(){const p=rows[sel];if(!p)return;if(num(p.qty)!==0){alert('Only products with quantity 0 can be deleted. This one has '+num(p.qty)+' in stock.');return}
