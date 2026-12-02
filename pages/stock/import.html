@@ -140,7 +140,7 @@ function analyse(){const mode=rv('om'),dup=rv('od'),ex=rv('oe'),qm=rv('oq'),upd=
    ['buy','wholesale','normal','repair','minQty'].forEach(k=>setIf(k,o[k]));if(o.aliases.length)d.aliases=[...new Set([...(old.aliases||[]),...o.aliases])];
    if(!o.ex){d.name=d.name||o.name;if(target==='products'){d.model=d.model||'Accessory';d.type='Accessory'}else{d.type=PART_TYPES.find(t=>nm(t)===nm(o.type))||$('dt').value;d.quality=QUALITY.find(t=>nm(t)===nm(o.quality))||$('dq').value}}
    else if(target==='parts'){if(o.type&&PART_TYPES.find(t=>nm(t)===nm(o.type)))d.type=PART_TYPES.find(t=>nm(t)===nm(o.type));if(o.quality&&QUALITY.find(t=>nm(t)===nm(o.quality)))d.quality=QUALITY.find(t=>nm(t)===nm(o.quality))}
-   if(d.model)d.mk=norm(d.model);const fin={...old,...d};if(target==='parts'||'wholesale' in d||'normal' in d){if('wholesale' in d||'normal' in d)d.special=specialOf(fin.wholesale,fin.normal)}if('normal' in d||'repair' in d)d.fixed=fixedOf(fin.normal,fin.repair);
+   if(d.model)d.mk=norm(d.model);const fin={...old,...d};if('wholesale' in d||'repair' in d)d.special=specialOf(fin.wholesale,fin.repair);if('normal' in d||'repair' in d)d.fixed=fixedOf(fin.normal,fin.repair);
    o.id=o.ex?o.ex.id:(o.sku||gen($('px').value||(target==='parts'?'P-':'A-')));
    const oq=num0(old.qty);let nq=oq;if(o.qty!==null){if(!o.ex)nq=o.qty;else if(qm==='set')nq=o.qty;else if(qm==='add')nq=oq+o.qty}if(nq<0)nq=0;o.oldQty=o.ex?oq:0;o.newQty=nq;o.d=d;
    if(!o.ex)d.qty=0;
