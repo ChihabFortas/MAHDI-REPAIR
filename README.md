@@ -40,6 +40,14 @@ Run `node scripts/checklinks.mjs` to check every path.
 
 # Changelog
 
+## Quick wins: warranty, pickup reminders, deposit, signature, repair profit
+- **Repair warranty**: each ticket has *Warranty (days)* (default 30, set in the reception defaults). It is printed on the receipt and counted from the hand-over. *Return after repair* shows "Under warranty until …" or "Warranty ended on …".
+- **Devices not picked up**: Reception shows a ⏰ banner with devices ready for 7+ days (14+ and 30+ counted too). **Remind** opens WhatsApp with a FR/AR message and logs the reminder on the ticket.
+- **Deposit at reception**: *Deposit paid now* goes into the default cash register (`cashEntries/DEPOSIT_<code>`), is printed on the receipt, and Hand over asks only for the rest. Taken once per ticket.
+- **Customer signature**: *Customer signs the conditions on the tablet* shows the drop-off conditions (FR/AR/EN) and a signature pad on the customer tablet; the signature is kept on the ticket and printed on the receipt.
+- **Repair profit** (Statistics): price − parts used (purchase cost) − technician bonus, per technician, per level, and the least profitable repairs.
+- Test: `node tests/quick-wins.test.cjs`; the signature is in `tests/customer-tablet.test.cjs`.
+
 ## Menu clean-up: one door per job
 - Menu groups: Repairs · Sales · Clients · Purchases · Stock · Accounting · Reports · Team · System. Every entry opens a different page.
 - **Products** (Stock) = one entry with a *Repair parts | Accessories* switch; **Shop content** = one entry with *Guided builder | Editor*.

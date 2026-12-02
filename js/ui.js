@@ -1523,7 +1523,33 @@ My preferences|Mes préférences|تفضيلاتي
 📱 Repair parts|📱 Pièces de réparation|📱 قطع الإصلاح
 🎧 Accessories|🎧 Accessoires|🎧 الإكسسوارات
 📸 Guided builder (new items)|📸 Assistant (nouveaux articles)|📸 المساعد (منتجات جديدة)
-🖼️ Editor (corrections)|🖼️ Éditeur (corrections)|🖼️ المحرر (تصحيحات)`;
+🖼️ Editor (corrections)|🖼️ Éditeur (corrections)|🖼️ المحرر (تصحيحات)
+Warranty (days)|Garantie (jours)|الضمان (أيام)
+Default warranty (days)|Garantie par défaut (jours)|الضمان الافتراضي (أيام)
+Deposit paid now|Acompte payé maintenant|العربون المدفوع الآن
+(cash, into the register; Hand over asks only for the rest)|(espèces, en caisse ; la remise ne demande que le reste)|(نقداً، في الصندوق؛ عند التسليم يُطلب الباقي فقط)
+Deposit already taken on|Acompte déjà pris le|تم أخذ العربون بتاريخ
+The deposit is more than the repair price.|L’acompte dépasse le prix de la réparation.|العربون أكبر من سعر الإصلاح.
+Deposit saved on the ticket, but not in the register:|Acompte enregistré sur le ticket, mais pas en caisse :|تم حفظ العربون في التذكرة لكن ليس في الصندوق:
+No warranty on this repair|Pas de garantie sur cette réparation|لا ضمان على هذا الإصلاح
+Under warranty until|Sous garantie jusqu’au|تحت الضمان حتى
+Warranty ended on|Garantie terminée le|انتهى الضمان في
+devices waiting for pickup for 7+ days|appareils en attente de retrait depuis 7 jours ou plus|أجهزة تنتظر الاستلام منذ 7 أيام أو أكثر
+over 14 days|plus de 14 jours|أكثر من 14 يوماً
+over 30 days|plus de 30 jours|أكثر من 30 يوماً
+days|jours|أيام
+Last reminder|Dernier rappel|آخر تذكير
+No reminder yet|Pas encore de rappel|لا تذكير بعد
+Remind|Rappeler|تذكير
+✍ Customer signs the conditions on the tablet|✍ Le client signe les conditions sur la tablette|✍ يوقّع العميل على الشروط في اللوحة
+Customer signs the conditions on the tablet|Le client signe les conditions sur la tablette|يوقّع العميل على الشروط في اللوحة
+Sign again on the tablet|Signer à nouveau sur la tablette|التوقيع مجدداً على اللوحة
+Signed|Signé|تم التوقيع
+🔧 Repair profit|🔧 Bénéfice des réparations|🔧 أرباح الإصلاح
+Least profitable repairs|Réparations les moins rentables|الإصلاحات الأقل ربحاً
+Bonuses|Primes|المكافآت
+Profit|Bénéfice|الربح
+Per repair|Par réparation|لكل إصلاح`;
 const D=new Map();RAW.split('\n').forEach(l=>{const [e,f,a]=l.split('|');D.set(e,{fr:f,ar:a})});
 const PAT=[[/^(\d+) in stock( · .*)?$/,'$1 en stock$2','$1 في المخزون$2'],[/^Out of stock( · .*)?$/,'Rupture de stock$1','نفد من المخزون$1'],[/^(\d+) available$/,'$1 disponible(s)','$1 متوفر'],[/^Held \((\d+)\)$/,'En attente ($1)','معلّق ($1)'],[/^(\d+) items$/,'$1 articles','$1 عنصر'],[/^Quote total: (.*)$/,'Total du devis : $1','إجمالي العرض: $1'],[/^Total: (.*)$/,'Total : $1','المجموع: $1'],[/^(.*) \(late\)$/,'$1 (en retard)','$1 (متأخر)'],[/^Quote (.+)$/,'Devis $1','عرض $1'],[/^Clocked out · (.*) worked$/,'Parti · $1 travaillées','تم الانصراف · عمل $1'],[/^On break since (.*)$/,'En pause depuis $1','في استراحة منذ $1'],[/^Working since (.*) · (.*)$/,'Au travail depuis $1 · $2','يعمل منذ $1 · $2'],[/^Camera not available: (.*)$/,'Caméra indisponible : $1','الكاميرا غير متاحة: $1'],[/^Could not complete the hand-over: (.*)$/,'Impossible de terminer la remise : $1','تعذّر إتمام التسليم: $1'],[/^Print failed: (.*)$/,'Échec de l’impression : $1','فشلت الطباعة: $1'],[/^Role: (.*)$/,'Rôle : $1','الدور: $1'],[/^User: (.*)$/,'Utilisateur : $1','المستخدم: $1'],[/^(.*) – repair tracking$/,'$1 – suivi des réparations','$1 – تتبع الإصلاح']];
 export function t(s){if(S.lang==='en')return s;const k=String(s).trim();if(!k)return s;const e=D.get(k);if(e&&e[S.lang])return String(s).replace(k,()=>e[S.lang]);

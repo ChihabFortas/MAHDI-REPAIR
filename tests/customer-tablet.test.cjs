@@ -51,6 +51,21 @@ let failures=0;const check=(ok,msg)=>{console.log((ok?'✓ ':'✗ ')+msg);if(!ok
  await f.waitForFunction(()=>document.getElementById('tabSt').textContent.includes('Received'),null,{timeout:5000}).catch(()=>{});
  check(await f.$eval('#flock .lk-t',e=>e.value)==='pin'&&(await f.inputValue('#flock .lk-i'))==='4321','PIN typed on the tablet arrives in the form');
  await f.evaluate(()=>document.getElementById('dlg').close());
+ // ---- the customer signs the drop-off conditions on the tablet ----
+ await f.evaluate(()=>document.getElementById('nw').click());await f.fill('#ffn','Rania');await f.fill('#fph','0550777888');await f.fill('#fmodel','iPhone 12');
+ check(!!(await f.waitForSelector('#sigAsk:not([hidden])',{timeout:5000}).catch(()=>null)),'new ticket: "Customer signs the conditions on the tablet" shows');
+ await f.click('#sigBtn');await T.waitForSelector('#v-sign.on',{timeout:5000});
+ check((await T.textContent('#sgH')).includes('Rania')&&(await T.$$eval('#sgT li',l=>l.length))===4,'tablet shows the 4 drop-off conditions to Rania');
+ await T.click('#sgOk');await T.waitForTimeout(200);check(await T.isVisible('#v-sign.on'),'signing with an empty box is refused');
+ {const ok=await T.$('dialog.appdlg[open] button');if(ok)await ok.click()}/* close the "please sign" message */
+ const cv=await (await T.$('#sg')).boundingBox();await T.mouse.move(cv.x+40,cv.y+cv.height*.6);await T.mouse.down();for(let k=1;k<=20;k++)await T.mouse.move(cv.x+40+k*12,cv.y+cv.height*(.6-.3*Math.sin(k/3)));await T.mouse.up();
+ await T.screenshot({path:path.join(OUT,'22-tablet-signature.png')});
+ await T.click('#sgOk');await T.waitForSelector('#v-done.on',{timeout:3000});
+ await f.waitForFunction(()=>document.getElementById('sigSt').textContent.includes('Signed'),null,{timeout:5000}).catch(()=>{});
+ check((await f.textContent('#sigSt')).includes('Signed')&&!!(await f.$('#sigSt img')),'desk shows "✓ Signed" with the signature');
+ await f.fill('#fprob','Battery');await f.press('#fprob','Enter');const b2=await f.evaluate(()=>Object.keys(window.__DB.tickets));await f.click('#sv');await R.waitForTimeout(900);
+ const sk=await f.evaluate(b=>{const k=Object.keys(window.__DB.tickets).find(x=>!b.includes(x));return window.__DB.tickets[k]},b2);
+ check(sk&&sk.signature&&/^data:image\/png;base64,/.test(sk.signature.img)&&sk.signature.img.length<60000,'the signature is saved on the ticket (small PNG, '+(sk&&sk.signature?Math.round(sk.signature.img.length/1024):0)+' KB)');
  // ---- rating after hand over (same request the Hand over page sends) ----
  await f.evaluate(async()=>{const m=await import('../../js/screen.js?v=72');await m.ask('rating',{code:'RD-HAND01',name:'Karim',model:'iPhone 11'})});
  await T.waitForSelector('#v-rating.on',{timeout:5000});await T.click('#lg [data-l="ar"]');check((await T.textContent('#rtH')).includes('Karim')&&(await T.evaluate(()=>document.documentElement.dir))==='rtl','rating screen for Karim, switchable to Arabic');
