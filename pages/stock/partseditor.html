@@ -5,7 +5,7 @@
 .top2{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}.pgb{height:8px;border-radius:99px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden;margin:6px 0 12px}.pgb i{display:block;height:100%;background:var(--ac)}
 .f2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.f2 .w{grid-column:1/-1}.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.chip3{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--ac) 14%,transparent);font-size:13px}.chip3 button{border:0;background:none;padding:0;min-height:0;cursor:pointer;color:inherit;font-size:15px}
 .ib img{width:140px!important;height:140px!important;object-fit:contain}.nav2{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;margin-top:14px}
-@media(max-width:900px){.pe{grid-template-columns:1fr}.lst{display:none}.f2{grid-template-columns:1fr}}</style></head><body><main>
+@media(max-width:900px){.pe{grid-template-columns:1fr}.lst{display:none}.f2{grid-template-columns:1fr}}</style></head><body><main><div id="swh"></div>
 <div class="top2"><div class="bar" style="margin:0;flex:1"><input id="q" placeholder="Search…"><select id="f" style="max-width:220px"><option value="un">Not reviewed</option><option value="ni">No image</option><option value="rv">Reviewed</option><option value="">All</option></select></div><b id="pg"></b></div><div class="pgb"><i id="pb" style="width:0"></i></div>
 <div class="pe"><div class="card lst" id="ls"></div><div class="card" id="ed"></div></div></main>
 <script type="module">
@@ -43,4 +43,4 @@ async function save(next){const p=cur,part=p._c==='parts',name=$('en').value.rep
  try{await setDoc(doc(db,p._c,p.id),d,{merge:true});logAudit('part.edit',p.id);const old=$('f').value;if(next){cur=old==='un'?(LIST[i+1]||null):(LIST[i+1]||p);}else{cur=p}Object.assign(p,d);shown=null;rebuild()}catch(e){alert(e.message);$('sn').disabled=false;$('sv').disabled=false}}
 $('q').oninput=()=>{filt();cur=LIST[0]||null;shown=null;stats();list();edit()};$('f').onchange=()=>{filt();cur=LIST[0]||null;shown=null;stats();list();edit()};
 listNav('q','#ls .it');
-</script></body></html>
+</script><script type="module">import {switchBar} from "../../js/switchbar.js?v=72";switchBar('swh',[['catalog.html','📸 Guided builder (new items)'],['partseditor.html','🖼️ Editor (corrections)']],1);</script></body></html>

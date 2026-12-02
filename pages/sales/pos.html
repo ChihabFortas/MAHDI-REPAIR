@@ -56,7 +56,8 @@ let rets=[],regs=[],parts=[],prods=[],custs=[],dels=[],pays=[],cart=[],cust=null
 const fm=n=>money(n),today=()=>new Date().toISOString().slice(0,10),sec=d=>d.createdAt?.seconds||9e9;
 $('ipk').innerHTML=IMG_HTML;const ip=imgPicker($('ipk'));
 $('lps').outerHTML=LOC_HTML;const lsync=wireLoc($('ad'),()=>[...parts,...prods].map(p=>p.location));
-const T=[['pos','POS'],['acc','Accessories'],['cus','Customers & debts'],['sal','Sales'],['ret','Returns']];
+/* customers and their balances live in the Client database */
+const T=[['pos','POS'],['acc','Accessories'],['sal','Sales'],['ret','Returns']];
 $('tabs').innerHTML=T.map(([k,l])=>`<button data-t="${k}">${l}</button>`).join('');
 const tab=k=>{T.forEach(([x])=>$('t-'+x).hidden=x!==k);document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===k))};
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.t));tab('pos');
@@ -190,4 +191,4 @@ document.querySelectorAll('#pms [data-pm]').forEach(b=>b.onclick=()=>{$('pm').va
 $('tend').oninput=extra;$('qk').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const t=Math.min(num($('paid').value),total());$('tend').value=b.dataset.t==='x'?t.toFixed(2):(num($('tend').value)+num(b.dataset.t)).toFixed(2);extra()});
 addEventListener('keydown',e=>{if(e.key==='F2'||(e.key==='/'&&document.activeElement===document.body)){e.preventDefault();$('q').focus();$('q').select()}});
 listNav('q','#gr .pr');listNav('aq','#al tr',e=>{const b=e.querySelector('button');b&&b.click()});
-</script></body></html>
+</script><script type="module">import {switchBar,movedTabs} from "../../js/switchbar.js?v=72";switchBar('t-acc',[['inventory.html#cat','📱 Repair parts'],['pos.html#acc','🎧 Accessories']],1);movedTabs({cus:'customers.html#wholesale'});</script></body></html>

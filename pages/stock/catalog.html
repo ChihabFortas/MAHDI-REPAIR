@@ -11,7 +11,7 @@ main{max-width:640px;margin:0 auto;padding:12px 14px 90px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.chip3{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--ac) 14%,transparent);font-size:13px}.chip3 button{border:0;background:none;padding:0;min-height:0;color:inherit}
 .bar2{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);z-index:20}.bar2 button{flex:1;padding:14px;font-size:16px;border-radius:12px}.bar2 .p{flex:2;font-weight:700}
 .done{text-align:center;padding:30px 10px}.done h2{font-size:26px}
-@media(max-width:520px){.f{grid-template-columns:1fr}}</style></head><body><main>
+@media(max-width:520px){.f{grid-template-columns:1fr}}</style></head><body><main><div id="swh"></div>
 <div class="hd"><div class="ring" id="rg"><i id="rn">0</i></div><div><h2>Catalog builder</h2><small id="sm"></small></div><button id="gl" title="Daily goal">🎯</button><button id="sy" title="Publish to online shop">↻</button></div>
 <div class="pgs"><i id="pb" style="width:0"></i></div><div id="cd"></div></main>
 <script type="module">
@@ -55,4 +55,4 @@ async function save(){const p=cur;addC();const v=i=>$(i).value.trim(),title=v('t
  $('sv').disabled=true;try{await setDoc(doc(db,p._c,p.id),d,{merge:true});try{await syncOne(p._c,{...p,...d})}catch(e){console.warn('shop sync',e)}logAudit('catalog.done',p.id);busy=false;scrollTo(0,0)}catch(e){alert(e.message);$('sv').disabled=false}}
 $('sy').onclick=async()=>{if(!(await askYes('Refresh prices and stock on the online shop for all finished items?')))return;$('sy').disabled=true;try{const n=await syncAll(true);alert(n+' items are on the shop.')}catch(e){alert(e.message)}$('sy').disabled=false};
 $('gl').onclick=async()=>{const g=num(prompt('Daily goal (items per day)',goal));if(g>0)try{await setDoc(doc(db,'settings','catalog'),{goal:g},{merge:true})}catch(e){alert(e.message)}};
-</script></body></html>
+</script><script type="module">import {switchBar} from "../../js/switchbar.js?v=72";switchBar('swh',[['catalog.html','📸 Guided builder (new items)'],['partseditor.html','🖼️ Editor (corrections)']],0);</script></body></html>

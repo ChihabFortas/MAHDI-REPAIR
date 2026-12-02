@@ -40,6 +40,15 @@ Run `node scripts/checklinks.mjs` to check every path.
 
 # Changelog
 
+## Menu clean-up: one door per job
+- Menu groups: Repairs · Sales · Clients · Purchases · Stock · Accounting · Reports · Team · System. Every entry opens a different page.
+- **Products** (Stock) = one entry with a *Repair parts | Accessories* switch; **Shop content** = one entry with *Guided builder | Editor*.
+- Removed duplicates: Inventory's Receiving notes / Delivery notes / Import tabs (own pages), POS *Customers & debts* (Client database), Wholesale clients moved to **Clients → Wholesale access**. Old links forward to the right page.
+- **Reports**: Manager overview (now the home page of managers and admins), Statistics, CRM, Analytics, Export. **Live board** is in Repairs; Marketing (empty) left the menu.
+- Personal **Settings** (colours, language) open from your avatar; the admin group is now **System**.
+- Clear names: Quick estimate (was New quote), Ticket parts & price (was Parts & quote), Parts to order (was Parts queue).
+- Test: `node tests/menu-cleanup.test.cjs`.
+
 ## One Team hub for staff
 - Menu **Team**: People · Attendance today · Timesheets · Shifts & schedule · Leaves · Pay & bonuses · Staff insights · Staff reports · My attendance.
 - **People** (`team.html`) is the only place for staff: logins and staff files together. People without an app login (cleaner, driver) are cards too (**＋ Staff file only**). Each person's *Login & access* tab now also has **Show in ticket lists** (technicians) and **Delete login** (admin) — Admin → Users and Technician list are gone; the technician list is kept in sync from Team.

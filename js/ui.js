@@ -1513,7 +1513,17 @@ no app login|sans accès à l’app|بدون دخول للتطبيق
 Delete login|Supprimer l’accès|حذف حساب الدخول
 🏅 Bonus rates|🏅 Taux des primes|🏅 قيم المكافآت
 Save rates|Enregistrer les taux|حفظ القيم
-Only an admin can change the rates.|Seul un admin peut modifier les taux.|المدير فقط يمكنه تغيير القيم.`;
+Only an admin can change the rates.|Seul un admin peut modifier les taux.|المدير فقط يمكنه تغيير القيم.
+Clients|Clients|العملاء
+Shop content|Contenu de la boutique|محتوى المتجر
+Quick estimate|Estimation rapide|تقدير سريع
+Ticket parts & price|Pièces et prix du ticket|قطع وسعر التذكرة
+Parts to order|Pièces à commander|قطع للطلب
+My preferences|Mes préférences|تفضيلاتي
+📱 Repair parts|📱 Pièces de réparation|📱 قطع الإصلاح
+🎧 Accessories|🎧 Accessoires|🎧 الإكسسوارات
+📸 Guided builder (new items)|📸 Assistant (nouveaux articles)|📸 المساعد (منتجات جديدة)
+🖼️ Editor (corrections)|🖼️ Éditeur (corrections)|🖼️ المحرر (تصحيحات)`;
 const D=new Map();RAW.split('\n').forEach(l=>{const [e,f,a]=l.split('|');D.set(e,{fr:f,ar:a})});
 const PAT=[[/^(\d+) in stock( · .*)?$/,'$1 en stock$2','$1 في المخزون$2'],[/^Out of stock( · .*)?$/,'Rupture de stock$1','نفد من المخزون$1'],[/^(\d+) available$/,'$1 disponible(s)','$1 متوفر'],[/^Held \((\d+)\)$/,'En attente ($1)','معلّق ($1)'],[/^(\d+) items$/,'$1 articles','$1 عنصر'],[/^Quote total: (.*)$/,'Total du devis : $1','إجمالي العرض: $1'],[/^Total: (.*)$/,'Total : $1','المجموع: $1'],[/^(.*) \(late\)$/,'$1 (en retard)','$1 (متأخر)'],[/^Quote (.+)$/,'Devis $1','عرض $1'],[/^Clocked out · (.*) worked$/,'Parti · $1 travaillées','تم الانصراف · عمل $1'],[/^On break since (.*)$/,'En pause depuis $1','في استراحة منذ $1'],[/^Working since (.*) · (.*)$/,'Au travail depuis $1 · $2','يعمل منذ $1 · $2'],[/^Camera not available: (.*)$/,'Caméra indisponible : $1','الكاميرا غير متاحة: $1'],[/^Could not complete the hand-over: (.*)$/,'Impossible de terminer la remise : $1','تعذّر إتمام التسليم: $1'],[/^Print failed: (.*)$/,'Échec de l’impression : $1','فشلت الطباعة: $1'],[/^Role: (.*)$/,'Rôle : $1','الدور: $1'],[/^User: (.*)$/,'Utilisateur : $1','المستخدم: $1'],[/^(.*) – repair tracking$/,'$1 – suivi des réparations','$1 – تتبع الإصلاح']];
 export function t(s){if(S.lang==='en')return s;const k=String(s).trim();if(!k)return s;const e=D.get(k);if(e&&e[S.lang])return String(s).replace(k,()=>e[S.lang]);
