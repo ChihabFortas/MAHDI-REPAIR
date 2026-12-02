@@ -46,5 +46,11 @@ async function midClick(page,f,sel){await f.evaluate(()=>scrollTo(0,document.scr
  check(new Set(seen).size===seen.length,'no two Team entries show the same screen');
  await page.goto(BASE+'app.html?x=9#staffhr.html%23rep');const s2=await frameOf(page,/\/pages\/staff\/staffhr\.html/,'#tb button.on');await page.waitForTimeout(600);
  check(await s2.evaluate(()=>!document.getElementById('p-stat').hidden&&!document.getElementById('p-rep').hidden&&!document.querySelector('#tb button[data-t="rep"]')),'old Staff reports links land on Staff performance (analytics with the printable report under it)');
+ // Speed: only the last few pages stay open (each open page keeps its own database connection and live lists)
+ await page.goto(BASE+'app.html?x=lru#pos.html%23pos');await frameOf(page,/\/pages\/sales\/pos\.html/,'body');
+ for(const h of ['dashboard.html','reception.html','quotes.html','tasks.html','customers.html','inventory.html#cat','treasury.html#rg','statistics.html','crm.html','staffhr.html#time']){await page.evaluate(h=>window.postMessage({rdGo:h},location.origin),h);await page.waitForTimeout(350)}
+ const fr=await page.evaluate(()=>[...document.querySelectorAll('#fm iframe')].map(f=>f.name.slice(3)));
+ check(fr.length<=6&&fr.includes('pos.html')&&fr.includes('staffhr.html'),'after opening 11 pages only '+fr.length+' stay open ('+fr.join(', ')+'); the counter sale (POS) is kept');
+ await page.evaluate(()=>window.postMessage({rdGo:'dashboard.html'},location.origin));const dsh=await frameOf(page,/\/pages\/repairs\/dashboard\.html/,'body');await page.waitForTimeout(400);check(await dsh.evaluate(()=>document.body.innerText.length>50),'a page that was closed opens again normally');
  check(!errs.length,'no JavaScript errors'+(errs.length?': '+errs.join(' | '):''));
  await b.close();console.log(failures?`\n${failures} check(s) FAILED`:'\nAll checks passed');process.exit(failures?1:0)})().catch(e=>{console.error('ERROR',e.message);process.exit(2)});

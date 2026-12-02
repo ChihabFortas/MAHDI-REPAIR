@@ -86,10 +86,14 @@ function build(){$('sn').textContent=SHOP.name;$('un').textContent=(profile&&pro
  document.querySelectorAll('.mg>b').forEach(b=>b.onclick=()=>b.parentElement.classList.toggle('open'));
  document.querySelectorAll('[data-h]').forEach(a=>a.onclick=e=>{e.stopPropagation();$('mm').classList.remove('open');show(a.dataset.h,!!a.dataset.f)});
  app.classList.toggle('rc',localStorage.getItem('rd_rc')==='1')}
+/* keep only the last few pages open: every open page holds its own database connection and live lists,
+   so dozens of hidden pages made each change in the shop redraw everywhere and the app slower and slower */
+const KEEP=5,used=[];function trim(keep){const i=used.indexOf(keep);if(i>=0)used.splice(i,1);used.push(keep);const busy=k=>{if(k==='pos.html')return true;try{return !!frames[k].contentDocument.querySelector('dialog[open]')}catch(e){return false}};
+ for(let j=0;used.length>KEEP&&j<used.length-1;){const k=used[j];if(busy(k)){j++;continue}used.splice(j,1);const x=frames[k];if(x){try{x.src='about:blank'}catch(e){}x.remove();delete frames[k]}}}
 function show(href,focus){const u=new URL(href,location.href),key=u.pathname.split('/').pop(),hash=u.hash.slice(1);let f=frames[key];
- if(!f){f=document.createElement('iframe');f.name='rd:'+key;f.className='fr';f.dataset.s=u.search;const qs=new URLSearchParams(u.search);qs.set('v',PV);if(focus)qs.set('focus','1');f.src=pageUrl(key)+'?'+qs+(hash?'#'+hash:'');f.onload=()=>{$('ld').style.display='none'};frames[key]=f;$('fm').append(f);$('ld').style.display='grid'}
+ if(!f){f=document.createElement('iframe');f.name='rd:'+key;f.className='fr';f.dataset.s=u.search;const qs=new URLSearchParams(u.search);qs.set('v',PV);if(focus)qs.set('focus','1');f.src=pageUrl(key)+'?'+qs+(hash?'#'+hash:'');f.onload=()=>{$('ld').style.display='none'};frames[key]=f;$('fm').append(f);$('ld').style.display='grid';trim(key)}
  else{if(u.search!==f.dataset.s){f.dataset.s=u.search;const q2=new URLSearchParams(u.search);q2.set('v',PV);f.src=pageUrl(key)+'?'+q2+(hash?'#'+hash:'')}else if(hash){try{f.contentWindow.location.hash=hash}catch(e){}}if(key==='pos.html'){try{f.contentDocument.documentElement.classList.toggle('pos-focus',!!focus)}catch(e){}}}
- Object.values(frames).forEach(x=>x.classList.toggle('on',x===f));
+ trim(key); Object.values(frames).forEach(x=>x.classList.toggle('on',x===f));
  document.querySelectorAll('.sh-rib a').forEach(a=>{const h=a.dataset.h,hk=h.split('#')[0].split('?')[0];a.classList.toggle('on',hk===key&&(!h.includes('#')||h.split('#')[1]===hash))});
  const tabs=[...$('tb').children],pans=[...$('rb').querySelectorAll('.sh-rib')],curp=pans.find(p=>p.classList.contains('on')),here=curp&&curp.querySelector('a.on')?curp:pans.find(p=>p.querySelector('a.on'));if(here){const i=pans.indexOf(here);tabs.forEach((t,k)=>t.classList.toggle('on',k===i));pans.forEach((p,k)=>p.classList.toggle('on',k===i))}
  app.classList.toggle('focus',!!focus);if(focus){document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})}else if(document.fullscreenElement){document.exitFullscreen().catch(()=>{})}
