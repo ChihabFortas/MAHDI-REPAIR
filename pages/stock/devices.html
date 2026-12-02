@@ -11,87 +11,101 @@ main{max-width:860px;margin:0 auto;padding:12px 14px 90px}
 .tag{font-size:12px;padding:2px 8px;border-radius:99px;background:color-mix(in srgb,var(--ac) 14%,transparent);color:var(--ac);white-space:nowrap}
 .tag.loc{background:color-mix(in srgb,#d97706 16%,transparent);color:#b45309}
 .mut{color:var(--mut);font-size:13px}
+
+.rv{border:1px solid #f59e0b88;background:#f59e0b0d}.rv h3{margin:0 0 4px}.rvt{width:100%;border-collapse:collapse;margin-top:8px}.rvt td,.rvt th{padding:7px 8px;border-top:1px solid var(--line);text-align:start;vertical-align:middle}.rvt th{font-size:12px;color:var(--mut);font-weight:600;border-top:0}
+.rvt td.ac{white-space:nowrap;text-align:end}.rvt td.ac button{padding:5px 10px;font-size:13px}.rvt input,.rvt select{padding:6px 8px;min-width:0;width:100%}
+.dhint{display:block;font-size:12px;color:#b45309;margin-top:2px}.dhint button{padding:1px 7px;font-size:12px;margin-inline-start:4px}.who{font-size:12px;color:var(--mut)}
+@media(max-width:700px){.rvt thead{display:none}.rvt tr{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:8px 0;border-top:1px solid var(--line)}.rvt td{border:0;padding:2px 4px}.rvt td.ac{grid-column:1/-1;text-align:start}}
+
 @media(max-width:560px){.add{grid-template-columns:1fr}.row{flex-wrap:wrap}.row b{flex-basis:100%}}
 </style></head><body>
 <header><h1>Mahdi Repair – Devices &amp; brands</h1><button onclick="location.href='inventory.html#cat'">Parts catalog</button><button onclick="location.href='../repairs/reception.html'">Reception</button><button id="lo">Sign out</button></header>
 <main>
-<div class="card"><p class="mut" style="margin:0 0 10px">Brands and models typed at reception that are not in the built-in list are saved here. Fix or delete a misspelled one so it stops appearing in the suggestions. Every model also shows in the parts catalog, even before it has parts.</p>
-<div class="dtabs" id="tabs"><button data-t="phone">📱 Phones</button><button data-t="tablet">📟 Tablets</button><button data-t="laptop">💻 Laptops</button></div>
-<form class="add" id="af" autocomplete="off"><div><label for="ab">Brand</label><input id="ab" list="dlb" required placeholder="Samsung"></div><div><label for="am">Model</label><input id="am" placeholder="Galaxy A57"></div><button class="p" id="ag">＋ Add</button></form><datalist id="dlb"></datalist><div id="am2" class="mut" style="min-height:1.2em;margin-top:6px"></div></div>
+<div class="card rv" id="rvc" hidden><h3>🆕 <span>New devices to review</span> <span class="tag" id="rvn">0</span></h3>
+<p class="mut" style="margin:0">Typed at reception and not in the list yet. They are not suggested at reception until approved: check the type, brand and model, edit if needed, then approve. Reject removes the suggestion (tickets are not changed).</p>
+<div style="overflow-x:auto"><table class="rvt"><thead><tr><th>Type</th><th>Brand</th><th>Model</th><th>Added</th><th></th></tr></thead><tbody id="rvl"></tbody></table></div></div>
+<div class="card"><p class="mut" style="margin:0 0 10px">The device list used at reception: <b>type → brand → model</b>. Each type only shows its own brands. Built-in models are the phones, tablets and laptops common in Algeria; approved models are added to them.</p>
+<div class="dtabs" id="dtabs"><button data-t="phone">📱 Phones</button><button data-t="tablet">📟 Tablets</button><button data-t="laptop">💻 Laptops</button></div>
+<form class="add" id="af" autocomplete="off"><div><label for="ab">Brand</label><input id="ab" list="dlb" required placeholder="Samsung"></div><div><label for="am">Model</label><input id="am" placeholder="Samsung A57"></div><button class="p" id="ag">＋ Add</button></form><datalist id="dlb"></datalist><datalist id="dlb2"></datalist><div id="am2" class="mut" style="min-height:1.2em;margin-top:6px"></div></div>
 <div class="bar"><input id="q" type="search" placeholder="Find a brand or model" autocomplete="off"><label class="ck" style="flex:0 0 auto;align-self:center"><input type="checkbox" id="bi"> <span>Show built-in list</span></label></div>
 <div id="out"></div>
 </main>
 <script type="module">
-import {$,esc,db,start,norm,logAudit,askYes} from "../../js/common.js?v=72";
-import {DEVDB,devName} from "../../js/devicedb.js?v=72";
+import {$,esc,db,start,norm,logAudit,askYes,canManage} from "../../js/common.js?v=72";
+import {DEVDB,devName,DEV_KIND} from "../../js/devicedb.js?v=72";
 import {t as tr} from "../../js/ui.js?v=72";
 import {collection,onSnapshot,doc,setDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-const DVK='rd_mydevs',lc=x=>String(x||'').trim().toLowerCase(),key=(b,m)=>String(b).trim()+'|'+String(m||'').trim();
+/* deviceList/{type}: approved = the formal list (suggested at reception), list = typed at reception, waiting for review,
+   info = {"Brand|Model":{by,at,code}} who typed it last. */
+const lc=x=>String(x||'').trim().toLowerCase(),key=(b,m)=>String(b).trim()+'|'+String(m||'').trim(),TYPES=Object.keys(DEVDB);
 let TY=(location.hash||'').slice(1);if(!DEVDB[TY])TY='phone';
-let CDEV={},parts=[],ready=false;
-const localDevs=()=>{try{return JSON.parse(localStorage.getItem(DVK)||'{}')}catch(e){return {}}};
-const setLocal=o=>{try{localStorage.setItem(DVK,JSON.stringify(o))}catch(_){}};
-const saved=ty=>[...new Set(CDEV[ty]||[])];
+let D={},parts=[],ready=false,EDIT=null;
+const A=ty=>[...new Set((D[ty]||{}).approved||[])],P=ty=>[...new Set((D[ty]||{}).list||[])].filter(e=>!A(ty).includes(e)),INFO=ty=>(D[ty]||{}).info||{};
 const builtBrand=(ty,b)=>Object.keys(DEVDB[ty]||{}).find(x=>lc(x)===lc(b));
 const builtIn=(ty,b,m)=>{const k=builtBrand(ty,b);return !!k&&(!m||(DEVDB[ty][k]||[]).some(x=>lc(x)===lc(m)))};
-/* write the whole list for one type (Firestore rules allow reception/manager/admin to update it) */
-async function putList(ty,list){await setDoc(doc(db,'deviceList',ty),{list:[...new Set(list)].slice(0,3000),updatedAt:serverTimestamp()},{merge:true})}
+const brandsOf=ty=>[...new Set([...Object.keys(DEVDB[ty]||{}),...A(ty).map(e=>e.split('|')[0])])].sort((a,b)=>a.localeCompare(b));
 const say=(m,ok)=>{$('am2').style.color=ok?'var(--ok,#15803d)':'var(--bad,#dc2626)';$('am2').textContent=m};
-
+async function put(ty,o){const d=D[ty]||{};await setDoc(doc(db,'deviceList',ty),{list:[...new Set(o.list??d.list??[])].slice(0,3000),approved:[...new Set(o.approved??d.approved??[])].slice(0,3000),updatedAt:serverTimestamp()},{merge:true})}
 start(()=>{
- onSnapshot(collection(db,'deviceList'),s=>{CDEV={};s.docs.forEach(d=>CDEV[d.id]=d.data().list||[]);ready=true;upload();draw()},e=>{say(tr('Could not load the saved devices: ')+e.message)});
- onSnapshot(collection(db,'parts'),s=>{parts=s.docs.map(d=>d.data());draw()},()=>{});
-});
-/* devices remembered only on this computer (before the database rule was published) are moved to the shared list */
-let upTried=false;async function upload(){if(upTried)return;upTried=true;const L=localDevs();let moved=0;
- for(const ty of Object.keys(L)){const add=(L[ty]||[]).filter(e=>!saved(ty).includes(e));if(!add.length){delete L[ty];continue}
-  try{await putList(ty,[...saved(ty),...add]);moved+=add.length;delete L[ty]}catch(_){}}
- setLocal(L);if(moved)say(moved+' '+tr('device(s) from this computer were added to the shared list.'),true)}
-
-document.querySelectorAll('#tabs [data-t]').forEach(b=>b.onclick=()=>{TY=b.dataset.t;history.replaceState(null,'','#'+TY);draw()});
+ onSnapshot(collection(db,'deviceList'),s=>{D={};s.docs.forEach(d=>D[d.id]=d.data());ready=true;draw()},e=>say(tr('Could not load the saved devices: ')+e.message));
+ onSnapshot(collection(db,'parts'),s=>{parts=s.docs.map(d=>d.data());draw()},()=>{});});
+document.querySelectorAll('#dtabs [data-t]').forEach(b=>b.onclick=()=>{TY=b.dataset.t;history.replaceState(null,'','#'+TY);draw()});
 $('q').oninput=draw;$('bi').onchange=draw;
 const partCount=name=>{const n=norm(name);return parts.filter(p=>norm(p.model)===n||(p.compat||[]).some(c=>norm(c)===n)).length};
 const catUrl=name=>'inventory.html?m='+encodeURIComponent(name)+'#cat';
-
-function draw(){document.querySelectorAll('#tabs [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===TY));
- const q=norm($('q').value),showBI=$('bi').checked,loc=localDevs()[TY]||[];
+/* help while reviewing: a brand that belongs to another type, or a model that looks like a built-in one */
+function hints(ty,b,m){const H=[];const other=TYPES.filter(t=>t!==ty&&builtBrand(t,b)&&!builtBrand(ty,b));
+ if(other.length)H.push({t:`⚠ ${b} ${tr('is a brand of')} ${other.map(t=>tr(DEV_KIND[t]||t)).join(', ')}`,fix:{ty:other[0],b:builtBrand(other[0],b),m}});
+ else if(!builtBrand(ty,b)){const g=brandsOf(ty).find(x=>norm(x).startsWith(norm(b).slice(0,3))&&norm(b).length>=3);if(g)H.push({t:`${tr('Did you mean')} ${g}?`,fix:{ty,b:g,m}})}
+ const kb=builtBrand(ty,b);if(kb&&m&&!builtIn(ty,kb,m)){const n=norm(m).replace(norm(kb),''),hit=(DEVDB[ty][kb]||[]).find(x=>{const y=norm(x).replace(norm(kb),'');return n.length>=2&&(y===n||y.endsWith(n)||n.endsWith(y))});if(hit)H.push({t:`${tr('Same as built-in')} “${hit}”?`,fix:{ty,b:kb,m:hit}})}
+ return H}
+function drawReview(){const R=TYPES.flatMap(ty=>P(ty).map(e=>{const [b,m='']=e.split('|');return {ty,e,b,m,i:INFO(ty)[e]||{}}})).sort((x,y)=>(y.i.at||0)-(x.i.at||0));
+ $('rvc').hidden=!R.length;$('rvn').textContent=R.length;const boss=canManage();
+ $('rvl').innerHTML=R.map((r,ix)=>{const id=r.ty+'§'+r.e;if(EDIT&&EDIT.id===id)return `<tr data-row="${esc(id)}"><td><select data-f="ty">${TYPES.map(t=>`<option value="${t}"${t===EDIT.ty?' selected':''}>${esc(tr(DEV_KIND[t]||t))}</option>`).join('')}</select></td><td><input data-f="b" list="dlb2" value="${esc(EDIT.b)}"></td><td><input data-f="m" value="${esc(EDIT.m)}"></td><td class="who">${esc(r.i.by||'')}</td><td class="ac"><button class="p" data-sa="${esc(id)}">✓ ${esc(tr('Save & approve'))}</button> <button data-cx>${esc(tr('Cancel'))}</button></td></tr>`;
+  const H=hints(r.ty,r.b,r.m);
+  return `<tr><td>${esc(tr(DEV_KIND[r.ty]||r.ty))}</td><td><b>${esc(r.b)}</b></td><td>${esc(r.m||tr('(brand only)'))}${H.map((h,k)=>`<span class="dhint">${esc(h.t)}${boss?` <button type="button" data-fx="${ix}:${k}">${esc(tr('Use'))}</button>`:''}</span>`).join('')}</td><td class="who">${esc(r.i.by||'')}${r.i.at?'<br>'+new Date(r.i.at).toLocaleDateString():''}${r.i.code?' · '+esc(r.i.code):''}</td>
+   <td class="ac">${boss?`<button class="p" data-ap="${esc(id)}">✓ ${esc(tr('Approve'))}</button> <button data-ed="${esc(id)}">✏ ${esc(tr('Edit'))}</button> <button class="d" data-rj="${esc(id)}">✕</button>`:`<span class="mut">${esc(tr('Waiting for a manager'))}</span>`}</td></tr>`}).join('');
+ const row=id=>R.find(r=>r.ty+'§'+r.e===id);
+ $('rvl').querySelectorAll('[data-ap]').forEach(b=>b.onclick=()=>{const r=row(b.dataset.ap);approve(r,r.ty,r.b,r.m)});
+ $('rvl').querySelectorAll('[data-rj]').forEach(b=>b.onclick=()=>reject(row(b.dataset.rj)));
+ $('rvl').querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>{const r=row(b.dataset.ed);EDIT={id:b.dataset.ed,ty:r.ty,b:r.b,m:r.m};drawReview()});
+ $('rvl').querySelectorAll('[data-fx]').forEach(b=>b.onclick=()=>{const [i,k]=b.dataset.fx.split(':').map(Number),r=R[i],f=hints(r.ty,r.b,r.m)[k].fix;EDIT={id:r.ty+'§'+r.e,...f};drawReview()});
+ const tr0=$('rvl').querySelector('[data-row]');if(tr0){const sel=tr0.querySelector('[data-f=ty]'),fill=()=>{$('dlb2').innerHTML=brandsOf(sel.value).map(b=>`<option value="${esc(b)}">`).join('')};fill();
+  sel.onchange=()=>{EDIT.ty=sel.value;fill()};tr0.querySelector('[data-f=b]').oninput=e=>EDIT.b=e.target.value;tr0.querySelector('[data-f=m]').oninput=e=>EDIT.m=e.target.value;
+  tr0.querySelector('[data-cx]').onclick=()=>{EDIT=null;drawReview()};tr0.querySelector('[data-sa]').onclick=()=>{const r=row(EDIT.id);approve(r,EDIT.ty,EDIT.b,EDIT.m)};tr0.querySelector('[data-f=m]').focus()}}
+async function approve(r,ty,b,m){b=String(b||'').trim();m=String(m||'').trim();if(!b){alert(tr('Enter a brand.'));return}
+ const kb=builtBrand(ty,b)||A(ty).map(e=>e.split('|')[0]).find(x=>lc(x)===lc(b))||b;let km=m;const bm=m&&(DEVDB[ty][kb]||[]).find(x=>lc(x)===lc(m)||lc(x)===lc(kb+' '+m));if(bm)km=bm;
+ const nk=key(kb,km);try{if(ty===r.ty){await put(ty,{list:P(ty).filter(e=>e!==r.e),approved:builtIn(ty,kb,km)&&(km||builtBrand(ty,kb))?A(ty):[...A(ty),nk]})}
+  else{await put(r.ty,{list:P(r.ty).filter(e=>e!==r.e)});if(!(builtIn(ty,kb,km)&&(km||builtBrand(ty,kb))))await put(ty,{approved:[...A(ty),nk]})}
+  logAudit('device.approve',r.ty+' '+r.e+' → '+ty+' '+nk);EDIT=null;say(tr('Approved ✓')+' '+kb+' '+km,true)}catch(e){alert(tr('Could not save: ')+e.message)}}
+async function reject(r){if(!(await askYes(tr('Reject')+` “${r.b} ${r.m}”?`)))return;try{await put(r.ty,{list:P(r.ty).filter(e=>e!==r.e)});logAudit('device.reject',r.ty+' '+r.e)}catch(e){alert(e.message)}}
+function draw(){drawReview();document.querySelectorAll('#dtabs [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===TY));
+ const q=norm($('q').value),showBI=$('bi').checked,boss=canManage();$('ag').textContent=boss?'＋ '+tr('Add'):'＋ '+tr('Suggest');
  const G={};const add=(b,m,src)=>{const k=lc(b);(G[k]=G[k]||{name:b,items:[]}).items.push({b,m,src})};
- saved(TY).forEach(e=>{const [b,m='']=String(e).split('|');if(b)add(b,m||'','saved')});
- loc.forEach(e=>{if(saved(TY).includes(e))return;const [b,m]=String(e).split('|');if(b)add(b,m||'','local')});
+ A(TY).forEach(e=>{const [b,m='']=String(e).split('|');if(b)add(b,m,'saved')});
  if(showBI)Object.entries(DEVDB[TY]||{}).forEach(([b,ms])=>{if(!ms.length)add(b,'','built');ms.forEach(m=>add(b,m,'built'))});
- $('dlb').innerHTML=[...new Set([...Object.keys(DEVDB[TY]||{}),...Object.values(G).map(g=>g.name)])].sort().map(b=>`<option value="${esc(b)}">`).join('');
- let gs=Object.values(G).map(g=>({...g,items:g.items.filter(i=>!q||norm(i.b+' '+i.m+' '+devName(TY,i.b,i.m)).includes(q))})).filter(g=>g.items.length).sort((a,b)=>a.name.localeCompare(b.name));
+ $('dlb').innerHTML=brandsOf(TY).map(b=>`<option value="${esc(b)}">`).join('');
+ const gs=Object.values(G).map(g=>({...g,items:g.items.filter(i=>!q||norm(i.b+' '+i.m+' '+devName(TY,i.b,i.m)).includes(q))})).filter(g=>g.items.length).sort((a,b)=>a.name.localeCompare(b.name));
  if(!ready){$('out').innerHTML='<div class="card mut">…</div>';return}
- if(!gs.length){$('out').innerHTML=`<div class="card mut">${esc(q?tr('Nothing matches.'):tr('No devices have been added yet. Models typed at reception that are not in the built-in list will appear here.'))}</div>`;return}
- $('out').innerHTML=gs.map(g=>{const mine=g.items.filter(i=>i.src!=='built'),bi=builtBrand(TY,g.name);
-  return `<div class="br"><h3>${esc(g.name)}</h3>${bi?`<span class="tag">${esc(tr('Built-in brand'))}</span>`:`<span class="tag">${esc(tr('Added'))}</span>`}<span class="mut">${g.items.length} ${esc(tr('models'))}</span><span class="sp"></span>${!bi&&mine.length?`<button data-rb="${esc(g.name)}">✏ ${esc(tr('Rename brand'))}</button><button data-db="${esc(g.name)}">🗑 ${esc(tr('Delete brand'))}</button>`:''}</div>
+ if(!gs.length){$('out').innerHTML=`<div class="card mut">${esc(q?tr('Nothing matches.'):tr('No approved models yet. Tick “Show built-in list” to see the built-in brands and models.'))}</div>`;return}
+ $('out').innerHTML=gs.map(g=>{const bi=builtBrand(TY,g.name),mine=g.items.filter(i=>i.src!=='built');
+  return `<div class="br"><h3>${esc(g.name)}</h3><span class="tag">${esc(tr(bi?'Built-in brand':'Added'))}</span><span class="mut">${g.items.length} ${esc(tr('models'))}</span><span class="sp"></span>${boss&&!bi&&mine.length?`<button data-rb="${esc(g.name)}">✏ ${esc(tr('Rename brand'))}</button><button data-db="${esc(g.name)}">🗑 ${esc(tr('Delete brand'))}</button>`:''}</div>
   <div class="ml">${g.items.sort((a,b)=>(a.src==='built')-(b.src==='built')||a.m.localeCompare(b.m,undefined,{numeric:true})).map(i=>{const nm=devName(TY,i.b,i.m),n=nm?partCount(nm):0,k=esc(key(i.b,i.m));
-   return `<div class="row${i.src==='built'?' bi':''}"><b>${esc(i.m||tr('(brand only)'))}</b>${i.src==='local'?`<span class="tag loc">${esc(tr('This computer only'))}</span>`:i.src==='built'?`<span class="mut">${esc(tr('built-in'))}</span>`:''}
+   return `<div class="row${i.src==='built'?' bi':''}"><b>${esc(i.m||tr('(brand only)'))}</b>${i.src==='built'?`<span class="mut">${esc(tr('built-in'))}</span>`:`<span class="tag">${esc(tr('approved'))}</span>`}
     ${nm?`<a class="bd" href="${esc(catUrl(nm))}" title="${esc(tr('Open in the parts catalog'))}">🔧 ${n} ${esc(tr('parts'))} ›</a>`:''}
-    ${i.src!=='built'?`<button data-e="${k}" data-s="${i.src}">✏ ${esc(tr('Edit'))}</button><button data-d="${k}" data-s="${i.src}">🗑</button>`:''}</div>`}).join('')}</div>`}).join('');
- document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>edit(b.dataset.e,b.dataset.s));
- document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>del(b.dataset.d,b.dataset.s));
- document.querySelectorAll('[data-rb]').forEach(b=>b.onclick=()=>renameBrand(b.dataset.rb));
- document.querySelectorAll('[data-db]').forEach(b=>b.onclick=()=>delBrand(b.dataset.db));}
-
-/* change entries in the shared list (and in this computer's list) */
-async function change(fn,label){try{const cur=saved(TY),next=fn(cur);if(JSON.stringify(next)!==JSON.stringify(cur))await putList(TY,next);
-  const L=localDevs();if(L[TY]){L[TY]=fn(L[TY]);setLocal(L)}logAudit('device.edit',TY+' · '+label);say(tr('Saved ✓'),true);draw()}
- catch(e){say(tr('Could not save: ')+e.message)}}
-async function edit(k,src){const [b,m]=k.split('|');const nb=prompt(tr('Brand'),b);if(nb===null)return;const nm=prompt(tr('Model'),m);if(nm===null)return;
- const nk=key(nb,nm);if(!nb.trim()){say(tr('Enter a brand.'));return}if(nk===k)return;
- const dup=builtIn(TY,nb,nm.trim());
- await change(l=>{const o=l.filter(x=>x!==k);if(!dup&&!o.includes(nk))o.push(nk);return o},k+' → '+nk);
- if(dup)say(tr('Fixed: this model is already in the built-in list, so the misspelled one was removed.'),true)}
-async function del(k,src){const [b,m]=k.split('|');if(!(await askYes(tr('Remove')+` “${b} ${m}”? `+tr('It will no longer be suggested at reception. Tickets and parts are not changed.'))))return;
- await change(l=>l.filter(x=>x!==k),'delete '+k)}
-async function renameBrand(b){const nb=prompt(tr('New brand name'),b);if(!nb||!nb.trim()||nb.trim()===b)return;
- await change(l=>[...new Set(l.map(x=>{const [xb,xm]=x.split('|');return lc(xb)===lc(b)?key(nb,xm):x}).filter(x=>{const [xb,xm]=x.split('|');return !builtIn(TY,xb,xm)||!xm}))],'brand '+b+' → '+nb)}
-async function delBrand(b){if(!(await askYes(tr('Remove the brand')+` “${b}” `+tr('and all its saved models? Tickets and parts are not changed.'))))return;
- await change(l=>l.filter(x=>lc(x.split('|')[0])!==lc(b)),'delete brand '+b)}
-
+    ${boss&&i.src!=='built'?`<button data-e="${k}">✏ ${esc(tr('Edit'))}</button><button data-d="${k}">🗑</button>`:''}</div>`}).join('')}</div>`}).join('');
+ document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>edit(b.dataset.e));document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>del(b.dataset.d));
+ document.querySelectorAll('[data-rb]').forEach(b=>b.onclick=()=>renameBrand(b.dataset.rb));document.querySelectorAll('[data-db]').forEach(b=>b.onclick=()=>delBrand(b.dataset.db))}
+async function change(fn,label){try{const cur=A(TY),next=fn(cur);if(JSON.stringify(next)!==JSON.stringify(cur))await put(TY,{approved:next});logAudit('device.edit',TY+' · '+label);say(tr('Saved ✓'),true)}catch(e){say(tr('Could not save: ')+e.message)}}
+async function edit(k){const [b,m]=k.split('|');const nb=prompt(tr('Brand'),b);if(nb===null)return;const nm=prompt(tr('Model'),m);if(nm===null)return;
+ const nk=key(nb,nm);if(!nb.trim()){say(tr('Enter a brand.'));return}if(nk===k)return;const dup=builtIn(TY,nb,nm.trim())&&nm.trim();
+ await change(l=>{const o=l.filter(x=>x!==k);if(!dup&&!o.includes(nk))o.push(nk);return o},k+' → '+nk)}
+async function del(k){const [b,m]=k.split('|');if(!(await askYes(tr('Remove')+` “${b} ${m}”? `+tr('It will no longer be suggested at reception. Tickets and parts are not changed.'))))return;await change(l=>l.filter(x=>x!==k),'delete '+k)}
+async function renameBrand(b){const nb=prompt(tr('New brand name'),b);if(!nb||!nb.trim()||nb.trim()===b)return;await change(l=>[...new Set(l.map(x=>{const [xb,xm]=x.split('|');return lc(xb)===lc(b)?key(nb,xm):x}))],'brand '+b+' → '+nb)}
+async function delBrand(b){if(!(await askYes(tr('Remove the brand')+` “${b}” `+tr('and all its saved models? Tickets and parts are not changed.'))))return;await change(l=>l.filter(x=>lc(x.split('|')[0])!==lc(b)),'delete brand '+b)}
 $('af').onsubmit=async e=>{e.preventDefault();const b=$('ab').value.trim(),m=$('am').value.trim();if(!b){say(tr('Enter a brand.'));return}
- if(builtIn(TY,b,m)&&(m||builtBrand(TY,b))){say(tr('Already in the built-in list.'),true);return}
- const k=key(builtBrand(TY,b)||b,m);if(saved(TY).includes(k)){say(tr('Already in the list.'),true);return}
- await change(l=>[...l,k],'add '+k);$('am').value='';$('am').focus()};
+ const kb=builtBrand(TY,b)||b;if(builtIn(TY,kb,m)&&(m||builtBrand(TY,b))){say(tr('Already in the built-in list.'),true);return}
+ const k=key(kb,m);if(A(TY).includes(k)){say(tr('Already in the list.'),true);return}
+ if(canManage())await change(l=>[...l,k],'add '+k);else{try{await put(TY,{list:[...P(TY),k]});say(tr('Sent for review ✓'),true)}catch(x){say(tr('Could not save: ')+x.message)}}
+ $('am').value='';$('am').focus()};
 </script></body></html>

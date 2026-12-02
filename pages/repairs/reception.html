@@ -171,25 +171,25 @@ const AC=['sim','tray','cover','plastic','pin','charger'],ft=()=>$('ftype').valu
 const dv={get(){const o={type:ft(),sim:ft()==='phone'&&acc('sim').checked?'1':'none',tray:ft()==='phone'?acc('tray').checked:null,cover:acc('cover').checked,plastic:acc('plastic').checked,pin:acc('pin').checked,charger:acc('charger').checked,brand:$('fbrand').value.trim()};return o},
  set(d){d=d||{type:'phone'};$('ftype').value=d.type==='other'?'phone':(d.type||'phone');$('fbrand').value=d.brand||'';acc('sim').checked=!!d.sim&&d.sim!=='none';['tray','cover','plastic','pin','charger'].forEach(k=>acc(k).checked=!!d[k]);lists()}};
 const acc=k=>$('facc').querySelector(`[data-a=${k}]`);
-/* v74: devices typed at reception that are not in the built-in list are saved (deviceList/{type}.list, "Brand|Model") so they can be found next time */
-const DVK='rd_mydevs';let CDEV={};
-const localDevs=()=>{try{return JSON.parse(localStorage.getItem(DVK)||'{}')}catch(e){return {}}};
-const devEntries=(ty=ft())=>[...new Set([...(CDEV[ty]||[]),...(localDevs()[ty]||[])])].map(x=>String(x).split('|'));
+/* Devices: type → brand → model. Suggestions = built-in list + models approved in Devices & brands (deviceList/{type}.approved).
+   A brand or model typed here that is not known goes to deviceList/{type}.list, waiting for a manager to approve it. */
+let CDEV={};
+const devEntries=(ty=ft())=>[...new Set(CDEV[ty]||[])].map(x=>String(x).split('|'));
 const lc=x=>String(x||'').trim().toLowerCase();
 const brandsOf=(ty=ft())=>{const B=[...Object.keys(DEVDB[ty]||{})];devEntries(ty).forEach(([b])=>{if(b&&!B.some(x=>lc(x)===lc(b)))B.push(b)});return B.sort((a,b)=>a.localeCompare(b))};
 const modelsOf=(br,ty=ft())=>{const k=Object.keys(DEVDB[ty]||{}).find(b=>lc(b)===lc(br)),M=[...((k&&DEVDB[ty][k])||[])];devEntries(ty).forEach(([b,m])=>{if(m&&lc(b)===lc(br)&&!M.some(x=>lc(x)===lc(m)))M.push(m)});return M};
-async function rememberDevice(ty,brand,model){brand=String(brand||'').trim();model=String(model||'').trim();if(!brand)return;
+async function rememberDevice(ty,brand,model,code){brand=String(brand||'').trim();model=String(model||'').trim();if(!brand)return;
  if(model&&(lc(model)===lc(brand)||lc(model)===lc(tr('Unknown device'))||lc(model)==='unknown device'))model='';
  if(model&&lc(model).startsWith(lc(brand)+' '))model=model.slice(brand.length).trim();
  const knownB=brandsOf(ty).some(b=>lc(b)===lc(brand)),knownM=!model||modelsOf(brand,ty).some(m=>lc(m)===lc(model));if(knownB&&knownM)return;
  const e=brand+'|'+model;
- try{await setDoc(doc(db,'deviceList',ty),{list:arrayUnion(e),updatedAt:serverTimestamp()},{merge:true});logAudit('device.add',ty+' · '+brand+' '+model)}
- catch(x){const l=localDevs();l[ty]=[...new Set([...(l[ty]||[]),e])];try{localStorage.setItem(DVK,JSON.stringify(l))}catch(_){}}}
+ try{try{await setDoc(doc(db,'deviceList',ty),{list:arrayUnion(e),info:{[e]:{by:user.email,at:Date.now(),code:code||''}},updatedAt:serverTimestamp()},{merge:true})}catch(_){await setDoc(doc(db,'deviceList',ty),{list:arrayUnion(e),updatedAt:serverTimestamp()},{merge:true})}logAudit('device.add',ty+' · '+brand+' '+model+' (to review)')}
+ catch(x){console.warn('device not sent for review',x.message)}}
 function lists(){fill('dlb',brandsOf());fill('dlp',PROBLEMS[ft()],1);fill('dlc',COLORS,1);fill('dlm',modelsOf($('fbrand').value))}
 $('ftype').onchange=()=>{$('fbrand').value='';$('fmodel').value='';lists()};$('fbrand').oninput=lists;$('fbrand').onchange=()=>{$('fmodel').value=''; lists()};
 const WA_TITLE={receipt:'device received',diagnose:'being checked',quote:'quote waiting for approval',parts:'waiting for parts',repair:'being repaired',ready:'ready for pickup',nr:'return without repair',returned:'thank you'};let CFG={};watchShopCfg(c=>{CFG=c});let rcv=[],techs=[],pend=[],lastN=null,tickets=[],filter='all',unsub;
 const pk=p=>String(p||'').replace(/\D/g,''),today=()=>new Date().toISOString().slice(0,10);
-start(()=>{watchTkDef();watchRepairCfg(c=>{RCFG=c;tabDraw()});onSnapshot(collection(db,'registers'),s=>{REGS=s.docs.map(d=>({...d.data(),id:d.id}))},()=>{});tabWatch();onSnapshot(collection(db,'customers'),s=>{CU=s.docs.map(d=>({...d.data(),id:d.id}))},()=>{});watchLoyalty(l=>{LOY=l;if($('dlg').open)loyDraw()});onSnapshot(collection(db,'deviceList'),s=>{CDEV={};s.docs.forEach(d=>CDEV[d.id]=d.data().list||[]);if($('dlg').open)lists()},()=>{});onSnapshot(collection(db,'technicians'),s=>{techs=s.docs.map(d=>({...d.data(),id:d.id})).filter(x=>x.active!==false&&!x.hidden);const v=$('ttech').value;$('ttech').innerHTML='<option value="">Unassigned</option>'+techs.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');$('ttech').value=v});
+start(()=>{watchTkDef();watchRepairCfg(c=>{RCFG=c;tabDraw()});onSnapshot(collection(db,'registers'),s=>{REGS=s.docs.map(d=>({...d.data(),id:d.id}))},()=>{});tabWatch();onSnapshot(collection(db,'customers'),s=>{CU=s.docs.map(d=>({...d.data(),id:d.id}))},()=>{});watchLoyalty(l=>{LOY=l;if($('dlg').open)loyDraw()});onSnapshot(collection(db,'deviceList'),s=>{CDEV={};s.docs.forEach(d=>CDEV[d.id]=d.data().approved||[]);if($('dlg').open)lists()},()=>{});onSnapshot(collection(db,'technicians'),s=>{techs=s.docs.map(d=>({...d.data(),id:d.id})).filter(x=>x.active!==false&&!x.hidden);const v=$('ttech').value;$('ttech').innerHTML='<option value="">Unassigned</option>'+techs.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');$('ttech').value=v});
  onSnapshot(query(collection(db,'tickets'),where('status','==','awaiting_approval')),s=>{pend=s.docs.map(d=>d.data()).filter(t=>t.pendingQuote);if(lastN!==null&&pend.length>lastN)beep();lastN=pend.length;drawNf()});
  unsub=onSnapshot(query(collection(db,'tickets'),orderBy('createdAt','desc')),s=>{tickets=s.docs.map(d=>d.data());render();const pc=new URLSearchParams(location.search).get('print');if(pc&&tickets.find(x=>x.code===pc)){history.replaceState(null,'',location.pathname);print('rc',tickets.find(x=>x.code===pc))}if(!QWAIT){QWAIT=true;setTimeout(quoteHash,150)}})});
 /* ---- several tickets at once: ☑ Select, tick rows (Shift = range), choose an action, Set ---- */
@@ -430,7 +430,7 @@ $('f').onsubmit=async e=>{e.preventDefault();if(saving)return;addPr();if(!PR.len
    /* the ticket exists now: if a later step fails and Save is clicked again, update this ticket instead of creating a second one */
    editing={...t,history:hs};await sync(t)}
   if(v.deposit&&v.deposit.amount)await depositCash(t,v.deposit.amount);
-  if(PH.length||DEL.length){try{for(const id of DEL)await deletePhoto(db,t.code,id);await savePhotos(db,t.code,PH,user.email)}catch(pe){alert('Photos not saved: '+pe.message)}}logAudit(editing?'ticket.update':'ticket.create',t.code);rememberDevice(v.device.type,v.device.brand,typedModel).catch(()=>{});busy(false);$('dlg').close();if(after){await print('rc',t);await print('lb',t)}}catch(err){alert('Could not save: '+err.message)}finally{busy(false)}};
+  if(PH.length||DEL.length){try{for(const id of DEL)await deletePhoto(db,t.code,id);await savePhotos(db,t.code,PH,user.email)}catch(pe){alert('Photos not saved: '+pe.message)}}logAudit(editing?'ticket.update':'ticket.create',t.code);rememberDevice(v.device.type,v.device.brand,typedModel,t.code).catch(()=>{});busy(false);$('dlg').close();if(after){await print('rc',t);await print('lb',t)}}catch(err){alert('Could not save: '+err.message)}finally{busy(false)}};
 /* statuses only move forward; "Returned" is set only by the Hand over procedure (payment + customer),
    "Return without repair" only by its own button (reason). Managers may step back to fix a mistake. */
 const FLOW=['received','diagnose','awaiting_approval','waiting_parts','repair','ready'];
