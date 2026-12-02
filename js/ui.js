@@ -552,6 +552,23 @@ Total balance|Solde total|الرصيد الإجمالي
 Cash in|Encaissement|إيداع
 Cash out|Décaissement|سحب
 Staff performance|Performance du personnel|أداء الموظفين
+📊 Overview|📊 Vue d’ensemble|📊 نظرة عامة
+🛒 Sales by type|🛒 Ventes par type|🛒 المبيعات حسب النوع
+🔧 Repairs & technicians|🔧 Réparations & techniciens|🔧 الإصلاحات والفنيون
+Repairs & technicians|Réparations & techniciens|الإصلاحات والفنيون
+🏪 In-shop retail|🏪 Détail en magasin|🏪 البيع بالتجزئة في المحل
+🏢 Wholesale|🏢 Gros|🏢 البيع بالجملة
+🌐 Online|🌐 En ligne|🌐 عبر الإنترنت
+In-shop retail|Détail en magasin|التجزئة في المحل
+Online|En ligne|عبر الإنترنت
+Top products|Meilleurs produits|أكثر المنتجات مبيعاً
+Average sale|Vente moyenne|متوسط البيع
+Best seller (staff)|Meilleur vendeur|أفضل بائع
+Number of sales|Nombre de ventes|عدد المبيعات
+🏅 Bonus per repair level|🏅 Prime par niveau de réparation|🏅 المكافأة حسب مستوى الإصلاح
+Bonus per repair level|Prime par niveau de réparation|المكافأة حسب مستوى الإصلاح
+Save amounts|Enregistrer les montants|حفظ المبالغ
+Set the amounts in Statistics → Repairs & technicians|Régler les montants dans Statistiques → Réparations & techniciens|حدد المبالغ في الإحصائيات ← الإصلاحات والفنيون
 Postal account (CCP)|Compte postal (CCP)|حساب بريدي (CCP)
 Destination|Destination|الوجهة
 Comes from|Provenance|المصدر

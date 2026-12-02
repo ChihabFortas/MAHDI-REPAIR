@@ -40,6 +40,12 @@ Run `node scripts/checklinks.mjs` to check every path.
 
 # Changelog
 
+## Statistics sub-pages: sales by type, repairs & technicians
+- **Reports → Statistics** has three sub-pages (tabs): **Overview** (as before), **Sales by type** and **Repairs & technicians**. The month, staff and product filters apply to all of them; a link can open one directly (`statistics.html#sales`, `#rep`).
+- **Sales by type**: in-shop retail, wholesale and online side by side, each with total, share, number of sales, average sale, gross profit, best seller and top products, plus a table per period.
+- **Repairs & technicians** (managers and admins): per technician, repairs per level L0–L3, total, revenue, parts, bonus, profit and margin; click a technician to list their repairs. **Bonus per repair level** (shop amounts and each technician's own amounts) is set here, by the admin only; Pay & bonuses shows the amounts and links here.
+- Test: `node tests/stats-tabs.test.cjs`.
+
 ## Popups keep your place, one menu entry per job, registers locked to the admin
 - **Popups**: opening any popup remembers where you were in the list; closing it (✕, Escape, Save) puts you back there, even when the list refreshes with new data behind it. Close handlers that move the cursor (e.g. back to the search box) no longer jump to the top. Scrolling by hand afterwards is never undone.
 - **Menu**: *My stats* (empty, overlapped Pay & bonuses) and *Live board* (it only redirected to the Dashboard) are gone. *Staff insights* + *Staff reports* are now one entry, **Staff performance** (analytics with the printable report below; old “Reports” links land there). Team menu entries now open their own tab (Attendance today, Timesheets, Shifts & schedule, Leaves) instead of all showing “Today”.

@@ -2,8 +2,7 @@
 <link rel="stylesheet" href="../../css/common.css?v=72"><script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script><style>td.n,th.n{text-align:end}tr.sel td{background:#e8f2f2}.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}.kp div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.kp b{display:block;font-size:22px}.kp span{font-size:13px;color:var(--mut)}
 #pa table{border-collapse:collapse;font:12px Arial;width:100%;color:#000}#pa th,#pa td{border:1px solid #999;padding:3px 6px;text-align:right}#pa h2{font:bold 15px Arial;margin:0 0 6px}</style></head><body>
 <header><h1>Mahdi Repair – Pay &amp; bonuses</h1><button onclick="location.href='../repairs/technician.html'">Technician board</button><button onclick="location.href='manager.html'">Manager overview</button><button onclick="location.href='../admin/admin.html'">Admin panel</button><button id="lo">Sign out</button></header>
-<main><details class="card bnr" id="bnc"><summary><b>🏅 Bonus rates</b> <small id="bnsum" style="color:var(--mut)"></small></summary><p style="color:var(--mut);margin:8px 0">Amount paid per repaired device, for each repair level. A technician can have their own rates (leave empty to use the shop rate).</p>
-<div id="bnr" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px"></div><div id="bno" style="margin-top:12px;overflow-x:auto"></div><div class="bar" style="margin-top:10px"><button class="p" id="bns" style="flex:0 0 auto">Save rates</button><span id="bnm" style="align-self:center;color:var(--mut)"></span></div></details>
+<main><div class="card" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>🏅 Bonus per repair level</b><small id="bnsum" style="color:var(--mut)"></small><button class="p" id="bng" style="margin-inline-start:auto;flex:0 0 auto">Set the amounts in Statistics → Repairs &amp; technicians</button></div>
 <div class="bar"><input type="month" id="m"><button id="xl" style="flex:0 0 auto">Export Excel</button><button id="pr" style="flex:0 0 auto">Print / PDF</button></div><div class="kp" id="kp"></div>
 <div class="card"><table id="tb"><thead><tr><th>Technician</th><th class="n">L0 · Basic</th><th class="n">L1 · Normal</th><th class="n">L2 · Difficult</th><th class="n">L3 · Most difficult</th><th class="n">Total</th><th class="n">Bonus</th></tr></thead><tbody id="rows"></tbody></table></div>
 <div class="card"><b>Returns after repair</b><table id="rtb" style="margin-top:8px"><thead><tr><th>Technician</th><th class="n">Repaired</th><th class="n">Same problem</th><th class="n">Another problem</th><th class="n">Returns</th><th class="n">Return rate</th></tr></thead><tbody id="rt"></tbody></table></div>
@@ -37,17 +36,9 @@ $('xl').onclick=()=>{const a=[['Technician','L0','L1','L2','L3','Total','Bonus']
 $('pr').onclick=()=>{$('pa').innerHTML=`<h2>Bonus report ${$('m').value}</h2>`+$('tb').outerHTML;let st=$('ps');if(!st){st=document.createElement('style');st.id='ps';document.head.appendChild(st)}st.textContent='@page{size:A4;margin:12mm}';setTimeout(()=>rdPrint('report'),150)};
 </script>
 <script type="module">
-/* bonus rates (moved here from Admin → Repair bonuses): only an admin can change them */
-import {$,esc,db,start,num,money,role,user,logAudit} from "../../js/common.js?v=72";
-import {collection,onSnapshot,doc,setDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-const LV=['Level 0 – Basic','Level 1 – Normal','Level 2 – Difficult','Level 3 – Most difficult'];let BN={rates:[0,0,0,0],overrides:{}},TS=[],edited=false;
-function drawBn(){if(edited)return;const ro=role!=='admin'?'disabled':'';$('bnsum').textContent='· '+[0,1,2,3].map(i=>'L'+i+' '+money(num(BN.rates[i]))).join(' · ');
- $('bnr').innerHTML=LV.map((l,i)=>`<div><label>${l}</label><input type="number" min="0" step="0.01" data-r="${i}" value="${num(BN.rates[i])}" ${ro}></div>`).join('');
- $('bno').innerHTML=`<table style="min-width:0"><thead><tr><th>Technician</th>${[0,1,2,3].map(i=>`<th>L${i}</th>`).join('')}</tr></thead><tbody>${TS.map(u=>`<tr><td>${esc(u.name)}</td>${[0,1,2,3].map(i=>`<td data-label="L${i}"><input type="number" min="0" step="0.01" style="width:90px" data-o="${u.id}|${i}" value="${(BN.overrides[u.id]||[])[i]??''}" placeholder="–" ${ro}></td>`).join('')}</tr>`).join('')||'<tr><td colspan="5">No technicians.</td></tr>'}</tbody></table>`;
- $('bns').hidden=role!=='admin';if(role!=='admin')$('bnm').textContent='Only an admin can change the rates.';
- $('bnc').querySelectorAll('input').forEach(i=>i.oninput=()=>{edited=true})}
-start(()=>{onSnapshot(doc(db,'settings','bonus'),s=>{BN={rates:[0,0,0,0],overrides:{},...(s.data()||{})};drawBn()},()=>{});
- onSnapshot(collection(db,'technicians'),s=>{TS=s.docs.map(d=>({...d.data(),id:d.id})).filter(t=>t.active!==false).sort((a,b)=>(a.name||'').localeCompare(b.name||''));drawBn()},()=>{})});
-$('bns').onclick=async()=>{const rates=[...$('bnr').querySelectorAll('[data-r]')].map(x=>num(x.value)),ov={};$('bno').querySelectorAll('[data-o]').forEach(x=>{const [id,i]=x.dataset.o.split('|');(ov[id]=ov[id]||[null,null,null,null])[+i]=x.value===''?null:num(x.value)});Object.keys(ov).forEach(k=>{if(ov[k].every(v=>v==null))delete ov[k]});
- try{await setDoc(doc(db,'settings','bonus'),{rates,overrides:ov,updatedBy:user.email,at:serverTimestamp()});logAudit('bonus.save',rates.join(' / '));edited=false;$('bnm').textContent='✓ Saved';drawBn()}catch(x){$('bnm').textContent=x.message}};
+/* the bonus amounts are set in Statistics → Repairs & technicians (one place); this page shows them and pays them */
+import {$,db,start,num,money,goPage} from "../../js/common.js?v=72";
+import {onSnapshot,doc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+start(()=>onSnapshot(doc(db,'settings','bonus'),s=>{const r=(s.data()||{}).rates||[0,0,0,0];$('bnsum').textContent=[0,1,2,3].map(i=>'L'+i+' '+money(num(r[i]))).join(' · ')},()=>{}));
+$('bng').onclick=()=>goPage('statistics.html#rep');
 </script><script type="module">import {reportTools} from "../../js/report.js?v=72";reportTools();</script></body></html>
