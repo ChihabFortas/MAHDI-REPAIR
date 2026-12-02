@@ -1,0 +1,91 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><!--boot--><style id="fouc">html{visibility:hidden}</style><script>setTimeout(function(){var f=document.getElementById('fouc');f&&f.remove()},5000)</script><link rel="modulepreload" href="../../js/common.js?v=72"><link rel="modulepreload" href="../../js/ui.js?v=72"><link rel="modulepreload" href="../../js/firebase-config.js?v=72"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"><!--/boot--><title>Mahdi Repair – Import from PME Pro</title>
+<link rel="stylesheet" href="../../css/common.css?v=72"><style>
+main{max-width:1100px;margin:0 auto;padding:12px 14px 90px}
+.drop{display:block;border:2px dashed var(--line);border-radius:16px;padding:26px;text-align:center;cursor:pointer;background:var(--card)}.drop:hover{border-color:var(--ac)}.drop b{font-size:18px}
+.cnt{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:12px 0}.cnt label{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer}
+.cnt label input{width:auto;margin-top:3px}.cnt b{display:block;font-size:20px}.cnt small{color:var(--mut)}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:10px 0}.kp div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}.kp b{display:block;font-size:18px}.kp span{font-size:13px;color:var(--mut)}
+.rvf{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.rvf button{min-height:32px;border-radius:999px;padding:0 12px;font-size:13px}.rvf button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.warn{border-left:4px solid #f59e0b;background:color-mix(in srgb,#f59e0b 10%,var(--card));padding:10px 14px;border-radius:10px;margin:10px 0}
+.danger{border-left:4px solid #dc2626;background:color-mix(in srgb,#dc2626 8%,var(--card));padding:10px 14px;border-radius:10px;margin:10px 0}
+.pg{height:12px;border-radius:99px;background:var(--line);overflow:hidden;margin:10px 0}.pg i{display:block;height:100%;width:0;background:var(--ac);transition:width .2s}
+#log{font:12.5px/1.6 ui-monospace,monospace;max-height:260px;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;white-space:pre-wrap}
+</style></head><body>
+<header><h1>Mahdi Repair – Import from PME Pro</h1><button id="lo">Sign out</button></header>
+<main>
+<section class="card" id="s1"><h2 style="margin:0 0 6px">📥 Import from PME Pro</h2>
+<p style="color:var(--mut);margin:0 0 12px">Load the import file made from your PME Pro backup (<code>pme-import.json</code>). Nothing is saved until you press <b>Import</b>. You can import again later with a newer backup: records keep their PME numbers, so they are updated, not duplicated.</p>
+<label class="drop"><input type="file" id="fi" accept=".json,application/json" hidden><b>📄 Choose the import file</b><br><small id="fn" style="color:var(--mut)">pme-import.json</small></label></section>
+<section id="s2" hidden>
+<div class="card"><h3 style="margin:0 0 4px">What is in the file</h3><p style="color:var(--mut);margin:0">Untick what you do not want to import. <span id="pr"></span></p><div class="cnt" id="cn"></div><div class="kp" id="kp"></div></div>
+<div class="card"><h3 style="margin:0 0 4px">🔎 Check these products <small id="rvn" style="color:var(--mut);font-weight:400"></small></h3><p style="color:var(--mut);margin:0">They are imported as they are; correct them afterwards in Stock → Products.</p><div class="rvf" id="rvf"></div><div style="overflow:auto;max-height:360px"><table><thead><tr><th>Code</th><th>Product</th><th>What to check</th></tr></thead><tbody id="rv"></tbody></table></div></div>
+<div class="card"><h3 style="margin:0 0 6px">Before importing</h3>
+<label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="clr" style="width:auto;margin-top:4px"><span><b>Delete the test data first</b> (first import only). Removes every product, customer, supplier, register, cash entry, sale, purchase, payment, expense, loss and return now in the app. Repair tickets, staff, users and settings are kept.</span></label>
+<div class="danger" id="clrw" hidden>⚠ This cannot be undone. Type <b>DELETE</b> to confirm: <input id="clrc" style="max-width:160px" autocomplete="off"></div>
+<div class="warn" id="qw"></div>
+<div class="bar" style="margin-top:10px"><button class="p" id="go" style="flex:0 0 auto">Import</button><button id="rs" style="flex:0 0 auto" hidden>Continue the last import</button></div></div></section>
+<section class="card" id="s3" hidden><h3 style="margin:0" id="st">Importing…</h3><div class="pg"><i id="pb"></i></div><p id="pt" style="margin:0 0 8px;color:var(--mut)"></p><div id="log"></div><div class="bar" id="dn" hidden style="margin-top:10px"><button class="p" id="op" style="flex:0 0 auto">Open Products</button><button id="oc" style="flex:0 0 auto">Open Registers</button><button id="ag" style="flex:0 0 auto">Import another file</button></div></section>
+</main>
+<script type="module">
+import {$,esc,db,start,money,num,norm,fixedOf,logAudit,user,role,goPage,askYes} from "../../js/common.js?v=72";
+import {collection,doc,getDocs,writeBatch,serverTimestamp,Timestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const fm=money;let J=null,fileName='',RVF='all';
+/* what goes where; id = the document id (PME numbers, so a second import updates the same records) */
+const SEC=[['parts','Repair parts','id','🔧'],['products','Accessories','id','🛍️'],['customers','Customers','id','👥'],['suppliers','Suppliers','id','🏭'],['registers','Registers','id','💰'],
+ ['deliveries','Sales (delivery notes)','no','🧾'],['payments','Customer payments','id','💵'],['receivings','Purchases (receiving notes)','no','📦'],['supplierPayments','Supplier payments','id','💸'],
+ ['expenses','Expenses','id','📉'],['losses','Losses','id','🗑️'],['cashEntries','Register history','id','📒']];
+const CLEAR=['parts','products','customers','suppliers','registers','cashEntries','deliveries','receivings','payments','supplierPayments','expenses','losses','returns','dayClosings'];
+const RVK={pv3:'PV3 corrected',dup:'Same name twice',cost:'Wholesale below cost',neg:'Negative stock',nocost:'No buy price'};
+const ts=(d,t)=>{const m=Date.parse((d||'1970-01-01')+'T'+(t||'12:00:00'));return Timestamp.fromMillis(isNaN(m)?Date.now():m)};
+const KEY='rd_pme_progress';const prog=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'null')}catch(_){return null}},setProg=p=>{try{p?localStorage.setItem(KEY,JSON.stringify(p)):localStorage.removeItem(KEY)}catch(_){}};
+start(()=>{if(role!=='admin'){document.querySelector('main').innerHTML='<div class="card">Only the administrator can import data.</div>';return}});
+$('fi').onchange=async e=>{const f=e.target.files[0];if(!f)return;fileName=f.name;$('fn').textContent=f.name+' — '+(f.size/1048576).toFixed(1)+' MB';
+ try{J=JSON.parse(await f.text())}catch(x){alert('This is not a valid import file: '+x.message);return}
+ if(!J||J.format!=='mahdi-repair/pme-import'){alert('This file was not made by the PME Pro converter (scripts/pme-export.py).');J=null;return}show()};
+function show(){$('s2').hidden=false;$('s3').hidden=true;
+ $('pr').textContent=J.rules?`Prices: wholesale = ${J.rules.wholesale}, repair = ${J.rules.repair}, retail = ${J.rules.retail}, special = ${J.rules.special}. File made ${J.createdAt||''}.`:'';
+ $('cn').innerHTML=SEC.map(([k,l,,ic])=>`<label><input type="checkbox" data-s="${k}" ${(J[k]||[]).length?'checked':'disabled'}><span><small>${ic} ${l}</small><b>${(J[k]||[]).length.toLocaleString()}</b></span></label>`).join('');
+ const sum=(a,f)=>(a||[]).reduce((s,x)=>s+num(f(x)),0);
+ $('kp').innerHTML=[['Stock value (buy price)',fm(sum([...J.parts||[],...J.products||[]],p=>Math.max(0,num(p.qty))*num(p.buy)))],['Customers owe',fm(sum(J.customers,c=>c.pmeBalance))],['We owe suppliers',fm(sum(J.suppliers,c=>c.pmeBalance))],
+  ...(J.registers||[]).map(r=>[r.name,fm(r.pmeBalance)])].map(([l,v])=>`<div><b>${esc(String(v))}</b><span>${esc(l)}</span></div>`).join('');
+ $('cn').querySelectorAll('input').forEach(i=>i.onchange=est);drawRV();est();const p=prog();$('rs').hidden=!(p&&p.file===J.createdAt);}
+function drawRV(){const R=J.review||[],C={};R.forEach(x=>C[x.k]=(C[x.k]||0)+1);$('rvn').textContent='· '+R.length;
+ $('rvf').innerHTML=[['all','All',R.length],...Object.keys(RVK).filter(k=>C[k]).map(k=>[k,RVK[k],C[k]])].map(([k,l,n])=>`<button data-k="${k}" class="${RVF===k?'on':''}">${l} (${n})</button>`).join('');
+ $('rvf').querySelectorAll('button').forEach(b=>b.onclick=()=>{RVF=b.dataset.k;drawRV()});
+ const L=R.filter(x=>RVF==='all'?x.k!=='nocost'||RVF==='nocost':x.k===RVF);
+ $('rv').innerHTML=L.slice(0,500).map(x=>`<tr data-k="${x.k}"><td>${esc(x.sku)}</td><td>${esc(x.name)}</td><td><span class="bd">${RVK[x.k]||x.k}</span> ${esc(x.text)}</td></tr>`).join('')+(RVF==='all'&&C.nocost?`<tr><td colspan="3" style="color:var(--mut)">+ ${C.nocost} products without a buy price (see “No buy price”).</td></tr>`:'')||'<tr><td colspan="3">Nothing to check.</td></tr>'}
+const chosen=()=>[...$('cn').querySelectorAll('input:checked')].map(i=>i.dataset.s);
+function est(){const n=chosen().reduce((a,k)=>a+(J[k]||[]).length,0);$('qw').innerHTML=`About <b>${n.toLocaleString()}</b> records will be written. On the free Firebase plan the limit is 20,000 writes per day: if the import stops, wait for the next day and press <b>Continue the last import</b> — it picks up where it stopped.`}
+$('clr').onchange=()=>{$('clrw').hidden=!$('clr').checked};
+/* the shape each app page expects */
+function prep(k,x){const d={...x};delete d.pme;
+ if(k==='parts'||k==='products'){d.mk=norm(d.model||'');d.fixed=fixedOf(d.normal,d.repair);d.pmeCode=x.id;delete d.id;if(!d.aliases||!d.aliases.length)delete d.aliases}
+ else if(k==='deliveries'||k==='receivings'){d.createdAt=ts(x.date,x.time);d.by='PME Pro'}
+ else if(k==='cashEntries'||k==='payments'||k==='supplierPayments'||k==='expenses'||k==='losses'){d.createdAt=ts(x.date,x.time);delete d.id}
+ else{delete d.id;d.importedAt=serverTimestamp()}
+ if(k==='customers'||k==='suppliers'||k==='registers')d.source='PME Pro';d.importedFrom='PME Pro';return d}
+const idOf=(k,x)=>SEC.find(s=>s[0]===k)[2]==='no'?x.no:x.id;
+const log=m=>{$('log').textContent+=m+'\n';$('log').scrollTop=1e9};
+async function clearAll(){for(const c of CLEAR){let s;try{s=await getDocs(collection(db,c))}catch(e){log(`  ${c}: cannot read (${e.message})`);continue}if(!s.size)continue;
+  const ids=s.docs.map(d=>({id:d.id,lines:(d.data().lines||[]).length}));
+  /* delivery and receiving notes are deleted only once empty (same rule as deleting them by hand) */
+  for(let i=0;i<ids.length;i+=200){const b=writeBatch(db);ids.slice(i,i+200).forEach(x=>{if(x.lines&&(c==='deliveries'||c==='receivings'))b.update(doc(db,c,x.id),{lines:[]})});try{await b.commit()}catch(_){}
+   const b2=writeBatch(db);ids.slice(i,i+200).forEach(x=>b2.delete(doc(db,c,x.id)));try{await b2.commit()}catch(e){log(`  ${c}: ${e.message}`)}}
+  log(`  🗑 ${c}: ${ids.length} removed`)}}
+async function run(resume){const p=resume?prog():null,S=resume?p.sections:chosen();if(!S.length){alert('Nothing selected.');return}
+ if(!resume&&$('clr').checked&&$('clrc').value.trim().toUpperCase()!=='DELETE'){alert('Type DELETE to confirm deleting the test data, or untick that option.');return}
+ if(!resume&&!(await askYes(`Import ${S.reduce((a,k)=>a+(J[k]||[]).length,0).toLocaleString()} records from PME Pro?`)))return;
+ $('s2').hidden=true;$('s3').hidden=false;$('dn').hidden=true;$('log').textContent='';$('st').textContent='Importing…';
+ if(!resume&&$('clr').checked){log('Deleting the test data…');await clearAll()}
+ const tot=S.reduce((a,k)=>a+(J[k]||[]).length,0);let done=0,fail=0,st=p||{file:J.createdAt,sections:S,at:{}};setProg(st);
+ for(const k of S){const L=J[k]||[],from=st.at[k]||0;done+=from;if(from>=L.length){continue}log(`${k}: ${L.length - from} to write`);
+  for(let i=from;i<L.length;i+=400){const ch=L.slice(i,i+400),b=writeBatch(db);ch.forEach(x=>b.set(doc(db,k,String(idOf(k,x))),prep(k,x),{merge:true}));
+   try{await b.commit()}catch(e){log(`  ✗ ${k} ${i}–${i+ch.length}: ${e.message}`);const q=/quota|resource-exhausted/i.test(e.message);$('st').textContent=q?'Stopped: daily write limit reached':'Stopped by an error';log(q?'Daily limit reached. Come back tomorrow, open this page, choose the same file and press “Continue the last import”.':'Nothing after this point was written. Fix the problem, choose the same file again and press “Continue the last import”.');$('dn').hidden=false;return}
+   st.at[k]=i+ch.length;setProg(st);done+=ch.length;$('pb').style.width=(done/tot*100)+'%';$('pt').textContent=`${done.toLocaleString()} / ${tot.toLocaleString()}`}
+  log(`  ✓ ${k}`)}
+ setProg(fail?st:null);try{await logAudit('import.pme',`${fileName}: ${S.map(k=>k+' '+(J[k]||[]).length).join(', ')}${fail?' · '+fail+' batches failed':''}`)}catch(_){}
+ $('pb').style.width='100%';$('st').textContent=fail?`Finished with ${fail} failed group(s) — press Continue to retry`:'✅ Import finished';$('dn').hidden=false;
+ log(fail?'':'Done. Open Products, Registers or Clients to check the data.')}
+$('go').onclick=()=>run(false);$('rs').onclick=()=>run(true);$('ag').onclick=()=>{$('s3').hidden=true;$('fi').value='';$('s2').hidden=true;J=null;scrollTo(0,0)};
+$('op').onclick=()=>goPage('inventory.html#cat');$('oc').onclick=()=>goPage('treasury.html#rg');
+</script></body></html>

@@ -552,6 +552,24 @@ Total balance|Solde total|الرصيد الإجمالي
 Cash in|Encaissement|إيداع
 Cash out|Décaissement|سحب
 Staff performance|Performance du personnel|أداء الموظفين
+Import from PME Pro|Importer depuis PME Pro|استيراد من PME Pro
+📥 Import from PME Pro|📥 Importer depuis PME Pro|📥 استيراد من PME Pro
+📄 Choose the import file|📄 Choisir le fichier d’import|📄 اختر ملف الاستيراد
+What is in the file|Contenu du fichier|محتوى الملف
+🔎 Check these products|🔎 Produits à vérifier|🔎 منتجات يجب التحقق منها
+Before importing|Avant d’importer|قبل الاستيراد
+Delete the test data first|Supprimer d’abord les données de test|حذف بيانات التجربة أولاً
+Continue the last import|Reprendre le dernier import|متابعة آخر استيراد
+✅ Import finished|✅ Import terminé|✅ اكتمل الاستيراد
+Customers owe|Dû par les clients|ديون الزبائن
+We owe suppliers|Dû aux fournisseurs|ديون الموردين
+Stock value (buy price)|Valeur du stock (prix d’achat)|قيمة المخزون (سعر الشراء)
+Register history|Historique des caisses|سجل الصناديق
+PV3 corrected|PV3 corrigé|تم تصحيح PV3
+Same name twice|Même nom deux fois|نفس الاسم مرتين
+Wholesale below cost|Gros sous le prix d’achat|سعر الجملة أقل من التكلفة
+Negative stock|Stock négatif|مخزون سالب
+No buy price|Sans prix d’achat|بدون سعر شراء
 📊 Overview|📊 Vue d’ensemble|📊 نظرة عامة
 🛒 Sales by type|🛒 Ventes par type|🛒 المبيعات حسب النوع
 🔧 Repairs & technicians|🔧 Réparations & techniciens|🔧 الإصلاحات والفنيون

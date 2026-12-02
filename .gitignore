@@ -1,3 +1,10 @@
 node_modules/
 mobile/android/
 mobile/ios/
+
+# PME Pro backups and import files hold the shop data: never commit them
+*.gbk
+*.fdb
+*.FDB
+pme-import*.json
+PME_DB*
