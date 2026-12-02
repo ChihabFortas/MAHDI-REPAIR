@@ -7,7 +7,7 @@ const TYPES={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript
 const authFor=uid=>`const U={uid:'${uid}',email:'${uid}@test.local',emailVerified:true};const A={currentUser:U,authStateReady:()=>Promise.resolve()};
 export const getAuth=()=>A;export const onAuthStateChanged=(_a,cb)=>{setTimeout(()=>cb(U),0);return ()=>{}};export const signOut=async()=>{};`;
 const d=s=>({seconds:Math.floor(new Date(s).getTime()/1000),nanoseconds:0});
-const SEED={users:{'u-rec':{role:'reception',active:true,name:'Reception'},'u-tab':{role:'tablet',active:true,name:'Counter tablet'}},technicians:{},
+const SEED={users:{'u-rec':{role:'reception',active:true,name:'Reception'},'u-tab':{role:'tablet',active:true,name:'Counter tablet'}},technicians:{},settings:{repairs:{signature:true}},
  tickets:{'RD-HAND01':{code:'RD-HAND01',firstName:'Karim',lastName:'',phone:'0555111222',model:'iPhone 11',problem:'Screen',status:'ready',price:4500,receivedDate:'2026-11-28',createdAt:d('2026-11-28T10:00:00'),history:[]}},tracking:{'RD-HAND01':{code:'RD-HAND01',status:'ready'}}};
 let failures=0;const check=(ok,msg)=>{console.log((ok?'✓ ':'✗ ')+msg);if(!ok)failures++};
 (async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:1180,height:820},deviceScaleFactor:2});

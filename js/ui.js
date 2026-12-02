@@ -1533,6 +1533,35 @@ The deposit is more than the repair price.|L’acompte dépasse le prix de la r�
 Deposit saved on the ticket, but not in the register:|Acompte enregistré sur le ticket, mais pas en caisse :|تم حفظ العربون في التذكرة لكن ليس في الصندوق:
 No warranty on this repair|Pas de garantie sur cette réparation|لا ضمان على هذا الإصلاح
 Under warranty until|Sous garantie jusqu’au|تحت الضمان حتى
+🛡 Warranty & receipt|🛡 Garantie et reçu|🛡 الضمان والإيصال
+For every repair ticket: printed at the bottom of the reception receipt. Only the admin can save.|Pour chaque ticket de réparation : imprimé en bas du reçu de dépôt. Seul l’admin peut enregistrer.|لكل تذكرة إصلاح: يُطبع أسفل إيصال الاستلام. المدير العام فقط يمكنه الحفظ.
+Warranty (days after hand over)|Garantie (jours après la remise)|الضمان (أيام بعد التسليم)
+The warranty does not cover|La garantie ne couvre pas|الضمان لا يشمل
+＋ Add condition|＋ Ajouter une condition|＋ إضافة شرط
+Text at the bottom of the receipt|Texte en bas du reçu|نص أسفل الإيصال
+(optional, any language)|(facultatif, toute langue)|(اختياري، بأي لغة)
+Customer signature on the tablet|Signature du client sur la tablette|توقيع العميل على اللوحة
+Adds “Customer signs the conditions on the tablet” to the ticket form. Off until you switch it on.|Ajoute « Le client signe les conditions sur la tablette » au formulaire du ticket. Désactivé tant que vous ne l’activez pas.|يضيف «العميل يوقّع الشروط على اللوحة» إلى نموذج التذكرة. معطّل حتى تفعّله.
+Deposits go to this cash register|Les acomptes vont dans cette caisse|العربون يذهب إلى هذا الصندوق
+Every deposit taken at reception is written there; count it each evening in Accounting → Daily closing.|Chaque acompte pris à la réception y est enregistré ; comptez-le chaque soir dans Comptabilité → Clôture du jour.|كل عربون يُؤخذ في الاستقبال يُسجَّل هناك؛ احسبه كل مساء في المحاسبة ← إغلاق اليوم.
+＋ Create a “Deposits” register|＋ Créer une caisse « Acomptes »|＋ إنشاء صندوق «العربون»
+Save warranty & receipt|Enregistrer garantie et reçu|حفظ الضمان والإيصال
+No conditions: only the warranty days are printed.|Aucune condition : seuls les jours de garantie sont imprimés.|لا شروط: تُطبع أيام الضمان فقط.
+Default cash register|Caisse par défaut|الصندوق الافتراضي
+Deposits|Acomptes|العربون
+Register created: press Save.|Caisse créée : cliquez sur Enregistrer.|تم إنشاء الصندوق: اضغط حفظ.
+Could not save (admin only):|Enregistrement impossible (admin uniquement) :|تعذّر الحفظ (للمدير العام فقط):
+Deposits today|Acomptes du jour|عربون اليوم
+From quick estimate|Depuis le devis rapide|من التقدير السريع
+Complete the customer and device, then Save: the parts stay reserved on the ticket.|Complétez le client et l’appareil, puis Enregistrer : les pièces restent sur le ticket.|أكمل بيانات العميل والجهاز ثم احفظ: تبقى القطع محجوزة في التذكرة.
+The deposit is saved on the ticket, but there is no cash register yet. Create one in Settings → Repairs & tickets.|L’acompte est enregistré sur le ticket, mais il n’y a pas encore de caisse. Créez-en une dans Paramètres → Réparations et tickets.|تم حفظ العربون في التذكرة، لكن لا يوجد صندوق بعد. أنشئ واحداً في الإعدادات ← الإصلاحات والتذاكر.
+✓ Customer agrees → New ticket|✓ Le client accepte → Nouveau ticket|✓ العميل موافق ← تذكرة جديدة
+Opens the Reception desk “New ticket” form with this estimate.|Ouvre le formulaire « Nouveau ticket » de la réception avec ce devis.|يفتح نموذج «تذكرة جديدة» في الاستقبال بهذا التقدير.
+Supplier invoice N°|N° facture fournisseur|رقم فاتورة المورد
+Invoice|Facture|فاتورة
+receiving notes without a purchase invoice|bons de réception sans facture d’achat|وصولات استلام بدون فاتورة شراء
+Every receiving note has its purchase invoice.|Chaque bon de réception a sa facture d’achat.|كل وصل استلام له فاتورة شراء.
+Create invoice|Créer la facture|إنشاء الفاتورة
 Warranty ended on|Garantie terminée le|انتهى الضمان في
 devices waiting for pickup for 7+ days|appareils en attente de retrait depuis 7 jours ou plus|أجهزة تنتظر الاستلام منذ 7 أيام أو أكثر
 over 14 days|plus de 14 jours|أكثر من 14 يوماً

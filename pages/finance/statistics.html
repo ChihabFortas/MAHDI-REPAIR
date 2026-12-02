@@ -28,7 +28,7 @@ td.n,th.n{text-align:end}tr.tt td{font-weight:700;background:var(--bg)}.neg{colo
 <div class="kp" id="kp"></div>
 <div class="sw"><div class="card"><table id="tbl"><thead><tr><th>Period</th><th class="n">Purchases</th><th class="n">In-shop sales</th><th class="n">Online sales</th><th class="n">Repair revenue</th><th class="n">Total sales</th><th class="n">Expenses</th><th class="n">Losses</th><th class="n">Inventory gap</th><th class="n">Gross profit</th><th class="n">Gross %</th><th class="n">Net profit</th><th class="n">Net %</th></tr></thead><tbody id="rows"></tbody></table></div>
 <aside class="chp"><div class="cht" id="cht"><button data-c="time" class="on">📈 Over time</button><button data-c="growth">📊 Growth</button><button data-c="mix">🍩 Mix</button></div><div id="chv"></div></aside></div>
-<p style="color:var(--mut)">Gross profit = total sales − cost of goods sold (parts and products at buy price). Net profit = gross profit − expenses − losses − inventory gaps. Repairs count when the ticket is returned. Online sales count confirmed, shipped and delivered orders.</p></main><section class="card rp" id="rpc"><h3 style="margin:0 0 4px">🔧 Repair profit</h3><p style="color:var(--mut);margin:0 0 10px">Delivered repairs in the period above: price − parts used (purchase price) − technician bonus. Warranty returns count as cost.</p>
+<p style="color:var(--mut)">Gross profit = total sales − cost of goods sold (parts and products at buy price). Net profit = gross profit − expenses − losses − inventory gaps. Repairs count when the ticket is returned. Online sales count confirmed, shipped and delivered orders.</p></main><section class="card rp" id="rpc" hidden><h3 style="margin:0 0 4px">🔧 Repair profit</h3><p style="color:var(--mut);margin:0 0 10px">Delivered repairs in the period above: price − parts used (purchase price) − technician bonus. Warranty returns count as cost.</p>
 <div class="kp" id="rpk"></div><div style="overflow-x:auto"><table id="rpt"><thead><tr><th>Technician</th><th class="n">Repairs</th><th class="n">Revenue</th><th class="n">Parts</th><th class="n">Bonus</th><th class="n">Profit</th><th class="n">Per repair</th><th class="n">Margin</th></tr></thead><tbody></tbody></table></div>
 <div style="overflow-x:auto;margin-top:10px"><table id="rpl"><thead><tr><th>Level</th><th class="n">Repairs</th><th class="n">Revenue</th><th class="n">Profit</th><th class="n">Per repair</th></tr></thead><tbody></tbody></table></div>
 <details style="margin-top:10px"><summary>Least profitable repairs</summary><div style="overflow-x:auto"><table id="rpw"><thead><tr><th>Ticket</th><th>Device</th><th>Technician</th><th class="n">Price</th><th class="n">Parts</th><th class="n">Bonus</th><th class="n">Profit</th></tr></thead><tbody></tbody></table></div></details></section><div id="pa"></div>
@@ -112,7 +112,7 @@ $('xl').onclick=()=>{const h=['Period','Purchases','In-shop sales','Online sales
 $('pr').onclick=()=>{$('pa').innerHTML=`<h2>Statistics ${$('sf').value} → ${$('st').value}${$('fnote').textContent?' · '+esc($('fnote').textContent):''}</h2>`+$('tbl').outerHTML+`<div style="max-width:420px;margin-top:10px">${$('chv').innerHTML}</div>`;let st=$('ps');if(!st){st=document.createElement('style');st.id='ps';document.head.appendChild(st)}st.textContent='@page{size:A4 landscape;margin:10mm}';setTimeout(()=>rdPrint('report'),150)};
 </script><script type="module">import {reportTools} from "../../js/report.js?v=72";reportTools();</script><script type="module">
 /* Repair profit: price − parts used (their purchase cost) − technician bonus, for repairs handed over in the period */
-import {$,esc,db,start,money,num} from "../../js/common.js?v=72";
+import {$,esc,db,start,money,num,role} from "../../js/common.js?v=72";
 import {collection,onSnapshot,doc,query,where} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 let TK=[],BN={rates:[0,0,0,0],overrides:{}};const LV=['L0 · Basic','L1 · Normal','L2 · Difficult','L3 · Most difficult'];
 const rate=(u,l)=>{const o=(BN.overrides||{})[u];return o&&o[l]!=null?num(o[l]):num((BN.rates||[])[l])};
@@ -120,7 +120,7 @@ const iso=ms=>ms?new Date(ms).toISOString().slice(0,10):'';
 const parts=t=>(t.items||[]).filter(i=>i.status==='used').reduce((a,i)=>a+num(i.cost)*(num(i.qty)||1),0);
 function rows(){const f=$('sf').value,to=$('st').value;return TK.filter(t=>!t.noRepair).map(t=>{const d=iso(t.handover&&t.handover.at)||iso(t.repairedAt);const lvl=Math.min(3,Math.max(0,num(t.repairLevel??t.level))),who=t.repairedBy||t.techId||'',rev=t.isReturn?0:num(t.price),pc=parts(t),bo=t.isReturn?0:rate(who,lvl);
  return {t,d,lvl,who,name:t.repairedByName||t.techName||'–',rev,pc,bo,pr:rev-pc-bo}}).filter(r=>r.d&&(!f||r.d>=f)&&(!to||r.d<=to))}
-function draw(){const R=rows(),sum=(L,k)=>L.reduce((a,r)=>a+r[k],0),pct=(p,r)=>r?Math.round(p/r*100)+'%':'–';
+function draw(){$('rpc').hidden=false;const R=rows(),sum=(L,k)=>L.reduce((a,r)=>a+r[k],0),pct=(p,r)=>r?Math.round(p/r*100)+'%':'–';
  const rev=sum(R,'rev'),pr=sum(R,'pr');
  $('rpk').innerHTML=[['Repairs',R.length],['Revenue',money(rev)],['Parts used',money(sum(R,'pc'))],['Bonuses',money(sum(R,'bo'))],['Profit',money(pr)],['Per repair',R.length?money(pr/R.length):'–'],['Margin',pct(pr,rev)]].map(([l,v])=>`<div><span>${l}</span><b>${esc(String(v))}</b></div>`).join('');
  const g={};R.forEach(r=>{const x=g[r.who]||(g[r.who]={name:r.name,L:[]});x.L.push(r)});
@@ -128,7 +128,8 @@ function draw(){const R=rows(),sum=(L,k)=>L.reduce((a,r)=>a+r[k],0),pct=(p,r)=>r
  $('rpt').tBodies[0].innerHTML=Object.values(g).sort((a,b)=>sum(b.L,'pr')-sum(a.L,'pr')).map(x=>line(x.name,x.L)).join('')+(R.length?line('Total',R,1):'<tr><td colspan="8">No delivered repairs in this period.</td></tr>');
  $('rpl').tBodies[0].innerHTML=[0,1,2,3].map(l=>{const L=R.filter(r=>r.lvl===l);return `<tr><td>${LV[l]}</td><td class="n">${L.length}</td><td class="n">${money(sum(L,'rev'))}</td><td class="n">${money(sum(L,'pr'))}</td><td class="n">${L.length?money(sum(L,'pr')/L.length):'–'}</td></tr>`}).join('');
  $('rpw').tBodies[0].innerHTML=[...R].sort((a,b)=>a.pr-b.pr).slice(0,8).map(r=>`<tr><td>${esc(r.t.code||'')}${r.t.isReturn?' <small>↩</small>':''}</td><td>${esc(r.t.model||'')}</td><td>${esc(r.name)}</td><td class="n">${money(r.rev)}</td><td class="n">${money(r.pc)}</td><td class="n">${money(r.bo)}</td><td class="n"><b style="color:${r.pr<0?'#dc2626':'inherit'}">${money(r.pr)}</b></td></tr>`).join('')||'<tr><td colspan="7">–</td></tr>'}
-start(()=>{onSnapshot(query(collection(db,'tickets'),where('status','==','returned')),s=>{TK=s.docs.map(d=>d.data());draw()},()=>{});
+start(()=>{/* profit is for managers and admins only, even if Access rights open Statistics to others */if(!['manager','admin'].includes(role)){$('rpc').remove();return}
+ onSnapshot(query(collection(db,'tickets'),where('status','==','returned')),s=>{TK=s.docs.map(d=>d.data());draw()},()=>{});
  onSnapshot(doc(db,'settings','bonus'),s=>{BN={rates:[0,0,0,0],overrides:{},...(s.data()||{})};draw()},()=>{});
  ['sf','st'].forEach(id=>$(id).addEventListener('change',draw))});
 </script></body></html>

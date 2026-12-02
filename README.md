@@ -40,6 +40,15 @@ Run `node scripts/checklinks.mjs` to check every path.
 
 # Changelog
 
+## Warranty settings, deposit register, estimate → ticket, purchase invoices
+- **Settings → Repairs & tickets → Warranty & receipt** (admin saves): warranty days, the list of what the warranty does **not** cover (opened by another shop, liquid damage, cracked screen…: add, remove, reorder) and a free text for the bottom of the receipt. Both are printed on the reception receipt. The per-user default warranty field is gone (one place).
+- **Customer signature on the tablet** is now **off** until switched on there.
+- **Deposits register**: choose the cash register that receives deposits, or create a “Deposits” register in one click; count it each evening in Daily closing. Reception shows today's deposits.
+- **Repair profit** (Statistics) is shown only to managers and admins, even if Access rights open Statistics to others.
+- **Quick estimate → New ticket**: “✓ Customer agrees → New ticket” opens the Reception desk's own *New ticket* form with the model, price, problems and parts of the estimate (the estimate's separate ticket form is gone).
+- **Purchase invoices ↔ receiving notes**: the Purchase invoice tab is back for managers/admins. Receiving notes show each note's purchase invoice (📄 FAC-…) or **＋ Invoice**, which opens a new invoice filled from the note; Purchase invoices list the notes still without an invoice and link back to the note.
+- Test: `node tests/warranty-links.test.cjs`.
+
 ## Quick wins: warranty, pickup reminders, deposit, signature, repair profit
 - **Repair warranty**: each ticket has *Warranty (days)* (default 30, set in the reception defaults). It is printed on the receipt and counted from the hand-over. *Return after repair* shows "Under warranty until …" or "Warranty ended on …".
 - **Devices not picked up**: Reception shows a ⏰ banner with devices ready for 7+ days (14+ and 30+ counted too). **Remind** opens WhatsApp with a FR/AR message and logs the reminder on the ticket.

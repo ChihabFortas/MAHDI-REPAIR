@@ -52,6 +52,8 @@ form.m.tk{display:flex;flex-direction:column;padding:0;gap:0;width:100%;height:1
 .tk-col h3 i{font-style:normal;display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:color-mix(in srgb,var(--ac) 15%,transparent);color:var(--ac);font-size:13px;letter-spacing:0}
 .tk-g{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;align-content:start}
 .tk-g>div{min-width:0}
+.fq{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:#2563eb12;border:1px solid #2563eb55}
+.dpt{border:1px solid #16a34a66;background:#16a34a10;border-radius:14px;margin:0 0 14px;padding:10px 14px}.dpt small{color:var(--mut);margin-inline-start:6px}
 .wb{font-weight:700}.wb-ok{color:#16a34a}.wb-no{color:#b45309}
 .pk{border:1px solid #f59e0b88;background:#f59e0b12;border-radius:14px;margin:0 0 14px;overflow:hidden}.pk-h{all:unset;box-sizing:border-box;width:100%;display:flex;gap:8px;align-items:center;padding:11px 14px;cursor:pointer;font-size:15px}.pk-h small{color:var(--mut)}.pk-h span{margin-inline-start:auto}
 .pk-l{border-top:1px solid #f59e0b55}.pk-r{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:10px;align-items:center;padding:8px 14px;border-bottom:1px solid var(--line)}.pk-r:last-child{border-bottom:0}.pk-d{font-weight:800;white-space:nowrap}.pk-r.mid .pk-d{color:#d97706}.pk-r.old .pk-d{color:#dc2626}.pk-r small{color:var(--mut);white-space:nowrap}
@@ -101,19 +103,18 @@ dialog.hod[open]{display:flex;flex-direction:column}
 </style></head><body>
 <div id="app">
 <header><h1>Mahdi Repair – Reception</h1><button onclick="location.href='board.html'">Live board</button><button onclick="location.href='../sales/pos.html'">POS</button><button onclick="location.href='../sales/invoices.html'">Invoices</button><button onclick="location.href='../stock/inventory.html'">Inventory</button><button onclick="location.href='quotes.html'" style="background:#0f7b7b;border-color:#0f7b7b">Quick estimate</button><button id="rr">↩ Return after repair</button><button id="ho2" style="background:#16a34a;border-color:#16a34a;color:#fff">📤 Hand over (scan)</button><button id="nw" class="p" style="background:var(--ac)">+ New ticket</button><button id="lo">Sign out</button></header>
-<main><div id="nf"></div><div id="nf2"></div><div id="pk"></div><div class="stats" id="stats"></div>
+<main><div id="nf"></div><div id="nf2"></div><div id="pk"></div><div id="dpt"></div><div class="stats" id="stats"></div>
 <div class="bar"><input id="s" placeholder="Search or scan: name, phone, model or code"><label style="align-self:center;display:flex;gap:6px;align-items:center;color:var(--ink)"><input id="hr" type="checkbox" style="width:auto"> Hide returned</label><button type="button" id="bks" class="bk-t" style="flex:0 0 auto">☑ Select</button></div>
 <div class="bk-bar" id="bkb" hidden><b id="bkn">0 selected</b><button type="button" id="bkall">Select all</button><button type="button" id="bkclr">Clear</button><span class="bk-sp"></span><select id="bka" data-native aria-label="Action"></select><select id="bkv" data-native hidden aria-label="Value"></select><button type="button" class="p" id="bkgo" disabled>Set</button></div>
 <div class="tbl"><table><thead><tr><th class="ck-c"><input type="checkbox" id="bkh" aria-label="Select all"></th><th>Code</th><th>Customer</th><th>Phone</th><th>Problem</th><th>Status</th><th>Est. delivery</th><th>Price</th><th>Level</th><th>Technician</th><th></th></tr></thead><tbody id="rows"></tbody></table></div></main>
 <dialog id="dlg" class="tkd"><form class="m tk" id="f">
 <div class="tk-hd"><span class="tk-ic" aria-hidden="true">🛠️</span><div class="tk-tt"><h2 id="ft">New ticket</h2><small id="tksub">Empty fields use your defaults</small></div><button type="button" class="tk-db" id="tkdb" aria-expanded="false">⚙ Defaults</button><button type="button" class="tk-x" id="cx2" aria-label="Close" title="Close (Esc)">✕</button></div>
-<div class="tk-defs" id="tkdefs" hidden><div class="tk-dg">
+<div class="fq" id="fq" hidden></div><div class="tk-defs" id="tkdefs" hidden><div class="tk-dg">
 <div><label>Default device type</label><select id="dfType" data-native><option value="phone">Phone</option><option value="tablet">Tablet</option><option value="laptop">Laptop</option></select></div>
 <div><label>Default repair level</label><select id="dfLevel" data-native><option value="0">0 – Basic</option><option value="1">1 – Normal</option><option value="2">2 – Difficult</option><option value="3">3 – Most difficult</option></select></div>
 <div><label>Default problem</label><input id="dfProb" list="dlp" autocomplete="off"></div>
 <div><label>Default technician</label><select id="dfTech" data-native><option value="">Unassigned</option></select></div>
 <div><label>Default phone number</label><input id="dfPhone" type="tel" autocomplete="off" placeholder="When the customer gives no phone"></div>
-<div><label>Default warranty (days)</label><input id="dfWar" type="number" min="0" step="1"></div>
 <div class="tk-dacc"><label>Default accessories</label><div id="dfAcc"></div></div>
 </div><div class="tk-da"><button type="button" id="dfReset">Standard defaults</button><button type="button" class="p" id="dfSave">Save as my defaults</button></div></div>
 <div class="tk-bd">
@@ -161,6 +162,7 @@ import {lockEditor,hasLock,lockLabel,showLock} from "../../js/lock.js?v=72";
 import {watchScreen,online,ask,cancelAsk} from "../../js/screen.js?v=72";
 import {SEGMENTS,segOf,samePhone,digits,fullName,matches,counts,watchLoyalty,loyaltyFor,applyPct} from "../../js/clients.js?v=72";
 import {waHref} from "../../js/common.js?v=72";
+import {watchRepairCfg,REP_DEF} from "../../js/repaircfg.js?v=72";
 import {$,pageUrl,WA_SVG,msgKind,gen,num,norm,db,SHOP,start,logAudit,money,canManage,user,profile,DEV_HTML,devKit,devLine,trackUrl,waLink,smsLink,markNotified,watchShopCfg,hit,listNav,askYes,URG,urgOf,urgChip,screenProblem} from "../../js/common.js?v=72";
 const ST=[["received","Reception","#6b7c8a"],["diagnose","Diagnose","#c27a00"],["awaiting_approval","Waiting approval","#a44fb3"],["waiting_parts","Waiting parts","#8a5a3c"],["repair","Repair","#1f6fd1"],["ready","Ready for pickup","#1e8e4e"],["no_repair","Return without repair","#7a7a7a"],["returned","Returned","#14212b"]];
 const SM=Object.fromEntries(ST.map(s=>[s[0],s])),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -187,9 +189,9 @@ function lists(){fill('dlb',brandsOf());fill('dlp',PROBLEMS[ft()],1);fill('dlc',
 $('ftype').onchange=()=>{$('fbrand').value='';$('fmodel').value='';lists()};$('fbrand').oninput=lists;$('fbrand').onchange=()=>{$('fmodel').value=''; lists()};
 const WA_TITLE={receipt:'device received',diagnose:'being checked',quote:'quote waiting for approval',parts:'waiting for parts',repair:'being repaired',ready:'ready for pickup',nr:'return without repair',returned:'thank you'};let CFG={};watchShopCfg(c=>{CFG=c});let rcv=[],techs=[],pend=[],lastN=null,tickets=[],filter='all',unsub;
 const pk=p=>String(p||'').replace(/\D/g,''),today=()=>new Date().toISOString().slice(0,10);
-start(()=>{watchTkDef();onSnapshot(collection(db,'registers'),s=>{REGS=s.docs.map(d=>({...d.data(),id:d.id}))},()=>{});tabWatch();onSnapshot(collection(db,'customers'),s=>{CU=s.docs.map(d=>({...d.data(),id:d.id}))},()=>{});watchLoyalty(l=>{LOY=l;if($('dlg').open)loyDraw()});onSnapshot(collection(db,'deviceList'),s=>{CDEV={};s.docs.forEach(d=>CDEV[d.id]=d.data().list||[]);if($('dlg').open)lists()},()=>{});onSnapshot(collection(db,'technicians'),s=>{techs=s.docs.map(d=>({...d.data(),id:d.id})).filter(x=>x.active!==false&&!x.hidden);const v=$('ttech').value;$('ttech').innerHTML='<option value="">Unassigned</option>'+techs.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');$('ttech').value=v});
+start(()=>{watchTkDef();watchRepairCfg(c=>{RCFG=c;tabDraw()});onSnapshot(collection(db,'registers'),s=>{REGS=s.docs.map(d=>({...d.data(),id:d.id}))},()=>{});tabWatch();onSnapshot(collection(db,'customers'),s=>{CU=s.docs.map(d=>({...d.data(),id:d.id}))},()=>{});watchLoyalty(l=>{LOY=l;if($('dlg').open)loyDraw()});onSnapshot(collection(db,'deviceList'),s=>{CDEV={};s.docs.forEach(d=>CDEV[d.id]=d.data().list||[]);if($('dlg').open)lists()},()=>{});onSnapshot(collection(db,'technicians'),s=>{techs=s.docs.map(d=>({...d.data(),id:d.id})).filter(x=>x.active!==false&&!x.hidden);const v=$('ttech').value;$('ttech').innerHTML='<option value="">Unassigned</option>'+techs.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');$('ttech').value=v});
  onSnapshot(query(collection(db,'tickets'),where('status','==','awaiting_approval')),s=>{pend=s.docs.map(d=>d.data()).filter(t=>t.pendingQuote);if(lastN!==null&&pend.length>lastN)beep();lastN=pend.length;drawNf()});
- unsub=onSnapshot(query(collection(db,'tickets'),orderBy('createdAt','desc')),s=>{tickets=s.docs.map(d=>d.data());render();const pc=new URLSearchParams(location.search).get('print');if(pc&&tickets.find(x=>x.code===pc)){history.replaceState(null,'',location.pathname);print('rc',tickets.find(x=>x.code===pc))}})});
+ unsub=onSnapshot(query(collection(db,'tickets'),orderBy('createdAt','desc')),s=>{tickets=s.docs.map(d=>d.data());render();const pc=new URLSearchParams(location.search).get('print');if(pc&&tickets.find(x=>x.code===pc)){history.replaceState(null,'',location.pathname);print('rc',tickets.find(x=>x.code===pc))}if(!QWAIT){QWAIT=true;setTimeout(quoteHash,150)}})});
 /* ---- several tickets at once: ☑ Select, tick rows (Shift = range), choose an action, Set ---- */
 let selM=false,LASTI=-1,VIS=[],HOQ=[],HON=0;const SEL=new Set();
 function bkDraw(){SEL.forEach(c=>{if(!tickets.some(t=>t.code===c))SEL.delete(c)});$('bkb').hidden=!selM;$('bks').classList.toggle('on',selM);document.querySelector('.tbl').classList.toggle('selm',selM);
@@ -233,7 +235,9 @@ function pickupDraw(){const el=$('pk');if(!el)return;const L=tickets.filter(t=>[
  el.querySelectorAll('[data-rm]').forEach(e=>e.onclick=async()=>{const t=tickets.find(x=>x.code===e.dataset.rm);if(!t)return;const d=Math.floor((Date.now()-readySince(t))/864e5);
   const msg=t.status==='no_repair'?`Bonjour ${t.firstName||''}, votre ${t.model||'appareil'} (ticket ${t.code}) vous attend chez ${SHOP.name} depuis ${d} jours. Merci de passer le récupérer.\nمرحباً ${t.firstName||''}، جهازك ${t.model||''} (التذكرة ${t.code}) في انتظارك منذ ${d} يوماً. يرجى المرور لاستلامه.`:`Bonjour ${t.firstName||''}, votre ${t.model||'appareil'} (ticket ${t.code}) est réparé et vous attend chez ${SHOP.name} depuis ${d} jours. Merci de passer le récupérer.\nمرحباً ${t.firstName||''}، تم إصلاح ${t.model||'جهازك'} (التذكرة ${t.code}) وهو في انتظارك منذ ${d} يوماً. يرجى المرور لاستلامه.`;
   window.open(waHref(t.phone,msg),'_blank');try{await updateDoc(doc(db,'tickets',t.code),{reminders:arrayUnion({at:Date.now(),by:user.email,days:d}),updatedAt:serverTimestamp()});logAudit('ticket.reminder',t.code+' · '+d+'d')}catch(x){console.warn(x.message)}})}
-function render(){pickupDraw();
+function depToday(){const el=$('dpt');if(!el)return;const d0=new Date();d0.setHours(0,0,0,0);const L=tickets.filter(t=>t.deposit&&t.deposit.at>=d0.getTime());
+ el.innerHTML=L.length?`<div class="dpt">💰 ${esc(tr('Deposits today'))}: <b>${L.length}</b> · <b>${money(L.reduce((a,t)=>a+num(t.deposit.amount),0))}</b> <small>${esc(L.map(t=>t.code).join(', '))}</small></div>`:''}
+function render(){pickupDraw();depToday();
  const q=$('s').value.toLowerCase(),cnt=k=>tickets.filter(t=>t.status===k).length;
  $('stats').innerHTML=`<button class="stat ${filter==='all'?'on':''}" style="--c:#14212b" data-f="all"><b>${tickets.length}</b><span>All tickets</span></button>`+ST.map(([k,l,c])=>`<button class="stat ${filter===k?'on':''}" style="--c:${c}" data-f="${k}"><b>${cnt(k)}</b><span>${l}</span></button>`).join('');
  document.querySelectorAll('.stat').forEach(b=>b.onclick=()=>{filter=b.dataset.f;render()});
@@ -276,7 +280,7 @@ function etaCalc(force){const f=$('f');if(!ETAC||!f||editing)return;const e=esti
  if(force||!etaTouched)f.estDelivery.value=ymd(e.at);
  $('etat').innerHTML=`Estimated ready: <b>${ymd(e.at)} ${f.estTime.value}</b> · queue ${e.queue} device(s), ${e.techs} technician(s), this repair ${fmtDur(e.own)}, total wait ≈ ${fmtDur(e.mins)}`}
 
-function openForm(t){editing=t||null;const f=$('f');f.reset();$('ft').textContent=t?`Edit ${t.code}`:'New ticket';
+function openForm(t){editing=t||null;QUOTE=null;$('fq').hidden=true;const f=$('f');f.reset();$('ft').textContent=t?`Edit ${t.code}`:'New ticket';
  if(t)['firstName','lastName','phone','model','color','price','problem','note','receivedDate','estDelivery','level','techId'].forEach(k=>f[k].value=t[k]??'');if(t){f.urgency.value=String(urgOf(t));$('fsp').checked=!!t.screenProtector}
  else{f.receivedDate.value=today();f.level.value='1';f.urgency.value='2';$('fsp').checked=false;etaTouched=false}$('etab').hidden=!!t;PH=[];EX=[];DEL=[];drawPh();PR=t?String(t.problem||'').split(' + ').filter(Boolean):[];drawPr();if(t)loadPhotos(db,t.code).then(l=>{EX=l;drawPh()});dv.set(t?t.device:null);if(t)$('fbrand').value=(t.device&&t.device.brand)||'';lists();cliInit(t);$('dlg').showModal();if(!t)etaCalc(true)}
 watchEta(c=>{ETAC=c});$('f').level.onchange=()=>etaCalc();$('ttech').onchange=()=>etaCalc();$('f').estDelivery.oninput=()=>{etaTouched=true};$('etab2').onclick=()=>{etaTouched=false;etaCalc(true)};
@@ -323,12 +327,12 @@ function loyDraw(){const b=$('loyb'),l=loyNow(),f=$('f');
  b.innerHTML=`🎁 <b>${esc(tr('Loyal client'))}</b> · ${l.done} ${esc(tr('finished repair(s)'))} → <b>${l.pct}% ${esc(tr('off'))}</b><label><input type="checkbox" id="loyc" ${was?'checked':''}> ${esc(tr('Apply the loyalty discount'))}${p!=null?`: <s>${money(p)}</s> → <b>${money(applyPct(p,l.pct))}</b>`:''}</label>`;b.hidden=false;$('loyc').onchange=loyDraw}
 const LK=lockEditor($('flock'),null,tr);
 /* deposit → the shop's default cash register (same entry kind as payments) */
-let REGS=[];
-async function depositCash(t,amount){const r=REGS.find(x=>x.isDefault&&x.type==='cash')||REGS.find(x=>x.type==='cash');if(!r)return;
+let REGS=[],RCFG={...REP_DEF};
+async function depositCash(t,amount){const r=REGS.find(x=>x.id===RCFG.depositRegister)||REGS.find(x=>x.isDefault&&x.type==='cash')||REGS.find(x=>x.type==='cash');if(!r){alert(tr('The deposit is saved on the ticket, but there is no cash register yet. Create one in Settings → Repairs & tickets.'));return}
  try{await setDoc(doc(db,'cashEntries','DEPOSIT_'+t.code),{registerId:r.id,date:today(),time:new Date().toTimeString().slice(0,8),kind:'in',amount,source:'DEPOSIT',ref:t.code,mode:'Cash',remark:[t.firstName,t.lastName].filter(Boolean).join(' ')+' · '+(t.model||''),by:user.email,createdAt:serverTimestamp()});logAudit('ticket.deposit',t.code+' · '+amount)}catch(e){alert(tr('Deposit saved on the ticket, but not in the register:')+' '+e.message)}}
 /* customer tablet at the counter: the customer types or draws the lock code there (pages/repairs/tablet.html) */
 let TAB=null,TAB_ID=null,SIG=null,SIG_ID=null;/* SIG: the customer's signature (PNG) for this ticket */
-function tabDraw(){const on=online(TAB)&&$('dlg').open;$('tabAsk').hidden=!on&&!TAB_ID;$('sigAsk').hidden=!on&&!SIG_ID&&!SIG;if(TAB_ID&&!on)$('tabSt').textContent=tr('The tablet is not connected.')}
+function tabDraw(){const on=online(TAB)&&$('dlg').open;$('tabAsk').hidden=!on&&!TAB_ID;$('sigAsk').hidden=(!RCFG.signature&&!SIG)||(!on&&!SIG_ID&&!SIG);if(TAB_ID&&!on)$('tabSt').textContent=tr('The tablet is not connected.')}
 function sigShow(){$('sigSt').innerHTML=SIG?`<img src="${SIG}" alt="" style="height:34px;vertical-align:middle;border:1px solid var(--line);border-radius:6px;background:#fff"> <span class="ok">✓ ${esc(tr('Signed'))}</span>`:''}
 function tabWatch(){watchScreen(s=>{TAB=s;if(SIG_ID&&s&&s.res&&s.res.id===SIG_ID){SIG_ID=null;SIG=s.res.sig||null;sigShow();$('sigBtn').textContent='✍ '+tr('Sign again on the tablet')}if(TAB_ID&&s&&s.res&&s.res.id===TAB_ID){TAB_ID=null;LK.set(s.res.lock||{type:'none',value:''});$('tabSt').innerHTML='<span class="ok">✓ '+esc(tr('Received from the tablet'))+'</span>';$('tabBtn').textContent='📲 '+tr('Ask again on the tablet')}tabDraw()})}
 $('tabBtn').onclick=async()=>{const f=$('f');if(TAB_ID){TAB_ID=null;cancelAsk().catch(()=>{});$('tabSt').textContent='';$('tabBtn').textContent='📲 '+tr('Let the customer enter it on the tablet');return}
@@ -337,7 +341,7 @@ $('sigBtn').onclick=async()=>{const f=$('f');if(SIG_ID){SIG_ID=null;cancelAsk().
  try{SIG_ID=await ask('sign',{name:f.firstName.value.trim().split(' ')[0],model:[$('fbrand').value.trim(),f.model.value.trim()].filter(Boolean).join(' ')});$('sigSt').textContent='⏳ '+tr('Waiting for the customer…');$('sigBtn').textContent='✕ '+tr('Cancel')}catch(e){SIG_ID=null;alert(e.message)}};
 $('dlg').addEventListener('close',()=>{if(SIG_ID){SIG_ID=null;cancelAsk().catch(()=>{})}$('sigBtn').textContent='✍ '+tr('Customer signs the conditions on the tablet');
  if(TAB_ID){TAB_ID=null;cancelAsk().catch(()=>{})}$('tabSt').textContent='';$('tabBtn').textContent='📲 '+tr('Let the customer enter it on the tablet')});
-function depInit(t){const f=$('f'),d=t&&t.deposit;f.warrantyDays.value=t?(t.warrantyDays??''):(tkDef().warranty??30);f.deposit.value=d?d.amount:'';f.deposit.disabled=!!d;f.deposit.title=d?tr('Deposit already taken on')+' '+new Date(d.at).toLocaleDateString():''}
+function depInit(t){const f=$('f'),d=t&&t.deposit;f.warrantyDays.value=t?(t.warrantyDays??''):RCFG.warrantyDays;f.deposit.value=d?d.amount:'';f.deposit.disabled=!!d;f.deposit.title=d?tr('Deposit already taken on')+' '+new Date(d.at).toLocaleDateString():''}
 function cliInit(t){depInit(t);SIG=(t&&t.signature&&t.signature.img)||null;SIG_ID=null;sigShow();LK.set(t&&t.lock||{type:'none',value:''});setTimeout(tabDraw,0);CL=t&&t.customerId?CU.find(c=>c.id===t.customerId)||null:null;loyDef=!t||!!(t.loyalty&&t.loyalty.pct);$('loyb').innerHTML='';$('csug').hidden=true;
  if(t&&t.loyalty&&t.loyalty.pct&&t.loyalty.listPrice!=null)$('f').price.value=t.loyalty.listPrice;clDraw();loyDraw()}
 /* on save: the price typed is the normal price; the ticket keeps it in loyalty.listPrice and charges the discounted price */
@@ -350,7 +354,7 @@ async function cliApply(v){v.noPhone=$('f').dataset.np==='1'||isDefPhone(v.phone
 ['ffn','fln','fph'].forEach(id=>{const e=$(id);e.addEventListener('input',ev=>{csShow(ev);if(id==='fph'){clDraw();loyDraw()}});e.addEventListener('focus',csShow);e.addEventListener('blur',()=>setTimeout(()=>{$('csug').hidden=true},150));e.addEventListener('keydown',csKey)});
 $('f').price.addEventListener('input',loyDraw);
 /* v73: ticket defaults. Empty fields fall back to the user's defaults (S.tkDef, synced with their settings). */
-const TK_STD={type:'phone',level:'1',problem:'Needs diagnosis',acc:[],techId:'',phone:'',warranty:30};
+const TK_STD={type:'phone',level:'1',problem:'Needs diagnosis',acc:[],techId:'',phone:''};
 const TK_ACC=[['sim','SIM card'],['tray','SIM tray'],['cover','Cover'],['plastic','Screen film'],['pin','SIM pin'],['charger','Charger']];
 let TKD=null;/* the user's ticket defaults, from userPrefs/{uid}.tkDef */
 const tkDef=()=>({...TK_STD,...(TKD||US.tkDef||{})});
@@ -403,11 +407,11 @@ $('f').addEventListener('submit',()=>{const d=tkDef(),f=$('f');addPr();
  if(!f.phone.value.trim()&&d.phone){f.phone.value=d.phone;f.dataset.np='1'}
  if(!f.model.value.trim())f.model.value=$('fbrand').value.trim()||tr('Unknown device')},true);
 // Defaults panel
-function drawDefs(){const d=tkDef();$('dfPhone').value=d.phone||'';$('dfWar').value=d.warranty??30;$('dfType').value=d.type;$('dfLevel').value=String(d.level);$('dfProb').value=tr(d.problem);
+function drawDefs(){const d=tkDef();$('dfPhone').value=d.phone||'';$('dfType').value=d.type;$('dfLevel').value=String(d.level);$('dfProb').value=tr(d.problem);
  $('dfTech').innerHTML=$('ttech').innerHTML;$('dfTech').value=[...$('dfTech').options].some(o=>o.value===d.techId)?d.techId:'';
  $('dfAcc').innerHTML=TK_ACC.map(([k,l])=>`<label class="ck"><input type="checkbox" data-d="${k}" ${d.acc.includes(k)?'checked':''}> ${esc(tr(l))}</label>`).join(' ')}
 $('tkdb').onclick=()=>{const open=$('tkdefs').hidden;if(open)drawDefs();$('tkdefs').hidden=!open;$('tkdb').setAttribute('aria-expanded',String(open))};
-$('dfSave').onclick=()=>{const v={type:$('dfType').value,level:$('dfLevel').value,problem:$('dfProb').value.trim()||TK_STD.problem,techId:$('dfTech').value,phone:$('dfPhone').value.trim(),warranty:Math.max(0,Math.floor(Number($('dfWar').value)||0)),acc:[...$('dfAcc').querySelectorAll('input:checked')].map(c=>c.dataset.d)};
+$('dfSave').onclick=()=>{const v={type:$('dfType').value,level:$('dfLevel').value,problem:$('dfProb').value.trim()||TK_STD.problem,techId:$('dfTech').value,phone:$('dfPhone').value.trim(),acc:[...$('dfAcc').querySelectorAll('input:checked')].map(c=>c.dataset.d)};
  saveTkDef(v);$('tkdefs').hidden=true;$('tkdb').setAttribute('aria-expanded','false');if(!editing)applyDefaults()};
 $('dfReset').onclick=()=>{saveTkDef({});drawDefs();if(!editing)applyDefaults()};
 
@@ -418,7 +422,7 @@ async function sync(t,oldPhone){
  if(!t.noPhone)await setDoc(doc(db,'trackingPhone',pk(t.phone)),{codes:arrayUnion(t.code)},{merge:true})}
 let saving=false;const busy=on=>{saving=on;['sv','sp'].forEach(i=>{$(i).disabled=on});$('sv').textContent=on?tr('Saving…'):tr('Save')};
 $('f').onsubmit=async e=>{e.preventDefault();if(saving)return;addPr();if(!PR.length){alert(tr('Add at least one problem'));$('fprob').focus();return}const f=e.target,v=Object.fromEntries(new FormData(f));busy(true);
- v.price=v.price===''?null:Number(v.price);v.level=Number(v.level)||0;v.urgency=Math.min(5,Math.max(1,Number(v.urgency)||2));v.screenProtector=!$('spw').hidden&&$('fsp').checked;if(SIG&&!(editing&&editing.signature&&editing.signature.img===SIG))v.signature={img:SIG,at:Date.now(),terms:'v1'};v.warrantyDays=Math.max(0,Math.floor(Number(v.warrantyDays)||0));{const dep=Math.max(0,Number(v.deposit)||0);delete v.deposit;if(dep>0&&!(editing&&editing.deposit)){if(v.price!=null&&dep>Number(v.price)){busy(false);alert(tr('The deposit is more than the repair price.'));return}v.deposit={amount:dep,at:Date.now(),by:user.email,mode:'Cash'};v.paidTotal=num(editing&&editing.paidTotal)+dep}}v.device=dv.get();v.lock=LK.get();if(v.lock.type!=='none'&&!v.lock.value){busy(false);alert(tr('Draw or type the device lock, or choose “No lock”.'));return}const typedModel=v.model;{const b=v.device.brand;if(b&&!v.model.toLowerCase().startsWith(b.toLowerCase().split(' ')[0]))v.model=b+' '+v.model}if(!editing)v.status='received';else v.status=editing.status;v.photoCount=EX.length-DEL.length+PH.length;const tc=techs.find(x=>x.id===v.techId);v.techName=tc?tc.name:'';if(v.techId!==((editing&&editing.techId)||''))v.assignedAt=Date.now();let t;
+ v.price=v.price===''?null:Number(v.price);v.level=Number(v.level)||0;v.urgency=Math.min(5,Math.max(1,Number(v.urgency)||2));v.screenProtector=!$('spw').hidden&&$('fsp').checked;if(SIG&&!(editing&&editing.signature&&editing.signature.img===SIG))v.signature={img:SIG,at:Date.now(),terms:'v1'};v.warrantyDays=Math.max(0,Math.floor(Number(v.warrantyDays)||0));{const dep=Math.max(0,Number(v.deposit)||0);delete v.deposit;if(dep>0&&!(editing&&editing.deposit)){if(v.price!=null&&dep>Number(v.price)){busy(false);alert(tr('The deposit is more than the repair price.'));return}v.deposit={amount:dep,at:Date.now(),by:user.email,mode:'Cash'};v.paidTotal=num(editing&&editing.paidTotal)+dep}}v.device=dv.get();v.lock=LK.get();if(v.lock.type!=='none'&&!v.lock.value){busy(false);alert(tr('Draw or type the device lock, or choose “No lock”.'));return}const typedModel=v.model;{const b=v.device.brand;if(b&&!v.model.toLowerCase().startsWith(b.toLowerCase().split(' ')[0]))v.model=b+' '+v.model}if(!editing)v.status='received';else v.status=editing.status;if(QUOTE&&!editing){v.items=QUOTE.items||[];v.services=QUOTE.services||[];v.fromQuote={at:QUOTE.at||Date.now(),total:QUOTE.price||0}}v.photoCount=EX.length-DEL.length+PH.length;const tc=techs.find(x=>x.id===v.techId);v.techName=tc?tc.name:'';if(v.techId!==((editing&&editing.techId)||''))v.assignedAt=Date.now();let t;
  try{await cliApply(v);if(editing){t={...editing,...v};const h=editing.status!==v.status?{history:arrayUnion({s:v.status,t:Date.now()})}:{};
    await updateDoc(doc(db,'tickets',t.code),{...v,...h,updatedAt:serverTimestamp()});await sync(t,editing.phone)}
   else{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='RD-';for(let i=0;i<6;i++)c+=A[Math.floor(Math.random()*A.length)];
@@ -446,8 +450,8 @@ async function print(kind,t){const url=trackUrl(t),qr=qrcode(0,'M');qr.addData(u
  let html,page,bcr='';
  if(kind==='rc'){try{const cv0=document.createElement('canvas');JsBarcode(cv0,t.code,{format:'CODE128',displayValue:false,margin:0,height:60,width:2});bcr=`<div style="text-align:center;margin-top:1.5mm"><img src="${cv0.toDataURL('image/png')}" style="width:56mm;height:9mm"><div style="font-size:14px;letter-spacing:1px;font-weight:700">${esc(t.code)}</div></div>`}catch(_){}
   html=`<div class="rc2" dir="rtl"><img src="${logo}" class="lg"><div class="sn">${esc(String(SHOP.name).toUpperCase())}</div><div class="sp" dir="ltr">${esc(SHOP.phone)}</div><div class="sa">${esc(SHOP.address||'')}</div><hr>
-  <div class="tt">إيصال استلام جهاز<br><span dir="ltr">${esc(t.code)}</span></div>${row('اسم العميل',nm)}${row('رقم الهاتف',t.phone)}${row('اسم الجهاز',t.model)}${row('لون الجهاز',t.color)}${row('نوع العطل',fault)}${row('السعر',t.price!=null&&t.price!==''?String(Number(t.price)):'')}${t.deposit&&t.deposit.amount?row('العربون',String(Number(t.deposit.amount))):''}${t.warrantyDays?row('الضمان',t.warrantyDays+' يوم بعد التسليم'):''}${t.signature&&t.signature.img?`<div class="r"><b>توقيع العميل:</b><img src="${t.signature.img}" style="height:38px;max-width:60%"></div>`:''}${t.screenProtector?row('واقي الشاشة','نعم'):''}${row('تاريخ الاستلام',rcv)}${row('تاريخ التسليم المتوقع',t.estDelivery?dmy(t.estDelivery)+(t.estTime?' '+t.estTime:''):'غير محدد')}
-  <div class="qq">${qr.createSvgTag({cellSize:2,margin:0,scalable:true})}</div><div class="cp">امسح الرمز لتتبع حالة الجهاز</div>${bcr}<hr><div class="ft">يرجى الاحتفاظ بهذا الإيصال وإبرازه عند استلام الجهاز</div></div>`;page='margin:0'}
+  <div class="tt">إيصال استلام جهاز<br><span dir="ltr">${esc(t.code)}</span></div>${row('اسم العميل',nm)}${row('رقم الهاتف',t.phone)}${row('اسم الجهاز',t.model)}${row('لون الجهاز',t.color)}${row('نوع العطل',fault)}${row('السعر',t.price!=null&&t.price!==''?String(Number(t.price)):'')}${t.deposit&&t.deposit.amount?row('العربون',String(Number(t.deposit.amount))):''}${t.warrantyDays?row('الضمان',t.warrantyDays+' يوم بعد التسليم'):''}${t.warrantyDays&&RCFG.conditions.length?`<div class="wc"><b>الضمان لا يشمل:</b><ul>${RCFG.conditions.map(c=>`<li dir="auto">${esc(c)}</li>`).join('')}</ul></div>`:''}${t.signature&&t.signature.img?`<div class="r"><b>توقيع العميل:</b><img src="${t.signature.img}" style="height:38px;max-width:60%"></div>`:''}${t.screenProtector?row('واقي الشاشة','نعم'):''}${row('تاريخ الاستلام',rcv)}${row('تاريخ التسليم المتوقع',t.estDelivery?dmy(t.estDelivery)+(t.estTime?' '+t.estTime:''):'غير محدد')}
+  <div class="qq">${qr.createSvgTag({cellSize:2,margin:0,scalable:true})}</div><div class="cp">امسح الرمز لتتبع حالة الجهاز</div>${bcr}<hr>${RCFG.footer?`<div class="ft2" dir="auto">${esc(RCFG.footer).replace(/\n/g,'<br>')}</div>`:''}<div class="ft">يرجى الاحتفاظ بهذا الإيصال وإبرازه عند استلام الجهاز</div></div>`;page='margin:0'}
  else{const cv=document.createElement('canvas');JsBarcode(cv,t.code,{format:'CODE128',displayValue:false,margin:0,height:30,width:2});
   html=`<div class="lb2" dir="rtl"><div class="tl" dir="ltr"><span>Tel:</span><b>${esc(t.phone)}</b></div><div dir="auto"><b>الاسم:</b> ${esc(nm)}</div><div dir="auto"><b>الجهاز:</b> ${esc(t.model)}</div><div dir="auto"><b>العطل:</b> ${esc(fault)}</div><img class="bc" src="${cv.toDataURL('image/png')}" style="width:100%;height:7mm;display:block;margin:1mm 0"><div class="dd" dir="ltr">${dmy(t.receivedDate)}</div></div>`;page='size:45mm 35mm;margin:0'}
  try{await printDoc(html,RC_CSS,page,kind==='rc'?'receipt':'label')}catch(e){alert('Print failed: '+e.message)}}
@@ -464,7 +468,14 @@ function drawNf(){document.title=(pend.length?`(${pend.length}) `:'')+'Mahdi Rep
   try{await updateDoc(doc(db,'tickets',t.code),{status:'repair',pendingQuote:null,quoteHistory:arrayUnion({price:q.price,oldPrice:q.oldPrice!=null?q.oldPrice:null,note:q.note||'',by:q.byName||'',at:q.at,status:'rejected',decidedBy:user.email,decidedAt:Date.now()}),history:arrayUnion({s:'repair',t:Date.now()}),updatedAt:serverTimestamp()});
    await updateDoc(doc(db,'tracking',t.code),{status:'repair'});logAudit('quote.reject',t.code)}catch(x){alert(x.message)}})}
 // ---- return after repair
-let rrSel=null;
+let rrSel=null,QUOTE=null,QWAIT=false;
+function quoteHash(){if(location.hash!=='#quote')return;history.replaceState(null,'',location.pathname+location.search);fromQuote()}
+addEventListener('hashchange',()=>{if(QWAIT)quoteHash()});
+/* Quick estimate → "Customer agrees": the estimate waits in sessionStorage and opens this same New ticket form */
+function fromQuote(){let q=null;try{q=JSON.parse(sessionStorage.getItem('rd_quote')||'null');sessionStorage.removeItem('rd_quote')}catch(_){}
+ if(!q||!(q.items||q.services))return;openForm();QUOTE=q;const f=$('f');f.model.value=q.model||'';f.price.value=q.price!=null?q.price:'';
+ const names=[...(q.items||[]).map(i=>i.type||i.name),...(q.services||[]).map(x=>x.name)].filter(Boolean);if(names.length){PR=[...new Set(names)];drawPr()}
+ $('fq').hidden=false;$('fq').innerHTML=`🧾 <b>${esc(tr('From quick estimate'))}</b> · ${money(q.price||0)} · ${[...(q.items||[]).map(i=>(i.qty>1?i.qty+'× ':'')+i.name),...(q.services||[]).map(x=>x.name)].map(esc).join(', ')}<br><small>${esc(tr('Complete the customer and device, then Save: the parts stay reserved on the ticket.'))}</small>`;setTimeout(()=>f.phone&&f.phone.focus(),50)}
 /* warranty runs from the hand-over date for the number of days on the ticket */
 function warrantyEnd(t){const from=t.handover&&t.handover.at;return t.warrantyDays&&from?from+t.warrantyDays*864e5:0}
 function warrantyBadge(t){if(t.status!=='returned'||t.noRepair)return '';const e=warrantyEnd(t);if(!e)return `<br><small class="wb wb-no">${esc(tr('No warranty on this repair'))}</small>`;
