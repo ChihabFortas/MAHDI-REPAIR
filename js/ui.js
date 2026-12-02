@@ -1496,7 +1496,89 @@ Ask again on the tablet|Redemander sur la tablette|اطلب مرة أخرى عل
 The tablet is not connected.|La tablette n’est pas connectée.|اللوحة غير متصلة.
 Rating asked on the customer tablet|Avis demandé sur la tablette client|تم طلب التقييم على لوحة العميل
 ⭐ Rating asked on the customer tablet|⭐ Avis demandé sur la tablette client|⭐ تم طلب التقييم على لوحة العميل
-Counter tablet (customer screen)|Tablette comptoir (écran client)|لوحة الكاونتر (شاشة العميل)`;
+Counter tablet (customer screen)|Tablette comptoir (écran client)|لوحة الكاونتر (شاشة العميل)
+Team|Équipe|الفريق
+People|Personnel|الموظفون
+Attendance today|Présence aujourd’hui|الحضور اليوم
+Timesheets|Feuilles de temps|سجلات الدوام
+Shifts & schedule|Horaires et planning|الورديات والجدول
+Leaves|Congés|الإجازات
+Pay & bonuses|Paie et primes|الأجور والمكافآت
+Staff insights|Analyse du personnel|تحليل الموظفين
+Staff reports|Rapports du personnel|تقارير الموظفين
+Features|Fonctionnalités|الميزات
+＋ Staff file only|＋ Fiche seule (sans accès)|＋ ملف فقط (بدون دخول)
+no app login|sans accès à l’app|بدون دخول للتطبيق
+🗑 Delete login|🗑 Supprimer l’accès|🗑 حذف حساب الدخول
+Delete login|Supprimer l’accès|حذف حساب الدخول
+🏅 Bonus rates|🏅 Taux des primes|🏅 قيم المكافآت
+Save rates|Enregistrer les taux|حفظ القيم
+Only an admin can change the rates.|Seul un admin peut modifier les taux.|المدير فقط يمكنه تغيير القيم.
+Clients|Clients|العملاء
+Shop content|Contenu de la boutique|محتوى المتجر
+Quick estimate|Estimation rapide|تقدير سريع
+Ticket parts & price|Pièces et prix du ticket|قطع وسعر التذكرة
+Parts to order|Pièces à commander|قطع للطلب
+My preferences|Mes préférences|تفضيلاتي
+📱 Repair parts|📱 Pièces de réparation|📱 قطع الإصلاح
+🎧 Accessories|🎧 Accessoires|🎧 الإكسسوارات
+📸 Guided builder (new items)|📸 Assistant (nouveaux articles)|📸 المساعد (منتجات جديدة)
+🖼️ Editor (corrections)|🖼️ Éditeur (corrections)|🖼️ المحرر (تصحيحات)
+Warranty (days)|Garantie (jours)|الضمان (أيام)
+Default warranty (days)|Garantie par défaut (jours)|الضمان الافتراضي (أيام)
+Deposit paid now|Acompte payé maintenant|العربون المدفوع الآن
+(cash, into the register; Hand over asks only for the rest)|(espèces, en caisse ; la remise ne demande que le reste)|(نقداً، في الصندوق؛ عند التسليم يُطلب الباقي فقط)
+Deposit already taken on|Acompte déjà pris le|تم أخذ العربون بتاريخ
+The deposit is more than the repair price.|L’acompte dépasse le prix de la réparation.|العربون أكبر من سعر الإصلاح.
+Deposit saved on the ticket, but not in the register:|Acompte enregistré sur le ticket, mais pas en caisse :|تم حفظ العربون في التذكرة لكن ليس في الصندوق:
+No warranty on this repair|Pas de garantie sur cette réparation|لا ضمان على هذا الإصلاح
+Under warranty until|Sous garantie jusqu’au|تحت الضمان حتى
+🛡 Warranty & receipt|🛡 Garantie et reçu|🛡 الضمان والإيصال
+For every repair ticket: printed at the bottom of the reception receipt. Only the admin can save.|Pour chaque ticket de réparation : imprimé en bas du reçu de dépôt. Seul l’admin peut enregistrer.|لكل تذكرة إصلاح: يُطبع أسفل إيصال الاستلام. المدير العام فقط يمكنه الحفظ.
+Warranty (days after hand over)|Garantie (jours après la remise)|الضمان (أيام بعد التسليم)
+The warranty does not cover|La garantie ne couvre pas|الضمان لا يشمل
+＋ Add condition|＋ Ajouter une condition|＋ إضافة شرط
+Text at the bottom of the receipt|Texte en bas du reçu|نص أسفل الإيصال
+(optional, any language)|(facultatif, toute langue)|(اختياري، بأي لغة)
+Customer signature on the tablet|Signature du client sur la tablette|توقيع العميل على اللوحة
+Adds “Customer signs the conditions on the tablet” to the ticket form. Off until you switch it on.|Ajoute « Le client signe les conditions sur la tablette » au formulaire du ticket. Désactivé tant que vous ne l’activez pas.|يضيف «العميل يوقّع الشروط على اللوحة» إلى نموذج التذكرة. معطّل حتى تفعّله.
+Deposits go to this cash register|Les acomptes vont dans cette caisse|العربون يذهب إلى هذا الصندوق
+Every deposit taken at reception is written there; count it each evening in Accounting → Daily closing.|Chaque acompte pris à la réception y est enregistré ; comptez-le chaque soir dans Comptabilité → Clôture du jour.|كل عربون يُؤخذ في الاستقبال يُسجَّل هناك؛ احسبه كل مساء في المحاسبة ← إغلاق اليوم.
+＋ Create a “Deposits” register|＋ Créer une caisse « Acomptes »|＋ إنشاء صندوق «العربون»
+Save warranty & receipt|Enregistrer garantie et reçu|حفظ الضمان والإيصال
+No conditions: only the warranty days are printed.|Aucune condition : seuls les jours de garantie sont imprimés.|لا شروط: تُطبع أيام الضمان فقط.
+Default cash register|Caisse par défaut|الصندوق الافتراضي
+Deposits|Acomptes|العربون
+Register created: press Save.|Caisse créée : cliquez sur Enregistrer.|تم إنشاء الصندوق: اضغط حفظ.
+Could not save (admin only):|Enregistrement impossible (admin uniquement) :|تعذّر الحفظ (للمدير العام فقط):
+Deposits today|Acomptes du jour|عربون اليوم
+From quick estimate|Depuis le devis rapide|من التقدير السريع
+Complete the customer and device, then Save: the parts stay reserved on the ticket.|Complétez le client et l’appareil, puis Enregistrer : les pièces restent sur le ticket.|أكمل بيانات العميل والجهاز ثم احفظ: تبقى القطع محجوزة في التذكرة.
+The deposit is saved on the ticket, but there is no cash register yet. Create one in Settings → Repairs & tickets.|L’acompte est enregistré sur le ticket, mais il n’y a pas encore de caisse. Créez-en une dans Paramètres → Réparations et tickets.|تم حفظ العربون في التذكرة، لكن لا يوجد صندوق بعد. أنشئ واحداً في الإعدادات ← الإصلاحات والتذاكر.
+✓ Customer agrees → New ticket|✓ Le client accepte → Nouveau ticket|✓ العميل موافق ← تذكرة جديدة
+Opens the Reception desk “New ticket” form with this estimate.|Ouvre le formulaire « Nouveau ticket » de la réception avec ce devis.|يفتح نموذج «تذكرة جديدة» في الاستقبال بهذا التقدير.
+Supplier invoice N°|N° facture fournisseur|رقم فاتورة المورد
+Invoice|Facture|فاتورة
+receiving notes without a purchase invoice|bons de réception sans facture d’achat|وصولات استلام بدون فاتورة شراء
+Every receiving note has its purchase invoice.|Chaque bon de réception a sa facture d’achat.|كل وصل استلام له فاتورة شراء.
+Create invoice|Créer la facture|إنشاء الفاتورة
+Warranty ended on|Garantie terminée le|انتهى الضمان في
+devices waiting for pickup for 7+ days|appareils en attente de retrait depuis 7 jours ou plus|أجهزة تنتظر الاستلام منذ 7 أيام أو أكثر
+over 14 days|plus de 14 jours|أكثر من 14 يوماً
+over 30 days|plus de 30 jours|أكثر من 30 يوماً
+days|jours|أيام
+Last reminder|Dernier rappel|آخر تذكير
+No reminder yet|Pas encore de rappel|لا تذكير بعد
+Remind|Rappeler|تذكير
+✍ Customer signs the conditions on the tablet|✍ Le client signe les conditions sur la tablette|✍ يوقّع العميل على الشروط في اللوحة
+Customer signs the conditions on the tablet|Le client signe les conditions sur la tablette|يوقّع العميل على الشروط في اللوحة
+Sign again on the tablet|Signer à nouveau sur la tablette|التوقيع مجدداً على اللوحة
+Signed|Signé|تم التوقيع
+🔧 Repair profit|🔧 Bénéfice des réparations|🔧 أرباح الإصلاح
+Least profitable repairs|Réparations les moins rentables|الإصلاحات الأقل ربحاً
+Bonuses|Primes|المكافآت
+Profit|Bénéfice|الربح
+Per repair|Par réparation|لكل إصلاح`;
 const D=new Map();RAW.split('\n').forEach(l=>{const [e,f,a]=l.split('|');D.set(e,{fr:f,ar:a})});
 const PAT=[[/^(\d+) in stock( · .*)?$/,'$1 en stock$2','$1 في المخزون$2'],[/^Out of stock( · .*)?$/,'Rupture de stock$1','نفد من المخزون$1'],[/^(\d+) available$/,'$1 disponible(s)','$1 متوفر'],[/^Held \((\d+)\)$/,'En attente ($1)','معلّق ($1)'],[/^(\d+) items$/,'$1 articles','$1 عنصر'],[/^Quote total: (.*)$/,'Total du devis : $1','إجمالي العرض: $1'],[/^Total: (.*)$/,'Total : $1','المجموع: $1'],[/^(.*) \(late\)$/,'$1 (en retard)','$1 (متأخر)'],[/^Quote (.+)$/,'Devis $1','عرض $1'],[/^Clocked out · (.*) worked$/,'Parti · $1 travaillées','تم الانصراف · عمل $1'],[/^On break since (.*)$/,'En pause depuis $1','في استراحة منذ $1'],[/^Working since (.*) · (.*)$/,'Au travail depuis $1 · $2','يعمل منذ $1 · $2'],[/^Camera not available: (.*)$/,'Caméra indisponible : $1','الكاميرا غير متاحة: $1'],[/^Could not complete the hand-over: (.*)$/,'Impossible de terminer la remise : $1','تعذّر إتمام التسليم: $1'],[/^Print failed: (.*)$/,'Échec de l’impression : $1','فشلت الطباعة: $1'],[/^Role: (.*)$/,'Rôle : $1','الدور: $1'],[/^User: (.*)$/,'Utilisateur : $1','المستخدم: $1'],[/^(.*) – repair tracking$/,'$1 – suivi des réparations','$1 – تتبع الإصلاح']];
 export function t(s){if(S.lang==='en')return s;const k=String(s).trim();if(!k)return s;const e=D.get(k);if(e&&e[S.lang])return String(s).replace(k,()=>e[S.lang]);

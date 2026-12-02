@@ -40,6 +40,39 @@ Run `node scripts/checklinks.mjs` to check every path.
 
 # Changelog
 
+## Warranty settings, deposit register, estimate → ticket, purchase invoices
+- **Settings → Repairs & tickets → Warranty & receipt** (admin saves): warranty days, the list of what the warranty does **not** cover (opened by another shop, liquid damage, cracked screen…: add, remove, reorder) and a free text for the bottom of the receipt. Both are printed on the reception receipt. The per-user default warranty field is gone (one place).
+- **Customer signature on the tablet** is now **off** until switched on there.
+- **Deposits register**: choose the cash register that receives deposits, or create a “Deposits” register in one click; count it each evening in Daily closing. Reception shows today's deposits.
+- **Repair profit** (Statistics) is shown only to managers and admins, even if Access rights open Statistics to others.
+- **Quick estimate → New ticket**: “✓ Customer agrees → New ticket” opens the Reception desk's own *New ticket* form with the model, price, problems and parts of the estimate (the estimate's separate ticket form is gone).
+- **Purchase invoices ↔ receiving notes**: the Purchase invoice tab is back for managers/admins. Receiving notes show each note's purchase invoice (📄 FAC-…) or **＋ Invoice**, which opens a new invoice filled from the note; Purchase invoices list the notes still without an invoice and link back to the note.
+- Test: `node tests/warranty-links.test.cjs`.
+
+## Quick wins: warranty, pickup reminders, deposit, signature, repair profit
+- **Repair warranty**: each ticket has *Warranty (days)* (default 30, set in the reception defaults). It is printed on the receipt and counted from the hand-over. *Return after repair* shows "Under warranty until …" or "Warranty ended on …".
+- **Devices not picked up**: Reception shows a ⏰ banner with devices ready for 7+ days (14+ and 30+ counted too). **Remind** opens WhatsApp with a FR/AR message and logs the reminder on the ticket.
+- **Deposit at reception**: *Deposit paid now* goes into the default cash register (`cashEntries/DEPOSIT_<code>`), is printed on the receipt, and Hand over asks only for the rest. Taken once per ticket.
+- **Customer signature**: *Customer signs the conditions on the tablet* shows the drop-off conditions (FR/AR/EN) and a signature pad on the customer tablet; the signature is kept on the ticket and printed on the receipt.
+- **Repair profit** (Statistics): price − parts used (purchase cost) − technician bonus, per technician, per level, and the least profitable repairs.
+- Test: `node tests/quick-wins.test.cjs`; the signature is in `tests/customer-tablet.test.cjs`.
+
+## Menu clean-up: one door per job
+- Menu groups: Repairs · Sales · Clients · Purchases · Stock · Accounting · Reports · Team · System. Every entry opens a different page.
+- **Products** (Stock) = one entry with a *Repair parts | Accessories* switch; **Shop content** = one entry with *Guided builder | Editor*.
+- Removed duplicates: Inventory's Receiving notes / Delivery notes / Import tabs (own pages), POS *Customers & debts* (Client database), Wholesale clients moved to **Clients → Wholesale access**. Old links forward to the right page.
+- **Reports**: Manager overview (now the home page of managers and admins), Statistics, CRM, Analytics, Export. **Live board** is in Repairs; Marketing (empty) left the menu.
+- Personal **Settings** (colours, language) open from your avatar; the admin group is now **System**.
+- Clear names: Quick estimate (was New quote), Ticket parts & price (was Parts & quote), Parts to order (was Parts queue).
+- Test: `node tests/menu-cleanup.test.cjs`.
+
+## One Team hub for staff
+- Menu **Team**: People · Attendance today · Timesheets · Shifts & schedule · Leaves · Pay & bonuses · Staff insights · Staff reports · My attendance.
+- **People** (`team.html`) is the only place for staff: logins and staff files together. People without an app login (cleaner, driver) are cards too (**＋ Staff file only**). Each person's *Login & access* tab now also has **Show in ticket lists** (technicians) and **Delete login** (admin) — Admin → Users and Technician list are gone; the technician list is kept in sync from Team.
+- **Pay & bonuses** (`techreport.html`, was Bonus report) holds the bonus rates per level and per technician (admin edits; was Admin → Repair bonuses).
+- Staff attendance lost its duplicate *Staff files* tab; the clock-in kiosk left the menu (the customer tablet shows the QR). Old links (`admin.html#us`, `#tl`, `#bn`) open the new places.
+- Test: `node tests/team-hub.test.cjs` (replaces technician-list).
+
 ## Customer tablet at the counter
 - New page **Customer tablet** (`pages/repairs/tablet.html`) for a tablet facing the customer, signed in with a staff login whose role is **tablet** (Counter tablet). That login only ever sees this screen (any other page sends it back), never logs out by itself, and cannot read tickets, money or customers.
 - **New ticket → Device lock → 📲 Let the customer enter it on the tablet**: the tablet asks the customer (by first name and device model) to draw the pattern or type the PIN / password; it arrives in the ticket form.

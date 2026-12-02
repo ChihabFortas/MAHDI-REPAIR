@@ -35,7 +35,8 @@ const today=()=>new Date().toISOString().slice(0,10);
 $('ptype').innerHTML=PART_TYPES.map(t=>`<option value="${t}">${t}</option>`).join('');$('pq').innerHTML=QUALITY.map(t=>`<option value="${t}">${t}</option>`).join('');
 $('ipk').innerHTML=IMG_HTML;const ip=imgPicker($('ipk'));
 $('lps').outerHTML=LOC_HTML;const lsync=wireLoc($('pd'),()=>[...parts,...prods].map(p=>p.location));
-const T=[['cat','Parts catalog'],['rc','Receiving notes'],['dn','Delivery notes'],['mv','Movements'],['im','Import']];
+/* receiving notes, delivery notes and import have their own pages (one door each) */
+const T=[['cat','Parts catalog'],['mv','Movements']];
 $('tabs').innerHTML=T.map(([k,l])=>`<button data-t="${k}">${l}</button>`).join('');
 const tab=k=>{T.forEach(([x])=>$('t-'+x).hidden=x!==k);document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===k))};
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.t));tab('cat');
@@ -124,4 +125,4 @@ $('fi').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const wb=X
   await setDoc(doc(db,'parts',id),{name:String(r.name),model:String(r.model).trim(),mk:norm(r.model),type:t,quality:ql,supplier:String(r.supplier||''),expiry:ex,buy:num(r.buy),wholesale:num(r.wholesale),normal:num(r.normal),special:specialOf(r.wholesale,r.normal),location:String(r.location||''),brand:String(r.brand||''),repair:num(r.repair),fixed:fixedOf(r.normal,r.repair),...(old?{}:{qty:0,createdAt:serverTimestamp()})},{merge:true});
   const d=num(r.qty)-(old?.qty||0);if(d)await moveStock(id,d,old?'adjust':'in','Import',f.name);n++;$('ims').textContent=`Imported ${n} of ${rows.length}…`}
  $('ims').textContent=`Done: ${n} parts imported.`}catch(x){$('ims').textContent='Import failed: '+x.message}e.target.value=''};
-</script></body></html>
+</script><script type="module">import {switchBar,movedTabs} from "../../js/switchbar.js?v=72";switchBar('t-cat',[['inventory.html#cat','📱 Repair parts'],['pos.html#acc','🎧 Accessories']],0);movedTabs({rc:'receiving.html',dn:'delivery.html',im:'import.html'});</script></body></html>

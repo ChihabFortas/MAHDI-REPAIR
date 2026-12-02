@@ -51,6 +51,7 @@ html[data-look=glass] .mock{background:radial-gradient(260px 200px at 0 0,color-
 .fg{display:grid;gap:16px}.fg>div>label{display:block;margin-bottom:6px}
 .tg{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.tg:first-child{border-top:0}.tg b{display:block}.tg small{color:var(--mut)}
 .sbar{position:sticky;bottom:0;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 14px;margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;z-index:5;box-shadow:var(--sh-2)}
+.wl{display:flex;flex-direction:column;gap:6px;margin-top:6px}.wl div{display:flex;gap:8px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px}.wl span{flex:1}.wl button{flex:0 0 auto}
 .lnk{display:flex;gap:12px;align-items:center;padding:14px;border:1px solid var(--line);border-radius:var(--r,12px)}.lnk div{flex:1}.lnk small{display:block;color:var(--mut)}
 #acc{width:56px!important;height:40px;padding:2px!important}
 @media(max-width:1000px){.ap{grid-template-columns:1fr}.pvw{position:static}}
@@ -92,6 +93,14 @@ html[data-look=glass] .mock{background:radial-gradient(260px 200px at 0 0,color-
 <div class="row2" style="margin-top:10px"><div><label>Work starts</label><input type="time" id="e_s"></div><div><label>Work ends</label><input type="time" id="e_e"></div><div><label>Extra buffer (minutes)</label><input type="number" id="e_b" min="0"></div><div><label>Already-started repair counts for (%)</label><input type="number" id="e_w" min="0" max="100"></div><div><label>Technicians (0 = count active)</label><input type="number" id="e_t" min="0"></div></div>
 <label style="margin-top:10px">Working days</label><div id="e_d" style="display:flex;gap:8px;flex-wrap:wrap"></div>
 <div style="margin-top:12px"><button class="p" id="e_sv">Save estimation settings</button> <span id="e_m" style="color:var(--mut)"></span></div></div>
+ <div class="card" id="wrc"><h3>🛡 Warranty &amp; receipt</h3><p class="hint">For every repair ticket: printed at the bottom of the reception receipt. Only the admin can save.</p>
+<div class="row2"><div><label>Warranty (days after hand over)</label><input type="number" id="w_d" min="0" step="1"></div></div>
+<label style="margin-top:12px">The warranty does not cover</label><div id="w_l" class="wl"></div>
+<div class="bar" style="margin-top:6px"><input id="w_n" placeholder="e.g. Liquid damage" autocomplete="off"><button type="button" id="w_a" style="flex:0 0 auto">＋ Add condition</button></div>
+<label style="margin-top:12px">Text at the bottom of the receipt <small style="color:var(--mut)">(optional, any language)</small></label><textarea id="w_f" rows="3" placeholder="e.g. Devices not collected after 90 days…"></textarea>
+<div class="tg" style="margin-top:10px"><div><b>Customer signature on the tablet</b><small>Adds “Customer signs the conditions on the tablet” to the ticket form. Off until you switch it on.</small></div><input type="checkbox" id="w_s" style="width:20px;height:20px"></div>
+<div class="tg"><div><b>Deposits go to this cash register</b><small>Every deposit taken at reception is written there; count it each evening in Accounting → Daily closing.</small></div><span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><select id="w_r" style="min-width:180px"></select><button type="button" id="w_rc">＋ Create a “Deposits” register</button></span></div>
+<div style="margin-top:12px"><button class="p" id="w_sv">Save warranty &amp; receipt</button> <span id="w_m" style="color:var(--mut)"></span></div></div>
  <div class="card"><h3>🔔 Alerts on the Reception desk</h3><div class="tg"><div><b>Sound for new quote answers</b><small>Beep when a customer accepts or refuses a price.</small></div><input type="checkbox" id="snd" style="width:20px;height:20px"></div></div>
  <div class="card"><h3>📝 New ticket defaults</h3><p class="hint">Device type, level, problem, accessories and technician used when a field is left empty.</p><div class="lnk"><div><b id="tkd">—</b><small>Change them in Reception desk → New ticket → ⚙ Defaults.</small></div><button type="button" data-go="reception.html">Open Reception</button></div></div>
 </section>
@@ -198,4 +207,24 @@ $('prl').onclick=e=>{const b=e.target.closest('[data-test]');if(!b)return;setPri
  const page=lab?'size:45mm 35mm;margin:0':k==='receipt'?'margin:0':'size:A4;margin:12mm';
  import('../../js/printkit.js?v=72').then(m=>m.printDoc(html,'body{margin:0}',page,k))};
 draw();find(true);
+</script><script type="module">
+/* Warranty & receipt (settings/repairs) */
+import {start,role,db,logAudit} from "../../js/common.js?v=72";
+import {t as tr} from "../../js/ui.js?v=72";
+import {watchRepairCfg,saveRepairCfg} from "../../js/repaircfg.js?v=72";
+import {collection,onSnapshot,addDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let C=null,L=[],RG=[],loaded=false,NEWR='';
+function drawL(){$('w_l').innerHTML=L.map((c,i)=>`<div><span dir="auto">${esc(c)}</span><button type="button" data-up="${i}" title="Up" ${i?'':'disabled'}>↑</button><button type="button" class="d" data-rm="${i}">✕</button></div>`).join('')||`<small style="color:var(--mut)">${esc(tr('No conditions: only the warranty days are printed.'))}</small>`;
+ $('w_l').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{L.splice(+b.dataset.rm,1);drawL()});$('w_l').querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{const i=+b.dataset.up;[L[i-1],L[i]]=[L[i],L[i-1]];drawL()})}
+function drawR(){const v=NEWR||$('w_r').value||(C&&C.depositRegister)||'',cash=RG.filter(r=>r.type==='cash'&&!r.bossOnly);
+ $('w_r').innerHTML=`<option value="">${esc(tr('Default cash register'))}</option>`+cash.map(r=>`<option value="${r.id}">${esc(r.name)}</option>`).join('');$('w_r').value=cash.some(r=>r.id===v)?v:''}
+const add=()=>{const v=$('w_n').value.trim();if(!v)return;L.push(v);$('w_n').value='';drawL();$('w_n').focus()};
+$('w_a').onclick=add;$('w_n').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add()}};
+start(()=>{const adm=role==='admin';$('wrc').hidden=!['manager','admin'].includes(role);$('w_sv').disabled=!adm;$('w_rc').hidden=!['manager','admin'].includes(role);
+ onSnapshot(collection(db,'registers'),s=>{RG=s.docs.map(d=>({...d.data(),id:d.id}));drawR()},()=>{});
+ watchRepairCfg(c=>{C=c;if(loaded)return;loaded=true;$('w_d').value=c.warrantyDays;L=[...c.conditions];$('w_f').value=c.footer||'';$('w_s').checked=!!c.signature;drawL();drawR()})});
+$('w_rc').onclick=async()=>{try{const r=await addDoc(collection(db,'registers'),{name:tr('Deposits'),type:'cash',initial:0,isDefault:false,bossOnly:false,defaultFor:[],createdAt:serverTimestamp()});logAudit('register.create','Deposits');NEWR=r.id;drawR();$('w_m').textContent=tr('Register created: press Save.')}catch(e){alert(e.message)}};
+$('w_sv').onclick=async()=>{const c={warrantyDays:Math.max(0,Math.floor(+$('w_d').value||0)),conditions:L.map(x=>String(x).trim()).filter(Boolean),footer:$('w_f').value.trim(),signature:$('w_s').checked,depositRegister:$('w_r').value||''};
+ try{await saveRepairCfg(c);logAudit('settings.repairs','warranty '+c.warrantyDays+'d');$('w_m').textContent=tr('Saved ✓')}catch(e){$('w_m').textContent=tr('Could not save (admin only):')+' '+e.message}};
 </script></body></html>

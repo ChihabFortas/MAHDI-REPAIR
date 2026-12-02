@@ -36,7 +36,8 @@ let failures=0;const check=(ok,msg)=>{console.log((ok?'✓ ':'✗ ')+msg);if(!ok
  const yes=async()=>{const top=page;for(let i=0;i<20;i++){for(const fx of [f,top.mainFrame()]){const b=await fx.$('dialog[open] button:has-text("Set"), dialog[open] button:has-text("Yes"), dialog[open] button:has-text("Delete")');if(b){await b.click();return}}await page.waitForTimeout(150)}throw new Error('confirmation not shown')};
  // ---- 1. several tickets at once ----
  await f.click('#bks');check(await f.isVisible('#bkb'),'☑ Select shows the action bar and checkboxes');
- const boxes=await f.$$('[data-bk]');await boxes[0].click();await boxes[2].click({modifiers:['Shift']});
+ // locators find the checkbox again at click time (the list may redraw when data arrives)
+ const bx=i=>f.locator('[data-bk]').nth(i);await bx(0).click();await bx(2).click({modifiers:['Shift']});
  check((await f.textContent('#bkn')).startsWith('3'),'tick one row + Shift-click another selects the range (3 tickets)');
  await f.selectOption('#bka','status');await f.selectOption('#bkv','ready');
  const sel=await f.$$eval('[data-bk]:checked',e=>e.map(x=>x.dataset.bk));
@@ -49,7 +50,7 @@ let failures=0;const check=(ok,msg)=>{console.log((ok?'✓ ':'✗ ')+msg);if(!ok
  db=await DB();check(Object.values(db.tickets).every(t=>t.techId==='t1'&&t.techName==='Yacine'),'Assign technician → Yacine on all tickets');
  await f.click('#bkclr');check((await f.textContent('#bkn')).startsWith('0'),'Clear unticks everything');
  // hand over one after another
- const two=await f.$$('[data-bk]');await two[0].click();await two[1].click();await f.selectOption('#bka','ho');await f.click('#bkgo');await page.waitForTimeout(400);
+ await bx(0).click();await bx(1).click();await f.selectOption('#bka','ho');await f.click('#bkgo');await page.waitForTimeout(400);
  check(await f.isVisible('#hod')&&(await f.textContent('#hoq b'))==='1/2','Hand over opens the first of 2 tickets (1/2)');
  await f.click('#hodx');await page.waitForTimeout(500);check(await f.isVisible('#hod')&&(await f.textContent('#hoq b'))==='2/2','closing it opens the next one (2/2)');
  await f.click('#hoqx');await page.waitForTimeout(300);check(!(await f.isVisible('#hod')),'Stop ends the hand over queue');
