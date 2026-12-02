@@ -40,6 +40,13 @@ Run `node scripts/checklinks.mjs` to check every path.
 
 # Changelog
 
+## One Team hub for staff
+- Menu **Team**: People · Attendance today · Timesheets · Shifts & schedule · Leaves · Pay & bonuses · Staff insights · Staff reports · My attendance.
+- **People** (`team.html`) is the only place for staff: logins and staff files together. People without an app login (cleaner, driver) are cards too (**＋ Staff file only**). Each person's *Login & access* tab now also has **Show in ticket lists** (technicians) and **Delete login** (admin) — Admin → Users and Technician list are gone; the technician list is kept in sync from Team.
+- **Pay & bonuses** (`techreport.html`, was Bonus report) holds the bonus rates per level and per technician (admin edits; was Admin → Repair bonuses).
+- Staff attendance lost its duplicate *Staff files* tab; the clock-in kiosk left the menu (the customer tablet shows the QR). Old links (`admin.html#us`, `#tl`, `#bn`) open the new places.
+- Test: `node tests/team-hub.test.cjs` (replaces technician-list).
+
 ## Customer tablet at the counter
 - New page **Customer tablet** (`pages/repairs/tablet.html`) for a tablet facing the customer, signed in with a staff login whose role is **tablet** (Counter tablet). That login only ever sees this screen (any other page sends it back), never logs out by itself, and cannot read tickets, money or customers.
 - **New ticket → Device lock → 📲 Let the customer enter it on the tablet**: the tablet asks the customer (by first name and device model) to draw the pattern or type the PIN / password; it arrives in the ticket form.

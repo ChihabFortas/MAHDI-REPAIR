@@ -41,7 +41,8 @@ import {collection,onSnapshot,query,where,doc,setDoc,addDoc,updateDoc,deleteDoc,
 import {ymd,pad,fmtH,clock,atMs,monthStats,dayCalc,expectedFor,monthDates,DAYS,tmin,rating} from "../../js/attlib.js?v=72";
 let U=[],L=[],SC={},cfg={shifts:[],holidays:[]},LV=[],TK=[],DL=[],unsubL=null,tab='today';const T=()=>ymd(new Date()),M=()=>$('mo').value||T().slice(0,7);
 $('mo').value=T().slice(0,7);
-const TABS=[['files','Staff files'],['today','Today'],['time','Timesheets'],['plan','Shifts & schedule'],['leave','Leaves'],['stat','Analytics'],['rep','Reports']];
+/* staff files live in Team (People) */
+const TABS=[['today','Today'],['time','Timesheets'],['plan','Shifts & schedule'],['leave','Leaves'],['stat','Analytics'],['rep','Reports']];
 $('tb').innerHTML=TABS.map(([k,l])=>`<button data-t="${k}">${l}</button>`).join('');const show=k=>{tab=k;TABS.forEach(([x])=>$('p-'+x).hidden=x!==k);document.querySelectorAll('#tb button').forEach(b=>b.classList.toggle('on',b.dataset.t===k));draw()};document.querySelectorAll('#tb button').forEach(b=>b.onclick=()=>show(b.dataset.t));
 $('kio').onclick=()=>goPage('kiosk.html',true);
 const who=u=>u.name||u.email||u.id,byId=id=>U.find(u=>u.id===id)||{id,name:'(removed user)'};
