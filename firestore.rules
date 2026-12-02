@@ -85,10 +85,13 @@ service cloud.firestore {
     match /userPrefs/{uid} { allow read, write: if signedIn() && request.auth.uid == uid; }
     match /settings/{id} { allow read: if staff(); allow write: if anyOf(['admin']); }
     // the shop's own repair problems (one doc per device type), added from the ticket window
-    // devices typed at reception that are not in the built-in list ("Brand|Model"), one doc per device type
+    // devices per type ("Brand|Model"): approved = the formal list (managers/admins), list = typed at reception and waiting for review, info = who typed it
     match /deviceList/{type} {
       allow read: if staff();
-      allow create, update: if front() && type in ['phone','tablet','laptop'] && request.resource.data.keys().hasOnly(['list','updatedAt']) && request.resource.data.list is list && request.resource.data.list.size() <= 3000;
+      allow create, update: if front() && type in ['phone','tablet','laptop'] && request.resource.data.keys().hasOnly(['list','approved','info','updatedAt'])
+        && request.resource.data.get('list', []) is list && request.resource.data.get('list', []).size() <= 3000
+        && request.resource.data.get('approved', []) is list && request.resource.data.get('approved', []).size() <= 3000
+        && (boss() || request.resource.data.get('approved', []) == (resource == null ? [] : resource.data.get('approved', [])));
       allow delete: if boss();
     }
     match /problemList/{type} {

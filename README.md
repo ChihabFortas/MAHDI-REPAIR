@@ -40,6 +40,13 @@ Run `node scripts/checklinks.mjs` to check every path.
 
 # Changelog
 
+## Device list: type → brand → model, new devices reviewed before use
+- **Built-in list** rebuilt for the Algerian market: phones (Apple, Samsung incl. older J/A models, Xiaomi, Redmi, Poco, Oppo, Realme, Vivo, Huawei, Honor, Infinix, Tecno, Itel, Condor, Iris, Nokia/HMD, Motorola, Google, OnePlus, ZTE…), tablets and laptops. iPads moved from phones to tablets; rare brands removed. Existing model names were kept so the parts catalog still matches.
+- **Reception**: each device type shows only its own brands, each brand only its models (built-in + approved).
+- **New devices wait for review**: a brand/model typed at reception that is not in the list is saved for review (who typed it, date, ticket) and is **not** suggested until approved. **Devices & brands** shows *New devices to review* with hints (“HP is a brand of Laptop”, “Same as built-in Samsung A52”): Approve, Edit then approve (type, brand, model) or Reject. Devices saved before this change appear there too.
+- `firestore.rules`: deviceList now holds `approved` (managers/admins only) and `info` — **publish the rules**.
+- Test: `node tests/devices-review.test.cjs`.
+
 ## Warranty settings, deposit register, estimate → ticket, purchase invoices
 - **Settings → Repairs & tickets → Warranty & receipt** (admin saves): warranty days, the list of what the warranty does **not** cover (opened by another shop, liquid damage, cracked screen…: add, remove, reorder) and a free text for the bottom of the receipt. Both are printed on the reception receipt. The per-user default warranty field is gone (one place).
 - **Customer signature on the tablet** is now **off** until switched on there.

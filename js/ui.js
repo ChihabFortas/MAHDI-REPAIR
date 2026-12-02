@@ -1533,6 +1533,22 @@ The deposit is more than the repair price.|L’acompte dépasse le prix de la r�
 Deposit saved on the ticket, but not in the register:|Acompte enregistré sur le ticket, mais pas en caisse :|تم حفظ العربون في التذكرة لكن ليس في الصندوق:
 No warranty on this repair|Pas de garantie sur cette réparation|لا ضمان على هذا الإصلاح
 Under warranty until|Sous garantie jusqu’au|تحت الضمان حتى
+New devices to review|Nouveaux appareils à valider|أجهزة جديدة للمراجعة
+Typed at reception and not in the list yet. They are not suggested at reception until approved: check the type, brand and model, edit if needed, then approve. Reject removes the suggestion (tickets are not changed).|Saisis à la réception et absents de la liste. Ils ne sont proposés à la réception qu’après validation : vérifiez le type, la marque et le modèle, corrigez si besoin, puis validez. Refuser supprime la suggestion (les tickets ne changent pas).|أُدخلت في الاستقبال وليست في القائمة بعد. لا تُقترح في الاستقبال قبل الموافقة: تحقق من النوع والعلامة والطراز، عدّل إن لزم ثم وافق. الرفض يحذف الاقتراح (التذاكر لا تتغير).
+The device list used at reception:|La liste d’appareils utilisée à la réception :|قائمة الأجهزة المستعملة في الاستقبال:
+Each type only shows its own brands. Built-in models are the phones, tablets and laptops common in Algeria; approved models are added to them.|Chaque type n’affiche que ses marques. Les modèles intégrés sont les téléphones, tablettes et PC portables courants en Algérie ; les modèles validés s’y ajoutent.|كل نوع يعرض علاماته فقط. الطرازات المدمجة هي الهواتف واللوحات والحواسيب الشائعة في الجزائر؛ وتُضاف إليها الطرازات الموافق عليها.
+Save & approve|Enregistrer et valider|حفظ وموافقة
+Approve|Valider|موافقة
+Waiting for a manager|En attente d’un responsable|في انتظار المسؤول
+is a brand of|est une marque de|علامة خاصة بـ
+Did you mean|Vouliez-vous dire|هل تقصد
+Same as built-in|Identique au modèle intégré|مطابق للطراز المدمج
+Use|Utiliser|استعمال
+Approved ✓|Validé ✓|تمت الموافقة ✓
+approved|validé|موافق عليه
+Suggest|Proposer|اقتراح
+Sent for review ✓|Envoyé pour validation ✓|أُرسل للمراجعة ✓
+No approved models yet. Tick “Show built-in list” to see the built-in brands and models.|Aucun modèle validé. Cochez « Afficher la liste intégrée » pour voir les marques et modèles intégrés.|لا توجد طرازات موافق عليها بعد. فعّل «إظهار القائمة المدمجة» لرؤية العلامات والطرازات.
 🛡 Warranty & receipt|🛡 Garantie et reçu|🛡 الضمان والإيصال
 For every repair ticket: printed at the bottom of the reception receipt. Only the admin can save.|Pour chaque ticket de réparation : imprimé en bas du reçu de dépôt. Seul l’admin peut enregistrer.|لكل تذكرة إصلاح: يُطبع أسفل إيصال الاستلام. المدير العام فقط يمكنه الحفظ.
 Warranty (days after hand over)|Garantie (jours après la remise)|الضمان (أيام بعد التسليم)
