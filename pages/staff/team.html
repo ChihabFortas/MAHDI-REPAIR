@@ -53,7 +53,7 @@ import {collection,onSnapshot,query,where,doc,getDoc,getDocs,setDoc,addDoc,updat
 import {S} from "../../js/ui.js?v=72";
 /* Team (v74): every staff member as a card; click for their file, attendance, work, bonuses, login and an AI coach.
    Managers add reception / sales / technician / inventory staff; only an admin changes roles. */
-const STAFF_ROLES=['reception','sales','technician','inventory'],ALL_ROLES=[...STAFF_ROLES,'manager','admin'];
+const STAFF_ROLES=['reception','sales','technician','inventory','tablet'],ALL_ROLES=[...STAFF_ROLES,'manager','admin'];
 const RC={reception:'#0891b2',sales:'#16a34a',technician:'#2563eb',inventory:'#d97706',manager:'#7c3aed',admin:'#be123c'};
 let U=[],SF=[],SC={},CFG={shifts:[],holidays:[]},LV=[],LG=[],TKM=[],TKO=[],DL=[],AU=[],BN={rates:[0,0,0,0],overrides:{}},unsub=[],CUR=null,CTAB='ov';
 const T=()=>ymd(new Date()),M=()=>$('mo').value||T().slice(0,7),isAdmin=()=>role==='admin';

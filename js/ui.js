@@ -1487,7 +1487,16 @@ Show in ticket lists|Afficher dans les tickets|إظهار في التذاكر
 Tickets|Tickets|التذاكر
 No technician logins.|Aucun compte technicien.|لا توجد حسابات تقنيين.
 Cannot be repaired|Irréparable|لا يمكن إصلاحه
-After diagnosis: the device goes back without repair (reason), then through Hand over|Après diagnostic : l’appareil repart sans réparation (motif), puis passe par « Remettre »|بعد التشخيص: يعود الجهاز بدون إصلاح (السبب)، ثم عبر « التسليم »`;
+After diagnosis: the device goes back without repair (reason), then through Hand over|Après diagnostic : l’appareil repart sans réparation (motif), puis passe par « Remettre »|بعد التشخيص: يعود الجهاز بدون إصلاح (السبب)، ثم عبر « التسليم »
+📲 Let the customer enter it on the tablet|📲 Le client le saisit sur la tablette|📲 يُدخله العميل على اللوحة
+Let the customer enter it on the tablet|Le client le saisit sur la tablette|يُدخله العميل على اللوحة
+Waiting for the customer…|En attente du client…|في انتظار العميل…
+Received from the tablet|Reçu de la tablette|تم الاستلام من اللوحة
+Ask again on the tablet|Redemander sur la tablette|اطلب مرة أخرى على اللوحة
+The tablet is not connected.|La tablette n’est pas connectée.|اللوحة غير متصلة.
+Rating asked on the customer tablet|Avis demandé sur la tablette client|تم طلب التقييم على لوحة العميل
+⭐ Rating asked on the customer tablet|⭐ Avis demandé sur la tablette client|⭐ تم طلب التقييم على لوحة العميل
+Counter tablet (customer screen)|Tablette comptoir (écran client)|لوحة الكاونتر (شاشة العميل)`;
 const D=new Map();RAW.split('\n').forEach(l=>{const [e,f,a]=l.split('|');D.set(e,{fr:f,ar:a})});
 const PAT=[[/^(\d+) in stock( · .*)?$/,'$1 en stock$2','$1 في المخزون$2'],[/^Out of stock( · .*)?$/,'Rupture de stock$1','نفد من المخزون$1'],[/^(\d+) available$/,'$1 disponible(s)','$1 متوفر'],[/^Held \((\d+)\)$/,'En attente ($1)','معلّق ($1)'],[/^(\d+) items$/,'$1 articles','$1 عنصر'],[/^Quote total: (.*)$/,'Total du devis : $1','إجمالي العرض: $1'],[/^Total: (.*)$/,'Total : $1','المجموع: $1'],[/^(.*) \(late\)$/,'$1 (en retard)','$1 (متأخر)'],[/^Quote (.+)$/,'Devis $1','عرض $1'],[/^Clocked out · (.*) worked$/,'Parti · $1 travaillées','تم الانصراف · عمل $1'],[/^On break since (.*)$/,'En pause depuis $1','في استراحة منذ $1'],[/^Working since (.*) · (.*)$/,'Au travail depuis $1 · $2','يعمل منذ $1 · $2'],[/^Camera not available: (.*)$/,'Caméra indisponible : $1','الكاميرا غير متاحة: $1'],[/^Could not complete the hand-over: (.*)$/,'Impossible de terminer la remise : $1','تعذّر إتمام التسليم: $1'],[/^Print failed: (.*)$/,'Échec de l’impression : $1','فشلت الطباعة: $1'],[/^Role: (.*)$/,'Rôle : $1','الدور: $1'],[/^User: (.*)$/,'Utilisateur : $1','المستخدم: $1'],[/^(.*) – repair tracking$/,'$1 – suivi des réparations','$1 – تتبع الإصلاح']];
 export function t(s){if(S.lang==='en')return s;const k=String(s).trim();if(!k)return s;const e=D.get(k);if(e&&e[S.lang])return String(s).replace(k,()=>e[S.lang]);

@@ -40,6 +40,15 @@ Run `node scripts/checklinks.mjs` to check every path.
 
 # Changelog
 
+## Customer tablet at the counter
+- New page **Customer tablet** (`pages/repairs/tablet.html`) for a tablet facing the customer, signed in with a staff login whose role is **tablet** (Counter tablet). That login only ever sees this screen (any other page sends it back), never logs out by itself, and cannot read tickets, money or customers.
+- **New ticket → Device lock → 📲 Let the customer enter it on the tablet**: the tablet asks the customer (by first name and device model) to draw the pattern or type the PIN / password; it arrives in the ticket form.
+- **Hand over**: when the hand-over is completed the tablet asks the customer to rate the repair (1–5 ★ + comment). The review is saved like the one from the tracking page (`feedback/{code}`) and shows in the CRM.
+- When idle the tablet shows the clock and the **staff clock-in QR** (replaces the kiosk screen). Customer texts in French, Arabic or English (buttons at the top); ⛶ = full screen; the screen stays on.
+- Link: `counterScreens/main` (request from the desk, answer from the tablet). **Publish the new `firestore.rules`** (new role `tablet`, `counterScreens`, clock-in code by the tablet).
+- Setup: Admin → Users → Add staff, role **tablet** → on the tablet open the app, sign in with it, add it to the home screen, tap ⛶.
+- Test: `node tests/customer-tablet.test.cjs`.
+
 ## Repair status: forward only, Returned only through Hand over
 - At reception the status menu only moves a ticket forward (Reception → Diagnose → Waiting approval → Waiting parts → Repair → Ready for pickup). **Returned** is never offered: it is set only by **Hand over** (payment and customer). *Return without repair* keeps its own button (reason). Ready / returned / returned-without-repair tickets have a locked menu; a ready ticket shows “Next: Hand over”.
 - Managers and admins may move a ticket back to fix a mistake, never to Returned. The bulk “Change status” follows the same rules and lists the tickets it skipped.

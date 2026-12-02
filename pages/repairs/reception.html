@@ -52,6 +52,7 @@ form.m.tk{display:flex;flex-direction:column;padding:0;gap:0;width:100%;height:1
 .tk-col h3 i{font-style:normal;display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:color-mix(in srgb,var(--ac) 15%,transparent);color:var(--ac);font-size:13px;letter-spacing:0}
 .tk-g{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px;align-content:start}
 .tk-g>div{min-width:0}
+.tab-ask{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}.tab-ask[hidden]{display:none}.tab-ask button{border-color:var(--ac);color:var(--ac);font-weight:700}.tab-ask span{font-size:13.5px}.tab-ask .ok{color:#16a34a;font-weight:700}
 #spw.sp-card{display:flex;align-items:center;gap:12px;margin:10px 0 0;padding:12px 14px;border:2px dashed #f59e0b;border-radius:14px;background:#f59e0b14;cursor:pointer;position:relative;color:inherit;font-weight:400;animation:spPulse 1.4s ease-in-out 3;-webkit-tap-highlight-color:transparent}
 #spw.sp-card[hidden]{display:none}#spw.sp-card input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
 #spw .sp-ic{font-size:28px;line-height:1}#spw .sp-tx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}#spw .sp-tx b{font-size:16px}#spw .sp-tx small{color:var(--mut);font-size:13px}
@@ -119,7 +120,7 @@ dialog.hod[open]{display:flex;flex-direction:column}
 <div><label>Brand</label><input id="fbrand" list="dlb" autocomplete="off" placeholder="Type first letters…"><datalist id="dlb"></datalist></div>
 <div><label>Device name</label><input name="model" id="fmodel" list="dlm" autocomplete="off" placeholder="Type first letters… (optional)"><datalist id="dlm"></datalist></div>
 <div><label>Color</label><input name="color" id="fcolor" list="dlc" autocomplete="off"><datalist id="dlc"></datalist></div>
-<div class="w"><label>Device lock</label><div id="flock"></div></div>
+<div class="w"><label>Device lock</label><div id="flock"></div><div class="tab-ask" id="tabAsk" hidden><button type="button" id="tabBtn">📲 Let the customer enter it on the tablet</button><span id="tabSt"></span></div></div>
 </div></section>
 <section class="tk-col"><h3><i>2</i>Problem &amp; condition</h3><div class="tk-g">
 <div class="w"><label>Problem</label><div id="pchips" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px"></div><input id="fprob" list="dlp" autocomplete="off" placeholder="Choose a problem – you can add several"><input type="hidden" name="problem"><datalist id="dlp"></datalist><div class="tk-quick" id="pquick" aria-label="Common problems"></div><div class="tk-new" id="pnew" role="status" hidden></div><label class="sp-card" id="spw" hidden><input type="checkbox" id="fsp"><span class="sp-ic" aria-hidden="true">🛡️</span><span class="sp-tx"><b>Screen protector</b><small>Add a screen protector with the screen replacement</small></span><span class="sp-sw" aria-hidden="true"></span></label></div>
@@ -152,6 +153,7 @@ import {fromFile,loadPhotos,savePhotos,deletePhoto,lightbox,openCam,MAX_PHOTOS} 
 import {t as tr,S as US,save as usave} from "../../js/ui.js?v=72";
 import {printDoc,RC_CSS} from "../../js/printkit.js?v=72";
 import {lockEditor,hasLock,lockLabel,showLock} from "../../js/lock.js?v=72";
+import {watchScreen,online,ask,cancelAsk} from "../../js/screen.js?v=72";
 import {SEGMENTS,segOf,samePhone,digits,fullName,matches,counts,watchLoyalty,loyaltyFor,applyPct} from "../../js/clients.js?v=72";
 import {$,pageUrl,WA_SVG,msgKind,gen,num,norm,db,SHOP,start,logAudit,money,canManage,user,profile,DEV_HTML,devKit,devLine,trackUrl,waLink,smsLink,markNotified,watchShopCfg,hit,listNav,askYes,URG,urgOf,urgChip,screenProblem} from "../../js/common.js?v=72";
 const ST=[["received","Reception","#6b7c8a"],["diagnose","Diagnose","#c27a00"],["awaiting_approval","Waiting approval","#a44fb3"],["waiting_parts","Waiting parts","#8a5a3c"],["repair","Repair","#1f6fd1"],["ready","Ready for pickup","#1e8e4e"],["no_repair","Return without repair","#7a7a7a"],["returned","Returned","#14212b"]];
@@ -179,7 +181,7 @@ function lists(){fill('dlb',brandsOf());fill('dlp',PROBLEMS[ft()],1);fill('dlc',
 $('ftype').onchange=()=>{$('fbrand').value='';$('fmodel').value='';lists()};$('fbrand').oninput=lists;$('fbrand').onchange=()=>{$('fmodel').value=''; lists()};
 const WA_TITLE={receipt:'device received',diagnose:'being checked',quote:'quote waiting for approval',parts:'waiting for parts',repair:'being repaired',ready:'ready for pickup',nr:'return without repair',returned:'thank you'};let CFG={};watchShopCfg(c=>{CFG=c});let rcv=[],techs=[],pend=[],lastN=null,tickets=[],filter='all',unsub;
 const pk=p=>String(p||'').replace(/\D/g,''),today=()=>new Date().toISOString().slice(0,10);
-start(()=>{watchTkDef();onSnapshot(collection(db,'customers'),s=>{CU=s.docs.map(d=>({...d.data(),id:d.id}))},()=>{});watchLoyalty(l=>{LOY=l;if($('dlg').open)loyDraw()});onSnapshot(collection(db,'deviceList'),s=>{CDEV={};s.docs.forEach(d=>CDEV[d.id]=d.data().list||[]);if($('dlg').open)lists()},()=>{});onSnapshot(collection(db,'technicians'),s=>{techs=s.docs.map(d=>({...d.data(),id:d.id})).filter(x=>x.active!==false&&!x.hidden);const v=$('ttech').value;$('ttech').innerHTML='<option value="">Unassigned</option>'+techs.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');$('ttech').value=v});
+start(()=>{watchTkDef();tabWatch();onSnapshot(collection(db,'customers'),s=>{CU=s.docs.map(d=>({...d.data(),id:d.id}))},()=>{});watchLoyalty(l=>{LOY=l;if($('dlg').open)loyDraw()});onSnapshot(collection(db,'deviceList'),s=>{CDEV={};s.docs.forEach(d=>CDEV[d.id]=d.data().list||[]);if($('dlg').open)lists()},()=>{});onSnapshot(collection(db,'technicians'),s=>{techs=s.docs.map(d=>({...d.data(),id:d.id})).filter(x=>x.active!==false&&!x.hidden);const v=$('ttech').value;$('ttech').innerHTML='<option value="">Unassigned</option>'+techs.map(x=>`<option value="${x.id}">${esc(x.name)}</option>`).join('');$('ttech').value=v});
  onSnapshot(query(collection(db,'tickets'),where('status','==','awaiting_approval')),s=>{pend=s.docs.map(d=>d.data()).filter(t=>t.pendingQuote);if(lastN!==null&&pend.length>lastN)beep();lastN=pend.length;drawNf()});
  unsub=onSnapshot(query(collection(db,'tickets'),orderBy('createdAt','desc')),s=>{tickets=s.docs.map(d=>d.data());render();const pc=new URLSearchParams(location.search).get('print');if(pc&&tickets.find(x=>x.code===pc)){history.replaceState(null,'',location.pathname);print('rc',tickets.find(x=>x.code===pc))}})});
 /* ---- several tickets at once: ☑ Select, tick rows (Shift = range), choose an action, Set ---- */
@@ -303,7 +305,14 @@ function loyDraw(){const b=$('loyb'),l=loyNow(),f=$('f');
  const was=$('loyc')?$('loyc').checked:loyDef,p=f.price.value===''?null:Number(f.price.value);
  b.innerHTML=`🎁 <b>${esc(tr('Loyal client'))}</b> · ${l.done} ${esc(tr('finished repair(s)'))} → <b>${l.pct}% ${esc(tr('off'))}</b><label><input type="checkbox" id="loyc" ${was?'checked':''}> ${esc(tr('Apply the loyalty discount'))}${p!=null?`: <s>${money(p)}</s> → <b>${money(applyPct(p,l.pct))}</b>`:''}</label>`;b.hidden=false;$('loyc').onchange=loyDraw}
 const LK=lockEditor($('flock'),null,tr);
-function cliInit(t){LK.set(t&&t.lock||{type:'none',value:''});CL=t&&t.customerId?CU.find(c=>c.id===t.customerId)||null:null;loyDef=!t||!!(t.loyalty&&t.loyalty.pct);$('loyb').innerHTML='';$('csug').hidden=true;
+/* customer tablet at the counter: the customer types or draws the lock code there (pages/repairs/tablet.html) */
+let TAB=null,TAB_ID=null;
+function tabDraw(){const on=online(TAB)&&$('dlg').open;$('tabAsk').hidden=!on&&!TAB_ID;if(TAB_ID&&!on)$('tabSt').textContent=tr('The tablet is not connected.')}
+function tabWatch(){watchScreen(s=>{TAB=s;if(TAB_ID&&s&&s.res&&s.res.id===TAB_ID){TAB_ID=null;LK.set(s.res.lock||{type:'none',value:''});$('tabSt').innerHTML='<span class="ok">✓ '+esc(tr('Received from the tablet'))+'</span>';$('tabBtn').textContent='📲 '+tr('Ask again on the tablet')}tabDraw()})}
+$('tabBtn').onclick=async()=>{const f=$('f');if(TAB_ID){TAB_ID=null;cancelAsk().catch(()=>{});$('tabSt').textContent='';$('tabBtn').textContent='📲 '+tr('Let the customer enter it on the tablet');return}
+ try{TAB_ID=await ask('lock',{name:f.firstName.value.trim().split(' ')[0],model:[$('fbrand').value.trim(),f.model.value.trim()].filter(Boolean).join(' ')});$('tabSt').textContent='⏳ '+tr('Waiting for the customer…');$('tabBtn').textContent='✕ '+tr('Cancel')}catch(e){TAB_ID=null;alert(e.message)}};
+$('dlg').addEventListener('close',()=>{if(TAB_ID){TAB_ID=null;cancelAsk().catch(()=>{})}$('tabSt').textContent='';$('tabBtn').textContent='📲 '+tr('Let the customer enter it on the tablet')});
+function cliInit(t){LK.set(t&&t.lock||{type:'none',value:''});setTimeout(tabDraw,0);CL=t&&t.customerId?CU.find(c=>c.id===t.customerId)||null:null;loyDef=!t||!!(t.loyalty&&t.loyalty.pct);$('loyb').innerHTML='';$('csug').hidden=true;
  if(t&&t.loyalty&&t.loyalty.pct&&t.loyalty.listPrice!=null)$('f').price.value=t.loyalty.listPrice;clDraw();loyDraw()}
 /* on save: the price typed is the normal price; the ticket keeps it in loyalty.listPrice and charges the discounted price */
 async function cliApply(v){v.noPhone=$('f').dataset.np==='1'||isDefPhone(v.phone);const l=loyNow();

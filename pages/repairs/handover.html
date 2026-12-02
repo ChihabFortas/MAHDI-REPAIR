@@ -17,9 +17,11 @@ import {loadPhotos,lightbox} from "../../js/photos.js?v=72";
 import {nativeScan} from "../../js/native.js?v=72";
 import {printCert} from "../../js/certificate.js?v=72";
 import {$,cashRegs,myRegister,canManage,esc,db,start,money,num,user,role,logAudit,gen,goPage,askYes,STATUS,chip,devLine} from "../../js/common.js?v=72";
+let TABS=null;const tabToast=()=>{const d=document.createElement('div');d.textContent='⭐ '+(window.__tr?window.__tr('Rating asked on the customer tablet'):'Rating asked on the customer tablet');d.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#16a34a;color:#fff;padding:10px 18px;border-radius:99px;font-weight:700;z-index:99;box-shadow:0 8px 24px #0004';document.body.appendChild(d);setTimeout(()=>d.remove(),4000)};
+import {watchScreen,online,ask} from "../../js/screen.js?v=72";
 import {collection,onSnapshot,doc,getDoc,setDoc,updateDoc,query,where,arrayUnion,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 let CERTX=null,LOST=false,T=null,OPEN=[],CU=[],RG=[],rating=0,stream=null,timer=null;const fm=money,dg=s=>String(s||'').replace(/\D/g,''),today=()=>new Date().toISOString().slice(0,10),dt=ms=>ms?new Date(ms).toLocaleString():'';
-start(()=>{onSnapshot(query(collection(db,'tickets'),where('status','!=','returned')),s=>{OPEN=s.docs.map(d=>d.data())},()=>{});onSnapshot(collection(db,'customers'),s=>{CU=s.docs.map(d=>({...d.data(),id:d.id}))},()=>{});onSnapshot(collection(db,'registers'),s=>{RG=s.docs.map(d=>({...d.data(),id:d.id}))},()=>{});
+start(()=>{watchScreen(x=>{TABS=x});onSnapshot(query(collection(db,'tickets'),where('status','!=','returned')),s=>{OPEN=s.docs.map(d=>d.data())},()=>{});onSnapshot(collection(db,'customers'),s=>{CU=s.docs.map(d=>({...d.data(),id:d.id}))},()=>{});onSnapshot(collection(db,'registers'),s=>{RG=s.docs.map(d=>({...d.data(),id:d.id}))},()=>{});
  const c=new URLSearchParams(location.search).get('code')||decodeURIComponent(location.hash.slice(1).replace(/^code:/,''));if(c)find(c);$('sc').focus()});
 const fromScan=v=>{v=String(v).trim();const m=/[?&]code=([A-Za-z0-9-]+)/.exec(v);return (m?m[1]:v).toUpperCase()};
 async function find(raw,viaList){const code=fromScan(raw);if(!code)return;LOST=!!viaList||!/^RD-[A-Z0-9]{4,}$/.test(code);$('rs').innerHTML='';
@@ -63,6 +65,8 @@ async function handOver(due,ready){const t=T,fo=$('fo');if(!ready&&!(fo&&fo.chec
   await updateDoc(doc(db,'tickets',t.code),{status:'returned',paidTotal,handover:{at:now,by:user.email,paid:a,credit:rem,method:m,invoice:no||'',customerId:cid||'',...(lost?{noReceipt:true,idNo,imei:($('imei').value||'').trim()}:{})},...(rating?{rating,ratedAt:now}:{}),history:arrayUnion({s:'returned',t:now}),updatedAt:serverTimestamp()});
   try{await setDoc(doc(db,'tracking',t.code),{status:'returned'},{merge:true})}catch(_){}
   logAudit('ticket.handover',t.code+' · paid '+a+(rem>0?' · credit '+rem:''));
+  /* customer tablet: ask the customer to rate the repair (review stored like on the tracking page) */
+  if(online(TABS))ask('rating',{code:t.code,name:String(t.firstName||'').split(' ')[0],model:t.model||''}).then(()=>tabToast()).catch(()=>{});
   const s=await getDoc(doc(db,'tickets',t.code)),d2=s.data();CERTX={idNo,imei:(d2.handover&&d2.handover.imei)||'',repair:rp};show(d2);if(lost){try{await printCert(d2,CERTX)}catch(er){alert('Print failed: '+er.message)}}}
  catch(e){alert('Could not complete the hand-over: '+e.message);b.disabled=false}}
 /* camera */

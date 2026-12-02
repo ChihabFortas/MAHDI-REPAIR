@@ -1,0 +1,81 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><!--boot--><style id="fouc">html{visibility:hidden}</style><script>setTimeout(function(){var f=document.getElementById('fouc');f&&f.remove()},5000)</script><link rel="modulepreload" href="../../js/common.js?v=72"><link rel="modulepreload" href="../../js/ui.js?v=72"><link rel="modulepreload" href="../../js/firebase-config.js?v=72"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"><!--/boot-->
+<title>Mahdi Repair – Customer tablet</title>
+<link rel="stylesheet" href="../../css/common.css?v=72"><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<style>#tabs,header{display:none!important}html,body{height:100%}body{margin:0;overflow:hidden;user-select:none;-webkit-user-select:none}
+main.tb{max-width:none!important;margin:0!important;padding:18px 22px!important;box-sizing:border-box;height:100vh;display:flex;flex-direction:column;gap:14px}
+.tb-top{display:flex;align-items:center;gap:12px}.tb-top b{font-size:20px;flex:1}.tb-top .lg button{border-radius:99px;padding:6px 14px;font-weight:700}.tb-top .lg button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.tb-dot{width:12px;height:12px;border-radius:50%;background:#16a34a;box-shadow:0 0 0 4px #16a34a33}.tb-dot.off{background:#dc2626;box-shadow:0 0 0 4px #dc262633}
+.view{flex:1;display:none;min-height:0;overflow:auto}.card2{flex:none}.view.on{display:flex}
+#v-idle{display:none;gap:28px;align-items:center;justify-content:center}#v-idle.on{display:grid;grid-template-columns:minmax(260px,420px) 1fr}
+.qr{background:#fff;border-radius:24px;padding:20px;text-align:center;box-shadow:0 12px 40px #0002;color:#111}.qr svg{width:100%;height:auto;display:block}.qr h2{margin:0 0 6px}.qr p{margin:8px 0 0;color:#444;font-size:14px}.bar2{height:8px;background:#e5e7eb;border-radius:99px;overflow:hidden;margin-top:12px}.bar2 div{height:100%;background:var(--ac);width:100%}
+.clk .tm{font-size:clamp(60px,12vw,140px);font-weight:800;font-variant-numeric:tabular-nums;line-height:1}.clk .dt{color:var(--mut);font-size:20px;margin-top:6px}.clk .wl{margin-top:26px;font-size:26px;font-weight:700}
+.card2{margin:auto;width:min(720px,100%);background:var(--card);border:1px solid var(--line);border-radius:24px;padding:26px 28px;box-shadow:0 20px 60px #0002;display:flex;flex-direction:column;gap:16px;text-align:center}
+.card2 h1{margin:0;font-size:30px}.card2 .sub{color:var(--mut);font-size:18px;margin:0}
+.types{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.types button{padding:16px 8px;border-radius:16px;font-size:17px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:6px}.types button i{font-style:normal;font-size:30px}.types button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+#lk{display:flex;justify-content:center}#lk .lk-pad{width:min(300px,70vw,36vh);height:min(300px,70vw,36vh)}#lk .lk-t{display:none}#lk .lk-i{font-size:28px;text-align:center;letter-spacing:6px;padding:14px;width:min(420px,80vw)}#lk .lk-row{justify-content:center}#lk .lk-p{flex-direction:column;align-items:center}#lk .lk-b{align-items:center}#lk .lk-h{display:block;min-height:2.8em;text-align:center}/* the pad must not move while the finger draws */#v-lock .card2{margin:0 auto}#lk .lk-h{font-size:15px}#lk .lk-c{font-size:16px;padding:10px 16px}
+.go{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}.go button{font-size:20px;padding:14px 28px;border-radius:16px;font-weight:800}
+.stars{display:flex;justify-content:center;gap:10px}.stars button{font-size:54px;line-height:1;background:none!important;border:0!important;box-shadow:none!important;padding:4px;color:#cbd5e1!important;cursor:pointer}.stars button.on{color:#f59e0b!important}
+#cm{font-size:18px;min-height:90px;border-radius:14px;padding:12px}
+.done{font-size:34px;font-weight:800;margin:auto;text-align:center}.done small{display:block;font-size:18px;color:var(--mut);font-weight:600;margin-top:8px}
+.fs{position:fixed;inset-inline-end:14px;bottom:12px;opacity:.5;font-size:13px}
+@media(max-width:800px){#v-idle.on{grid-template-columns:1fr}.types{grid-template-columns:repeat(2,1fr)}}</style></head><body><main class="tb">
+<div class="tb-top"><span class="tb-dot" id="dot" title="Connected"></span><b id="shop">Mahdi Repair</b><span class="lg" id="lg"><button data-l="fr">FR</button><button data-l="ar">العربية</button><button data-l="en">EN</button></span></div>
+<section class="view" id="v-idle"><div class="qr"><h2 data-t="clockTitle"></h2><div id="q"></div><div class="bar2"><div id="pb"></div></div><p data-t="clockHelp"></p></div>
+ <div class="clk"><div class="tm" id="tm">--:--</div><div class="dt" id="dt"></div><div class="wl" data-t="welcome"></div><div id="er"></div></div></section>
+<section class="view" id="v-lock"><div class="card2"><h1 id="lkH"></h1><p class="sub" data-t="lockSub"></p>
+ <div class="types" id="lt"><button data-k="pattern"><i>⣿</i><span data-t="pattern"></span></button><button data-k="pin"><i>🔢</i><span data-t="pin"></span></button><button data-k="password"><i>🔤</i><span data-t="password"></span></button><button data-k="none"><i>🔓</i><span data-t="none"></span></button></div>
+ <div id="lk"></div><div class="go"><button class="p" id="lkOk" data-t="confirm"></button></div></div></section>
+<section class="view" id="v-rating"><div class="card2"><h1 id="rtH"></h1><p class="sub" data-t="rateSub"></p><div class="stars" id="st"></div>
+ <textarea id="cm" maxlength="500" data-tp="comment"></textarea><div class="go"><button id="rtSkip" data-t="skip"></button><button class="p" id="rtOk" data-t="send"></button></div></div></section>
+<section class="view" id="v-done"><div class="done" id="dn"></div></section>
+<button class="fs" id="fs">⛶</button>
+</main><script type="module">
+import {$,esc,db,start,SHOP} from "../../js/common.js?v=72";
+import {doc,setDoc,serverTimestamp,Timestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {lockEditor} from "../../js/lock.js?v=72";
+import {watchScreen,answer,heartbeat,online} from "../../js/screen.js?v=72";
+/* what the customer reads, in their language (buttons at the top) */
+const TX={fr:{clockTitle:'Pointage du personnel',clockHelp:'Scannez ce code avec votre téléphone pour pointer. Il change toutes les 30 secondes.',welcome:'Bienvenue !',lockH:(n,m)=>`${n?n+', ':''}code de déverrouillage de votre ${m||'appareil'}`,lockSub:'Il permet au technicien de tester l’appareil. Il n’est jamais imprimé.',pattern:'Schéma',pin:'Code PIN',password:'Mot de passe',none:'Aucun code',confirm:'✓ Valider',drawFirst:'Dessinez le schéma ou tapez le code.',rateH:(n,m)=>`${n?n+', c':'C'}omment s’est passée la réparation${m?' de votre '+m:''} ?`,rateSub:'Touchez les étoiles. Votre avis nous aide à nous améliorer.',comment:'Un commentaire ? (facultatif)',skip:'Passer',send:'Envoyer',thanks:'Merci !',thanksSub:'Vous pouvez rendre la tablette au vendeur.',pickStars:'Choisissez une note.'},
+ ar:{clockTitle:'تسجيل حضور العمال',clockHelp:'امسح هذا الرمز بهاتفك لتسجيل الحضور. يتغير كل 30 ثانية.',welcome:'مرحباً بكم!',lockH:(n,m)=>`${n?n+'، ':''}رمز فتح ${m||'الجهاز'}`,lockSub:'يسمح للتقني بتجربة الجهاز. لا يُطبع أبداً.',pattern:'نمط',pin:'رمز PIN',password:'كلمة السر',none:'بدون رمز',confirm:'✓ تأكيد',drawFirst:'ارسم النمط أو اكتب الرمز.',rateH:(n,m)=>`${n?n+'، ':''}كيف كان إصلاح ${m||'جهازك'}؟`,rateSub:'اضغط على النجوم. رأيك يساعدنا على التحسن.',comment:'تعليق؟ (اختياري)',skip:'تخطي',send:'إرسال',thanks:'شكراً!',thanksSub:'يمكنك إرجاع اللوحة للبائع.',pickStars:'اختر تقييماً.'},
+ en:{clockTitle:'Staff clock-in',clockHelp:'Scan this code with your phone to clock in or out. It changes every 30 seconds.',welcome:'Welcome!',lockH:(n,m)=>`${n?n+', ':''}unlock code of your ${m||'device'}`,lockSub:'It lets the technician test the device. It is never printed.',pattern:'Pattern',pin:'PIN code',password:'Password',none:'No code',confirm:'✓ Confirm',drawFirst:'Draw the pattern or type the code.',rateH:(n,m)=>`${n?n+', h':'H'}ow was the repair${m?' of your '+m:''}?`,rateSub:'Tap the stars. Your opinion helps us improve.',comment:'A comment? (optional)',skip:'Skip',send:'Send',thanks:'Thank you!',thanksSub:'You can give the tablet back.',pickStars:'Choose a rating.'}};
+/* hints inside the pattern pad (js/lock.js), in the customer's language */
+const LKT={fr:{'Redraw':'Redessiner','Keep drawing…':'Continuez…','dots':'points','Draw the pattern with the mouse or your finger':'Dessinez le schéma avec le doigt','e.g. 1234':'ex. 1234','Type the password':'Tapez le mot de passe'},
+ ar:{'Redraw':'أعد الرسم','Keep drawing…':'أكمل…','dots':'نقاط','Draw the pattern with the mouse or your finger':'ارسم النمط بإصبعك','e.g. 1234':'مثال 1234','Type the password':'اكتب كلمة السر'},en:{}};
+const trL=x=>(LKT[L]||{})[x]||x;
+let L=(()=>{try{return localStorage.getItem('tb_lang')||'fr'}catch(_){return 'fr'}})(),REQ=null,stars=0,LK=null,busy=false;const t=k=>TX[L][k];
+function texts(){document.documentElement.dir=L==='ar'?'rtl':'ltr';document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));document.querySelectorAll('[data-tp]').forEach(e=>e.placeholder=t(e.dataset.tp));
+ $('lg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.l===L));if(REQ){$('lkH').textContent=t('lockH')(REQ.name,REQ.model);$('rtH').textContent=t('rateH')(REQ.name,REQ.model)}}
+$('lg').querySelectorAll('button').forEach(b=>b.onclick=()=>{L=b.dataset.l;try{localStorage.setItem('tb_lang',L)}catch(_){}
+ /* redraw the pad in the new language, keeping the chosen kind of code */
+ if(REQ&&REQ.mode==='lock'&&LK){const k=LK.get().type;LK=lockEditor($('lk'),{type:k,value:''},trL);pick(k)}texts()});
+const show=v=>document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
+let doneT=null;function thanks(){show('done');$('dn').innerHTML=`${esc(t('thanks'))}<small>${esc(t('thanksSub'))}</small>`;clearTimeout(doneT);doneT=setTimeout(()=>{if(!REQ)show('idle')},4000)}
+/* ---- requests from the desk ---- */
+function onScreen(s){const r=s&&s.req,fresh=r&&Date.now()-(+r.at||0)<10*60000;
+ if(!fresh){if(REQ){REQ=null;show('idle')}return}if(REQ&&REQ.id===r.id)return;REQ=r;busy=false;
+ if(r.mode==='lock'){LK=lockEditor($('lk'),{type:'pattern',value:''},trL);pick('pattern');show('lock')}
+ else if(r.mode==='rating'){stars=0;$('cm').value='';drawStars();show('rating')}texts()}
+function pick(k){$('lt').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));const sel=$('lk').querySelector('.lk-t');sel.value=k;sel.dispatchEvent(new Event('change'));$('lk').hidden=k==='none';if(k!=='pattern')setTimeout(()=>{const i=$('lk').querySelector('.lk-i');i&&i.focus()},50)}
+$('lt').querySelectorAll('button').forEach(b=>b.onclick=()=>pick(b.dataset.k));
+$('lkOk').onclick=async()=>{if(!REQ||busy)return;const v=LK.get();if(v.type!=='none'&&!v.value){alert(t('drawFirst'));return}busy=true;try{await answer(REQ.id,{lock:v})}catch(e){busy=false;alert(e.message);return}REQ=null;thanks()};
+function drawStars(){$('st').innerHTML=[1,2,3,4,5].map(n=>`<button type="button" data-s="${n}" class="${n<=stars?'on':''}" aria-label="${n}">★</button>`).join('');$('st').querySelectorAll('button').forEach(b=>b.onclick=()=>{stars=+b.dataset.s;drawStars()})}
+$('rtOk').onclick=async()=>{if(!REQ||busy)return;if(!stars){alert(t('pickStars'));return}busy=true;const r=REQ,c=$('cm').value.trim().slice(0,500);
+ /* the same customer review as on the tracking page: one per repair, shown in the CRM */
+ if(r.code)try{await setDoc(doc(db,'feedback',r.code),{code:r.code,rating:stars,comment:c,createdAt:serverTimestamp()})}catch(e){console.warn('feedback',e.message)}
+ try{await answer(r.id,{rating:stars,comment:c})}catch(e){}REQ=null;thanks()};
+$('rtSkip').onclick=async()=>{if(!REQ)return;const r=REQ;REQ=null;try{await answer(r.id,{skipped:true})}catch(e){}show('idle')};
+/* ---- idle: clock + staff clock-in QR (replaces the separate kiosk screen) ---- */
+let cur='',prev='',t0=Date.now();const ROT=30000;
+const rnd=()=>{const a=new Uint8Array(9);crypto.getRandomValues(a);return [...a].map(x=>x.toString(36).padStart(2,'0')).join('').slice(0,14)};
+const attendUrl=()=>new URL('../staff/attend.html',location.href).href;
+async function rotate(){prev=cur;cur=rnd();try{await setDoc(doc(db,'attendanceKiosk','current'),{token:cur,prev:prev||cur,expires:Timestamp.fromMillis(Date.now()+ROT*2+15000),at:Timestamp.now()});$('er').textContent=''}catch(e){$('er').textContent='⚠ '+e.message}
+ if(window.qrcode){const q=qrcode(0,'M');q.addData(attendUrl()+'?k='+cur);q.make();$('q').innerHTML=q.createSvgTag({cellSize:6,margin:0,scalable:true})}t0=Date.now()}
+function tick(){const n=new Date();$('tm').textContent=n.toTimeString().slice(0,5);$('dt').textContent=n.toLocaleDateString(L==='ar'?'ar-DZ':L==='en'?'en-GB':'fr-FR',{weekday:'long',day:'numeric',month:'long'});$('pb').style.width=Math.max(0,100-(Date.now()-t0)/ROT*100)+'%'}
+/* keep the screen on and full screen */
+let wl=null;const keepOn=async()=>{try{if('wakeLock' in navigator&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(_){}};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')keepOn()});
+$('fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(_){}keepOn()};
+start(()=>{$('shop').textContent=(SHOP&&SHOP.name)||'Mahdi Repair';texts();show('idle');tick();setInterval(tick,250);rotate();setInterval(rotate,ROT);
+ const hb=()=>heartbeat().then(()=>$('dot').classList.remove('off')).catch(()=>$('dot').classList.add('off'));hb();setInterval(hb,30000);keepOn();
+ watchScreen(onScreen)});
+</script></body></html>

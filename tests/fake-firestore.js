@@ -18,12 +18,17 @@ function run(r){let ids=Object.keys(col(r.path));const q=r.q||[];
  for(const c of q.filter(c=>c.t==='o')){ids=ids.filter(id=>get(col(r.path)[id],c.f)!==undefined);ids.sort((a,b)=>{const x=get(col(r.path)[a],c.f),y=get(col(r.path)[b],c.f),xs=x&&x.seconds!==undefined?x.seconds:x,ys=y&&y.seconds!==undefined?y.seconds:y;return (xs>ys?1:xs<ys?-1:0)*(c.d==='desc'?-1:1)})}
  const l=q.find(c=>c.t==='l');if(l)ids=ids.slice(0,l.n);const docs=ids.map(id=>snap(r.path,id));return {docs,size:docs.length,empty:!docs.length,forEach:f=>docs.forEach(f),docChanges:()=>docs.map(d=>({type:'added',doc:d}))}}
 const notify=()=>queueMicrotask(()=>subs.forEach(s=>s()));
+/* tabs of the same test browser share writes (e.g. reception desk + customer tablet) */
+const BC=typeof BroadcastChannel!=='undefined'?new BroadcastChannel('fake-firestore'):null;
+const share=(path,id)=>{if(BC)try{BC.postMessage({path,id,v:col(path)[id]===undefined?null:JSON.parse(JSON.stringify(col(path)[id]))})}catch(_){}};
+if(BC)BC.onmessage=e=>{const {path,id,v}=e.data||{};if(!path)return;if(v===null)delete col(path)[id];else col(path)[id]=v;notify()};
 export async function getDoc(r){return snap(r.path,r.id)}export async function getDocs(r){return run(r)}
 export function onSnapshot(r,cb,err){const f=()=>{try{cb(r.kind==='doc'?snap(r.path,r.id):run(r))}catch(e){console.error(e)}};subs.add(f);setTimeout(f,0);return ()=>subs.delete(f)}
-export async function setDoc(r,data,o){col(r.path)[r.id]=apply(col(r.path)[r.id],data,o&&o.merge);window.__LOG.push(['set',r.path,r.id]);notify()}
+export async function setDoc(r,data,o){col(r.path)[r.id]=apply(col(r.path)[r.id],data,o&&o.merge);window.__LOG.push(['set',r.path,r.id]);share(r.path,r.id);notify()}
 export async function addDoc(c,data){const r=doc(c);await setDoc(r,data);return r}
-export async function updateDoc(r,data){if(col(r.path)[r.id]===undefined)throw new Error('No document to update: '+r.path+'/'+r.id);col(r.path)[r.id]=apply(col(r.path)[r.id],data,true);window.__LOG.push(['update',r.path,r.id,Object.keys(data)]);notify()}
-export async function deleteDoc(r){delete col(r.path)[r.id];window.__LOG.push(['delete',r.path,r.id]);notify()}
+export async function updateDoc(r,data){if(col(r.path)[r.id]===undefined)throw new Error('No document to update: '+r.path+'/'+r.id);col(r.path)[r.id]=apply(col(r.path)[r.id],data,true);window.__LOG.push(['update',r.path,r.id,Object.keys(data)]);share(r.path,r.id);notify()}
+export async function deleteDoc(r){delete col(r.path)[r.id];window.__LOG.push(['delete',r.path,r.id]);share(r.path,r.id);notify()}
 export function writeBatch(){const ops=[];return {set:(r,d,o)=>ops.push(()=>setDoc(r,d,o)),update:(r,d)=>ops.push(()=>updateDoc(r,d)),delete:r=>ops.push(()=>deleteDoc(r)),commit:async()=>{for(const o of ops)await o()}}}
 export async function runTransaction(_db,fn){return fn({get:getDoc,set:setDoc,update:updateDoc,delete:deleteDoc})}
 window.__LOG=window.__LOG||[];
+export const Timestamp={fromMillis:m=>({seconds:Math.floor(m/1000),nanoseconds:0,toMillis(){return this.seconds*1000},toDate(){return new Date(this.seconds*1000)}}),now:()=>Timestamp.fromMillis(Date.now())};
