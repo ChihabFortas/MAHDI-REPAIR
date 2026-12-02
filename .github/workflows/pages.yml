@@ -15,6 +15,13 @@ jobs:
     environment: { name: github-pages, url: "${{ steps.dep.outputs.page_url }}" }
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      # Version number: v73 was commit b16221a; every update merged into main since then adds 1.
+      - name: Work out the version number
+        run: |
+          n=$(git rev-list --count --first-parent b16221a..HEAD 2>/dev/null || echo 0)
+          echo "APP_VERSION=$((73 + n))" >> "$GITHUB_ENV"
+          echo "Version v$((73 + n))"
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
       - name: Collect only the website files
@@ -37,7 +44,7 @@ jobs:
           TRACK_URL: ${{ vars.TRACK_URL || secrets.TRACK_URL }}
           ADMIN_EMAILS: ${{ vars.ADMIN_EMAILS || secrets.ADMIN_EMAILS }}
           IDLE_MINUTES: ${{ vars.IDLE_MINUTES || secrets.IDLE_MINUTES }}
-        run: node scripts/build.mjs --dir _site --rebrand
+        run: node scripts/build.mjs --dir _site --rebrand --app-version "$APP_VERSION"
       - name: Minify JS and CSS (same file names, smaller and faster; skipped if it fails)
         continue-on-error: true
         run: |

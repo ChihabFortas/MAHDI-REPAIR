@@ -63,5 +63,12 @@ const TR=/\/pages\/finance\/treasury\.html/;
  check(await f.evaluate(()=>[...document.querySelectorAll('#jl .rt')].some(x=>x.textContent==='Manager')),'…and the history shows the Manager tag');
  const rules=fs.readFileSync(path.join(ROOT,'firestore.rules'),'utf8');
  check(/match \/registers\/\{id\} \{ allow read: if counter\(\); allow write: if anyOf\(\['admin'\]\); \}/.test(rules)&&/cashEntries[^\n]*allow update, delete: if anyOf\(\['admin'\]\) \|\| \(boss\(\) && !\(resource\.data\.get\('source', ''\) in \['MANUAL', 'TRANSFER'\]\)\)/.test(rules),'database rules: only the admin changes registers, manual entries and transfers');
+ // Statistics: one filter bar only (month, sale type, customer type, staff, product)
+ await page.goto(BASE+'app.html?x=s#statistics.html');const st=await frameOf(page,/\/pages\/finance\/statistics\.html/,'#flt');await page.waitForTimeout(800);
+ const sv=await st.evaluate(()=>({top:[...document.querySelectorAll('main input[type=date], main select#sg')].filter(x=>x.offsetParent).length,flt:['fm','fch','fct','fst','fpr'].every(id=>document.getElementById(id).closest('#flt'))&&document.querySelectorAll('.rp-tools [data-rp]').length===2&&document.getElementById('xl').hidden,sf:document.getElementById('sf').value}));
+ check(sv.top===0&&sv.flt&&/-01-01$/.test(sv.sf),'statistics: the top From/To bar is gone; month, sale type, customer type, staff and product are the only filter (Print/Excel stay at the top, once)');
+ await st.fill('#fm','2026-11');await st.dispatchEvent('#fm','change');await page.waitForTimeout(300);check(await st.evaluate(()=>document.getElementById('sf').value==='2026-11-01'&&document.getElementById('st').value==='2026-11-30'),'statistics: choosing a month shows that month day by day');
+ await st.click('#frs');await page.waitForTimeout(300);check(await st.evaluate(()=>/-01-01$/.test(document.getElementById('sf').value)&&!document.getElementById('fm').value),'statistics: Clear filters goes back to this year');
+ await page.screenshot({path:path.join(OUT,'statistics-filter.png')});
  check(!errs.length,'no JavaScript errors'+(errs.length?': '+errs.join(' | '):''));
  await b.close();console.log(failures?`\n${failures} check(s) FAILED`:'\nAll checks passed');process.exit(failures?1:0)})().catch(e=>{console.error('ERROR',e.message);process.exit(2)});

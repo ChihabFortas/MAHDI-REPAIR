@@ -15,14 +15,14 @@ td.n,th.n{text-align:end}tr.tt td{font-weight:700;background:var(--bg)}.neg{colo
 @media(max-width:1100px){.sw{grid-template-columns:1fr}.chp{position:static}}
 #pa table{border-collapse:collapse;font:11px Arial;width:100%;color:#000}#pa th,#pa td{border:1px solid #999;padding:3px 5px;text-align:right}#pa h2{font:bold 15px Arial;margin:0 0 6px}</style></head><body>
 <header><h1>Mahdi Repair – Statistics</h1><button onclick="location.href='manager.html'">Manager overview</button><button onclick="location.href='treasury.html'">Treasury</button><button onclick="location.href='../purchases/suppliers.html'">Suppliers</button><button id="lo">Sign out</button></header>
-<main><div class="bar"><label>From</label><input type="date" id="sf"><label>To</label><input type="date" id="st"><select id="sg"><option value="month">By month</option><option value="day">By day</option><option value="year">By year</option></select><button id="xl" style="flex:0 0 auto">Export Excel</button><button id="pr" style="flex:0 0 auto">Print / PDF</button></div>
+<main><input type="hidden" id="sf"><input type="hidden" id="st"><input type="hidden" id="sg" value="month">
 <div class="flt" id="flt">
- <div><label>Month</label><input type="month" id="fm"></div>
+ <div><label>Month <small style="font-weight:400">(empty = this year)</small></label><input type="month" id="fm"></div>
  <div><label>Type of sale</label><select id="fch"><option value="">All sales</option><option value="shop">In-shop (counter &amp; delivery notes)</option><option value="online">Online shop</option><option value="repair">Repairs</option></select></div>
  <div><label>Type of customer</label><select id="fct"><option value="">All customers</option><option value="r">Retail (and walk-in)</option><option value="w">Wholesale</option><option value="p">Repair customers</option></select></div>
  <div><label>Staff / account</label><select id="fst"><option value="">Everyone</option></select></div>
  <div><label>Product</label><input id="fpr" list="fpl" placeholder="Code or name…" autocomplete="off"><datalist id="fpl"></datalist></div>
- <div style="align-self:end"><button type="button" id="frs" style="width:100%">↺ Clear filters</button></div>
+ <div style="align-self:end"><button type="button" id="frs" style="width:100%">↺ Clear filters</button><button type="button" id="xl" hidden></button><button type="button" id="pr" hidden></button></div>
 </div>
 <div class="fnote" id="fnote"></div>
 <div class="kp" id="kp"></div>
@@ -49,9 +49,12 @@ start(()=>{watchParts(p=>{P=p;prodList();draw()},true);onSnapshot(collection(db,
  onSnapshot(collection(db,'users'),s=>{US=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>String(a.name).localeCompare(String(b.name)));const v=$('fst').value;$('fst').innerHTML='<option value="">Everyone</option>'+US.map(u=>`<option value="${esc(u.email)}">${esc(u.name||u.email)} · ${esc(u.role||'')}</option>`).join('')+'<option value="—">Online / no staff</option>';$('fst').value=v;draw()},()=>{});load()});
 function prodList(){$('fpl').innerHTML=[...P,...A].slice(0,4000).map(p=>`<option value="${esc(p.id)}">${esc((p.name||'')+(p.model?' · '+p.model:''))}</option>`).join('')}
 $('sf').onchange=()=>{$('fm').value='';load();draw()};$('st').onchange=()=>{$('fm').value='';draw()};$('sg').onchange=draw;
-$('fm').onchange=()=>{const m=$('fm').value;if(!m)return;const [yy,mm]=m.split('-').map(Number),last=new Date(yy,mm,0).getDate();$('sf').value=m+'-01';$('st').value=m+'-'+String(last).padStart(2,'0');$('sg').value='day';load();draw()};
+// the Print / Excel buttons at the top of the page use this page's own landscape print and Excel workbook
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.rp-tools [data-rp]');if(!t)return;e.stopPropagation();e.preventDefault();$(t.dataset.rp==='p'?'pr':'xl').click()},true);
+const yearView=()=>{$('sf').value=new Date().getFullYear()+'-01-01';$('st').value=iso(Date.now());$('sg').value='month';load();draw()};
+$('fm').onchange=()=>{const m=$('fm').value;if(!m)return yearView();const [yy,mm]=m.split('-').map(Number),last=new Date(yy,mm,0).getDate();$('sf').value=m+'-01';$('st').value=m+'-'+String(last).padStart(2,'0');$('sg').value='day';load();draw()};
 ['fch','fct','fst'].forEach(id=>$(id).onchange=draw);$('fpr').oninput=()=>{clearTimeout($('fpr')._t);$('fpr')._t=setTimeout(draw,250)};
-$('frs').onclick=()=>{['fch','fct','fst','fpr'].forEach(id=>$(id).value='');draw()};
+$('frs').onclick=()=>{['fch','fct','fst','fpr','fm'].forEach(id=>$(id).value='');yearView()};
 $('cht').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;CH=b.dataset.c;$('cht').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));chart()};
 /* one list of sales from every channel, so the same filters apply everywhere */
 const userBy=s=>US.find(u=>u.email===s||u.id===s||u.name===s);

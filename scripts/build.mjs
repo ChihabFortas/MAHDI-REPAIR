@@ -8,6 +8,9 @@ import fs from 'fs';import path from 'path';
 const arg=(k,d)=>{const i=process.argv.indexOf(k);return i<0?d:(process.argv[i+1]&&!process.argv[i+1].startsWith('--')?process.argv[i+1]:true)};
 const root=path.resolve(arg('--dir','.')),E=process.env,J=f=>JSON.parse(fs.readFileSync(path.join(root,f),'utf8'));
 const ver=String(arg('--version',E.BUILD_VERSION||(E.GITHUB_SHA?E.GITHUB_SHA.slice(0,7):fs.readFileSync(path.join(root,'scripts/version.txt'),'utf8').trim())));
+// App version shown in the status bar: APP_VERSION from the deploy (73 + one per update merged into main), else the number in js/common.js
+const appVer=String(arg('--app-version',E.APP_VERSION||'')).replace(/[^\d.]/g,'');
+if(appVer){const cf=path.join(root,'js/common.js');fs.writeFileSync(cf,fs.readFileSync(cf,'utf8').replace(/export const APP_VERSION='[^']*'/,`export const APP_VERSION='${appVer}'`))}
 // ---- 1. config
 // Values pasted into GitHub Secrets/Variables often keep the quotes (or brackets) of the old JS file: strip them.
 const clean=v=>String(v).trim().replace(/^["'`\[]+|["'`\]]+$/g,'').trim();
@@ -37,4 +40,4 @@ for(const f of files){const ext=path.extname(f);if(!['.html','.js','.mjs','.webm
  if(s!==o)fs.writeFileSync(f,s)}
 // ---- 4. rebrand
 if(arg('--rebrand',false)&&shop.name!=='Mahdi Repair'){let n=0;for(const f of files){if(!/\.(html|js|webmanifest)$/.test(f)||/firebase-config\.js$/.test(f))continue;const s=fs.readFileSync(f,'utf8');if(s.includes('Mahdi Repair')){fs.writeFileSync(f,s.split('Mahdi Repair').join(shop.name));n++}}console.log('Renamed to "'+shop.name+'" in',n,'files')}
-console.log('Build ok · version',ver);
+console.log('Build ok · version',(appVer?'v'+appVer+' · ':'')+'build',ver);
