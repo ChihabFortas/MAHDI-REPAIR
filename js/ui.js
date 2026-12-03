@@ -552,6 +552,9 @@ Total balance|Solde total|الرصيد الإجمالي
 Cash in|Encaissement|إيداع
 Cash out|Décaissement|سحب
 Staff performance|Performance du personnel|أداء الموظفين
+Click a device to see all its parts|Cliquez sur un appareil pour voir toutes ses pièces|انقر على جهاز لعرض كل قطعه
+📱 Device: type iPhone 11, A52, Redmi Note 12…|📱 Appareil : tapez iPhone 11, A52, Redmi Note 12…|📱 الجهاز: اكتب iPhone 11 أو A52 أو Redmi Note 12…
+📱 Devices|📱 Appareils|📱 الأجهزة
 Import from PME Pro|Importer depuis PME Pro|استيراد من PME Pro
 📥 Import from PME Pro|📥 Importer depuis PME Pro|📥 استيراد من PME Pro
 📄 Choose the import file|📄 Choisir le fichier d’import|📄 اختر ملف الاستيراد
