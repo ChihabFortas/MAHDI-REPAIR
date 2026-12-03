@@ -40,6 +40,12 @@ Run `node scripts/checklinks.mjs` to check every path.
 
 # Changelog
 
+## Settings back in the menu, device-first product search
+- **System → Settings** is back in the menu (for every role): look & feel, language, currency, printers, warranty & receipt, session, reset.
+- **Search by device** (Stock → Products and the counter sale): type `iPhone 11`, `A52`, `Redmi Note 12`… and the matching devices are listed; click one to see **all its parts, in stock and out of stock**, grouped by part type. Enter opens the first device. `js/devsearch.js` matches every part to its device(s) from its name, including names that cover several phones (“LCD SAMSUNG A12/M12/F12” → Samsung A12, M12, F12; “REALME C55/OPPO A58” → both); the longest name wins (an iPhone 11 Pro Max part is not listed under iPhone 11). Parts that match no known device keep their own model as the device.
+- Parts whose type is not in the standard list (e.g. “Other” from PME Pro) now show in Stock → Products.
+- Test: `node tests/device-search.test.cjs`.
+
 ## Import from PME Pro (System → Import from PME Pro, admin only)
 - **1. Convert the backup on a computer** (the shop data never goes into this repository: `.gbk`, `.fdb` and `pme-import*.json` are git-ignored):
   `gbak -c -user SYSDBA PME_DB.gbk pme.fdb` (Firebird 3), then `python3 scripts/pme-export.py pme.fdb pme-import.json` (`pip install firebird-driver`).
