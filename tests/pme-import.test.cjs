@@ -56,6 +56,10 @@ const PI=/\/pages\/admin\/pmeimport\.html/;
  check(cn.some(x=>/Repair parts 2/.test(x))&&cn.some(x=>/Sales \(delivery notes\) 2/.test(x))&&cn.some(x=>/Register history 5/.test(x)),'the file is read: counts per kind of record ('+cn.slice(0,3).join(' · ')+'…)');
  const kp=await f.textContent('#kp');check(/2[,.\s ]?500/.test(kp)&&/4[,.\s ]?000/.test(kp)&&/COFFRE TEST/.test(kp),'summary shows customer debt, supplier debt and each register balance');
  const rv=await f.evaluate(()=>document.getElementById('rv').innerText);check(/PV3 corrected/.test(rv)&&/below cost/i.test(rv)&&/Negative stock/.test(rv),'“Check these products” lists the PV3 fixes, prices below cost and negative stock');
+ // backup of the current data before importing
+ const [dl]=await Promise.all([page.waitForEvent('download'),f.click('#bkd')]);const BKP=JSON.parse(fs.readFileSync(await dl.path(),'utf8'));
+ check(BKP.format==='mahdi-repair/backup'&&BKP.collections.parts.OLD1&&BKP.collections.customers.c1&&BKP.collections.deliveries['BL-1']&&/mahdi-repair-backup-\d{8}-\d{4}\.json/.test(dl.suggestedFilename()),'“Download a backup now” saves the current data to a file ('+dl.suggestedFilename()+')');
+ check(/Backup downloaded/.test(await f.textContent('#bkm')),'the page confirms the backup');
  // first import: delete the test data, keep tickets
  await f.check('#clr');await f.fill('#clrc','delete');await f.click('#go');await page.waitForTimeout(300);const dlg=await f.$('dialog.appdlg[open] button.p');if(dlg)await dlg.click();
  await f.waitForFunction(()=>/finished|Stopped/.test(document.getElementById('st').textContent),null,{timeout:20000});
@@ -68,6 +72,16 @@ const PI=/\/pages\/admin\/pmeimport\.html/;
  check(db.deliveries['PME-BL-000010'].createdAt&&db.deliveries['PME-BL-000010'].lines.length===1&&db.receivings['PME-BR-000005'].total===6000,'sales and purchases saved with their lines and date');
  check(db.registers['PME-R-000001'].bossOnly===true&&db.registers['PME-R-000002'].type==='ccp'&&db.registers['PME-R-000003'].isDefault===true,'registers: COFFER is the locked safe, CCP is a postal account, JOURNÉE is the default');
  check(await f.evaluate(()=>localStorage.getItem('rd_pme_progress')===null),'nothing left to continue');
+ // restore the backup: back to the data before the import
+ await f.setInputFiles('#bkf',{name:'backup.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(BKP))});await page.waitForTimeout(200);
+ check(!(await f.$eval('#bkr',e=>e.hidden)),'choosing a backup file asks to confirm the restore');
+ await f.fill('#bkc','restore');await f.click('#bkg');await f.waitForFunction(()=>/restored|Stopped/.test(document.getElementById('st').textContent),null,{timeout:20000});await page.waitForTimeout(500);
+ let rb=await f.evaluate(()=>window.__DB);
+ check(/✅ Backup restored/.test(await f.textContent('#st'))&&rb.parts.OLD1&&!rb.parts['1000000000001']&&rb.customers.c1&&!rb.customers['PME-C-000002']&&rb.registers.r1&&rb.cashEntries.e1&&rb.deliveries['BL-1']&&rb.deliveries['BL-1'].lines.length===1&&rb.tickets.T1,'restoring the backup puts the app back exactly as before the import (PME data gone, test data and tickets back)');
+ // import again for the next checks
+ await f.setInputFiles('#fi',{name:'pme-import.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(FILE))});await page.waitForTimeout(300);
+ await f.check('#clr');await f.fill('#clrc','delete');await f.click('#go');await page.waitForTimeout(300);const dlg3=await f.$('dialog.appdlg[open] button.p');if(dlg3)await dlg3.click();
+ await f.waitForFunction(()=>/Import finished|Stopped/.test(document.getElementById('st').textContent),null,{timeout:20000});await page.waitForTimeout(500);
  // the app shows PME's balances
  await page.goto(BASE+'app.html?x=1#treasury.html%23rg');let t=await frameOf(page,/\/pages\/finance\/treasury\.html/,'#rl tr');await page.waitForTimeout(700);
  const rl=await t.evaluate(()=>[...document.querySelectorAll('#rl tr')].map(r=>r.innerText.replace(/\s+/g,' ')));

@@ -40,6 +40,11 @@ Run `node scripts/checklinks.mjs` to check every path.
 
 # Changelog
 
+## Backup before importing; device search by default
+- **System → Import from PME Pro → 💾 Backup & restore**: *Download a backup now* saves everything the import replaces (products, customers, suppliers, registers and cash history, sales, purchases, payments, expenses, losses, returns, day closings, settings) to `mahdi-repair-backup-YYYYMMDD-HHMM.json` on your computer. *Restore a backup…* + type RESTORE puts the app back exactly as it was. Importing with “delete the test data” asks for confirmation when no backup was downloaded in this session.
+- **Search by device is the default** in Stock → Products, the counter sale and the online shop: typing a device's exact name (“iPhone 11”) opens its parts at once, with similar devices one click away (“Also: iPhone 11 Pro, 11 Pro Max”); a partial name lists the devices; a scanned barcode still opens that item. In the online shop the suggestions show the phone first and Enter opens that phone's products.
+- Tests: `tests/pme-import.test.cjs` (backup & restore), `tests/device-search.test.cjs` (default device search, online shop).
+
 ## Settings back in the menu, device-first product search
 - **System → Settings** is back in the menu (for every role): look & feel, language, currency, printers, warranty & receipt, session, reset.
 - **Search by device** (Stock → Products and the counter sale): type `iPhone 11`, `A52`, `Redmi Note 12`… and the matching devices are listed; click one to see **all its parts, in stock and out of stock**, grouped by part type. Enter opens the first device. `js/devsearch.js` matches every part to its device(s) from its name, including names that cover several phones (“LCD SAMSUNG A12/M12/F12” → Samsung A12, M12, F12; “REALME C55/OPPO A58” → both); the longest name wins (an iPhone 11 Pro Max part is not listed under iPhone 11). Parts that match no known device keep their own model as the device.

@@ -13,6 +13,10 @@ main{max-width:1100px;margin:0 auto;padding:12px 14px 90px}
 </style></head><body>
 <header><h1>Mahdi Repair – Import from PME Pro</h1><button id="lo">Sign out</button></header>
 <main>
+<section class="card" id="bk"><h2 style="margin:0 0 6px">💾 Backup &amp; restore</h2>
+<p style="color:var(--mut);margin:0 0 10px">Before importing, <b>download a backup</b> of the data the import replaces (products, customers, suppliers, registers and their history, sales, purchases, payments, expenses, losses, returns, day closings and settings). If you don't like the result, <b>restore</b> that file and the app goes back exactly to how it was. Keep the file private: it holds your customers and finances.</p>
+<div class="bar"><button class="p" id="bkd" style="flex:0 0 auto">⬇ Download a backup now</button><label class="drop" style="flex:0 0 auto;padding:10px 16px;border-width:1px"><input type="file" id="bkf" accept=".json,application/json" hidden>↺ Restore a backup…</label><span id="bkm" style="align-self:center;color:var(--mut)"></span></div>
+<div class="danger" id="bkr" hidden><b id="bkt"></b><br>Restoring deletes what is in the app now for these records and puts back the backup. Type <b>RESTORE</b> to confirm: <input id="bkc" style="max-width:160px" autocomplete="off"> <button class="d" id="bkg">Restore</button> <button id="bkx">Cancel</button></div></section>
 <section class="card" id="s1"><h2 style="margin:0 0 6px">📥 Import from PME Pro</h2>
 <p style="color:var(--mut);margin:0 0 12px">Load the import file made from your PME Pro backup (<code>pme-import.json</code>). Nothing is saved until you press <b>Import</b>. You can import again later with a newer backup: records keep their PME numbers, so they are updated, not duplicated.</p>
 <label class="drop"><input type="file" id="fi" accept=".json,application/json" hidden><b>📄 Choose the import file</b><br><small id="fn" style="color:var(--mut)">pme-import.json</small></label></section>
@@ -28,7 +32,7 @@ main{max-width:1100px;margin:0 auto;padding:12px 14px 90px}
 </main>
 <script type="module">
 import {$,esc,db,start,money,num,norm,fixedOf,logAudit,user,role,goPage,askYes} from "../../js/common.js?v=72";
-import {collection,doc,getDocs,writeBatch,serverTimestamp,Timestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {collection,doc,getDocs,getDoc,writeBatch,serverTimestamp,Timestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const fm=money;let J=null,fileName='',RVF='all';
 /* what goes where; id = the document id (PME numbers, so a second import updates the same records) */
 const SEC=[['parts','Repair parts','id','🔧'],['products','Accessories','id','🛍️'],['customers','Customers','id','👥'],['suppliers','Suppliers','id','🏭'],['registers','Registers','id','💰'],
@@ -74,6 +78,7 @@ async function clearAll(){for(const c of CLEAR){let s;try{s=await getDocs(collec
   log(`  🗑 ${c}: ${ids.length} removed`)}}
 async function run(resume){const p=resume?prog():null,S=resume?p.sections:chosen();if(!S.length){alert('Nothing selected.');return}
  if(!resume&&$('clr').checked&&$('clrc').value.trim().toUpperCase()!=='DELETE'){alert('Type DELETE to confirm deleting the test data, or untick that option.');return}
+ if(!resume&&$('clr').checked&&!BKDONE&&!(await askYes('You have not downloaded a backup of the current data in this session. Import anyway? (Use “Download a backup now” above to be able to go back.)')))return;
  if(!resume&&!(await askYes(`Import ${S.reduce((a,k)=>a+(J[k]||[]).length,0).toLocaleString()} records from PME Pro?`)))return;
  $('s2').hidden=true;$('s3').hidden=false;$('dn').hidden=true;$('log').textContent='';$('st').textContent='Importing…';
  if(!resume&&$('clr').checked){log('Deleting the test data…');await clearAll()}
@@ -86,6 +91,27 @@ async function run(resume){const p=resume?prog():null,S=resume?p.sections:chosen
  setProg(fail?st:null);try{await logAudit('import.pme',`${fileName}: ${S.map(k=>k+' '+(J[k]||[]).length).join(', ')}${fail?' · '+fail+' batches failed':''}`)}catch(_){}
  $('pb').style.width='100%';$('st').textContent=fail?`Finished with ${fail} failed group(s) — press Continue to retry`:'✅ Import finished';$('dn').hidden=false;
  log(fail?'':'Done. Open Products, Registers or Clients to check the data.')}
+/* ---------- backup & restore: Firestore Timestamps are stored as {"__t": milliseconds} ---------- */
+let BKDONE=false,BK=null;const BKCOL=[...CLEAR,'settings'];
+const enc=v=>v&&typeof v==='object'?(typeof v.toMillis==='function'?{__t:v.toMillis()}:Array.isArray(v)?v.map(enc):Object.fromEntries(Object.entries(v).map(([k,x])=>[k,enc(x)]))):v;
+const dec=v=>v&&typeof v==='object'?(Array.isArray(v)?v.map(dec):('__t' in v&&Object.keys(v).length===1)?Timestamp.fromMillis(v.__t):Object.fromEntries(Object.entries(v).map(([k,x])=>[k,dec(x)]))):v;
+$('bkd').onclick=async()=>{$('bkd').disabled=true;$('bkm').textContent='Reading…';const out={format:'mahdi-repair/backup',version:1,createdAt:new Date().toISOString(),by:user.email,collections:{}};let n=0;
+ try{for(const c of BKCOL){const s=await getDocs(collection(db,c));out.collections[c]=Object.fromEntries(s.docs.map(d=>[d.id,enc(d.data())]));n+=s.size}
+  const a=document.createElement('a'),d=new Date(),st=d.toISOString().slice(0,16).replace(/[-:T]/g,'').replace(/^(\d{8})(\d{4})$/,'$1-$2');a.href=URL.createObjectURL(new Blob([JSON.stringify(out)],{type:'application/json'}));a.download=`mahdi-repair-backup-${st}.json`;document.body.append(a);a.click();a.remove();
+  BKDONE=true;$('bkm').textContent=`✓ Backup downloaded: ${n.toLocaleString()} records. Keep it safe.`;try{await logAudit('backup.download',n+' records')}catch(_){}}
+ catch(e){$('bkm').textContent='✗ '+e.message}$('bkd').disabled=false};
+$('bkf').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{BK=JSON.parse(await f.text())}catch(x){alert('This is not a backup file: '+x.message);return}
+ if(!BK||BK.format!=='mahdi-repair/backup'){alert('This file is not a Mahdi Repair backup.');BK=null;return}
+ const n=Object.values(BK.collections||{}).reduce((a,c)=>a+Object.keys(c).length,0);$('bkt').textContent=`Backup of ${new Date(BK.createdAt).toLocaleString()} · ${n.toLocaleString()} records`;$('bkr').hidden=false;$('bkc').value=''};
+$('bkx').onclick=()=>{$('bkr').hidden=true;$('bkf').value='';BK=null};
+$('bkg').onclick=async()=>{if(!BK)return;if($('bkc').value.trim().toUpperCase()!=='RESTORE'){alert('Type RESTORE to confirm.');return}
+ $('bkr').hidden=true;$('s1').hidden=true;$('s2').hidden=true;$('s3').hidden=false;$('dn').hidden=true;$('log').textContent='';$('st').textContent='Restoring the backup…';
+ log('Deleting the current data…');await clearAll();const C=BK.collections||{},tot=Object.values(C).reduce((a,c)=>a+Object.keys(c).length,0);let done=0;
+ for(const [c,docs] of Object.entries(C)){if(!BKCOL.includes(c))continue;const E=Object.entries(docs);
+  for(let i=0;i<E.length;i+=400){const b=writeBatch(db);E.slice(i,i+400).forEach(([id,d])=>b.set(doc(db,c,id),dec(d)));try{await b.commit()}catch(e){log(`  ✗ ${c}: ${e.message}`);$('st').textContent='Stopped by an error — choose the backup again to retry';$('dn').hidden=false;return}
+   done+=Math.min(400,E.length-i);$('pb').style.width=(done/tot*100)+'%';$('pt').textContent=`${done.toLocaleString()} / ${tot.toLocaleString()}`}
+  if(E.length)log(`  ✓ ${c}: ${E.length}`)}
+ setProg(null);try{await logAudit('backup.restore',`${BK.createdAt}: ${tot} records`)}catch(_){}$('pb').style.width='100%';$('st').textContent='✅ Backup restored';$('dn').hidden=false;$('s1').hidden=false;BK=null;$('bkf').value=''};
 $('go').onclick=()=>run(false);$('rs').onclick=()=>run(true);$('ag').onclick=()=>{$('s3').hidden=true;$('fi').value='';$('s2').hidden=true;J=null;scrollTo(0,0)};
 $('op').onclick=()=>goPage('inventory.html#cat');$('oc').onclick=()=>goPage('treasury.html#rg');
 </script></body></html>

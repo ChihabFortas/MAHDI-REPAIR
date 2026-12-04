@@ -8,3 +8,4 @@ mobile/ios/
 *.FDB
 pme-import*.json
 PME_DB*
+mahdi-repair-backup-*.json
