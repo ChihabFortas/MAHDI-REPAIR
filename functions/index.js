@@ -64,3 +64,73 @@ exports.staffLogin = onCall({region: 'europe-west1', cors: true, maxInstances: 5
   await db.collection('audit').add({action: 'user.password', detail: target.email || uid, by: me.email || req.auth.uid, role: me.role, at: admin.firestore.FieldValue.serverTimestamp()});
   return {ok: true};
 });
+
+/* ---------------- Telegram: wholesale bot + private channel posts (see functions/telegram/) ----------------
+   Secret: firebase functions:secrets:set TELEGRAM_BOT_TOKEN   (the token from @BotFather)
+   Then press "Connect the bot" in Online orders → ✈️ Telegram (calls telegramSetup). */
+const {onRequest} = require('firebase-functions/v2/https');
+const {onSchedule} = require('firebase-functions/v2/scheduler');
+const {onDocumentUpdated} = require('firebase-functions/v2/firestore');
+const crypto = require('crypto');
+const {createBot} = require('./telegram/bot');
+const {telegramApi} = require('./telegram/api');
+const poster = require('./telegram/poster');
+const TG = defineSecret('TELEGRAM_BOT_TOKEN');
+const REGION = 'europe-west1', TZ = 'Africa/Algiers';
+const FV = () => admin.firestore.FieldValue;
+const tgBot = () => createBot({db: admin.firestore(), api: telegramApi(TG.value()), FV: FV()});
+const hookSecret = () => crypto.createHash('sha256').update('mr-tg:' + TG.value()).digest('hex').slice(0, 48);
+async function boss(req, roles = ['manager', 'admin']) {
+  if (!req.auth) throw new HttpsError('unauthenticated', 'Sign in first.');
+  const p = (await admin.firestore().doc('users/' + req.auth.uid).get()).data();
+  if (!p || p.active !== true || !roles.includes(p.role)) throw new HttpsError('permission-denied', 'Managers and admins only.');
+  return p;
+}
+
+/* Telegram sends every client message here */
+exports.telegram = onRequest({secrets: [TG], region: REGION, maxInstances: 10, timeoutSeconds: 60, memory: '256MiB'}, async (req, res) => {
+  if (req.method !== 'POST' || req.get('X-Telegram-Bot-Api-Secret-Token') !== hookSecret()) { res.status(403).send('forbidden'); return; }
+  try { await tgBot().handle(req.body || {}); } catch (e) { console.error('telegram update', e.message); }
+  res.status(200).send('ok'); // always 200: Telegram would otherwise resend the same message again and again
+});
+
+/* "Connect the bot": registers the webhook and the command menu, saves the bot's name */
+exports.telegramSetup = onCall({secrets: [TG], region: REGION, cors: true, maxInstances: 2}, async (req) => {
+  await boss(req, ['admin']);
+  const api = telegramApi(TG.value()), me = await api('getMe');
+  const url = (req.data && req.data.url) || `https://${REGION}-${process.env.GCLOUD_PROJECT}.cloudfunctions.net/telegram`;
+  await api('setWebhook', {url, secret_token: hookSecret(), allowed_updates: ['message', 'callback_query', 'my_chat_member'], drop_pending_updates: true});
+  const cmds = {fr: [['chercher', 'Chercher un produit'], ['compat', 'Produits compatibles avec un modèle'], ['panier', 'Mon panier'], ['commandes', 'Mes commandes'], ['langue', 'Langue']],
+    ar: [['chercher', 'البحث عن منتج'], ['compat', 'منتجات متوافقة مع موديل'], ['panier', 'سلتي'], ['commandes', 'طلباتي'], ['langue', 'اللغة']],
+    en: [['search', 'Search a product'], ['compat', 'Products that fit a model'], ['cart', 'My cart'], ['orders', 'My orders'], ['language', 'Language']]};
+  for (const [lang, L] of Object.entries(cmds)) await api('setMyCommands', {commands: L.map(([command, description]) => ({command, description})), ...(lang === 'fr' ? {} : {language_code: lang})});
+  let channel = null; const s = (await admin.firestore().doc('settings/telegram').get()).data() || {};
+  if (s.channelId) { try { const ch = await api('getChat', {chat_id: s.channelId}); const m = await api('getChatMember', {chat_id: s.channelId, user_id: me.id}); channel = {title: ch.title, admin: m.status === 'administrator' && m.can_post_messages !== false}; } catch (e) { channel = {error: e.message}; } }
+  await admin.firestore().doc('settings/telegram').set({botUsername: me.username, botName: me.first_name, webhook: url, connectedAt: FV().serverTimestamp()}, {merge: true});
+  return {bot: me.username, channel};
+});
+
+/* "Preview" / "Post now" in the app */
+exports.telegramPostNow = onCall({secrets: [TG], region: REGION, cors: true, maxInstances: 2, timeoutSeconds: 120}, async (req) => {
+  await boss(req);
+  const d = req.data || {};
+  try { return await poster.postNext(admin.firestore(), telegramApi(TG.value()), FV(), {count: Math.min(10, Number(d.count) || 0), dry: !!d.dry}); }
+  catch (e) { throw new HttpsError('failed-precondition', e.message); }
+});
+
+/* every hour: posts the next products at the posting hours chosen in the app */
+exports.telegramHourly = onSchedule({schedule: '0 7-22 * * *', timeZone: TZ, secrets: [TG], region: REGION, timeoutSeconds: 120}, async () => {
+  const hour = Number(new Intl.DateTimeFormat('en-GB', {hour: 'numeric', hourCycle: 'h23', timeZone: TZ}).format(new Date()));
+  const r = await poster.hourly(admin.firestore(), telegramApi(TG.value()), FV(), hour);
+  console.log('telegram hourly', hour, JSON.stringify({posted: r.posted, left: r.left, skipped: r.skipped}));
+});
+
+/* the client is told in Telegram when the shop moves their order on, and when their access is approved */
+exports.telegramOrderStatus = onDocumentUpdated({document: 'orders/{id}', secrets: [TG], region: REGION}, async (e) => {
+  const a = e.data.after.data(), b = e.data.before.data() || {};
+  if (a && a.channel === 'telegram') await tgBot().notifyOrder(a, b);
+});
+exports.telegramAccess = onDocumentUpdated({document: 'b2b/{id}', secrets: [TG], region: REGION}, async (e) => {
+  const a = e.data.after.data(), b = e.data.before.data() || {};
+  if (a && a.tgChatId) await tgBot().notifyAccess(a, b);
+});
