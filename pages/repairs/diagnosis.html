@@ -1,0 +1,133 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><!--boot--><style id="fouc">html{visibility:hidden}</style><script>setTimeout(function(){var f=document.getElementById('fouc');f&&f.remove()},5000)</script><link rel="modulepreload" href="../../js/common.js?v=72"><link rel="modulepreload" href="../../js/ui.js?v=72"><link rel="modulepreload" href="../../js/firebase-config.js?v=72"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"><!--/boot--><title>Mahdi Repair – Diagnosis</title>
+<link rel="stylesheet" href="../../css/common.css?v=72"><style>
+main{max-width:980px;margin:0 auto;padding:10px 12px 110px}
+.dh{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:start}.dh h2{margin:0;font-size:20px}.dh small{color:var(--mut)}.sv{font-size:13px;font-weight:600;white-space:nowrap}.sv.ok{color:#16a34a}.sv.ko{color:var(--bad)}
+.nx{background:#fef3c7;color:#7c4a03;border:1px solid #f5d78a;border-radius:12px;padding:10px 14px;margin:10px 0;font-weight:600}
+.stb{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;margin:6px 0 4px;scrollbar-width:thin}.stb button{flex:0 0 auto;min-height:44px;padding:0 14px;border-radius:999px;font-weight:600;white-space:nowrap}
+.stb button.on{background:var(--ac)!important;color:#fff!important;border-color:var(--ac)!important}.stb button.dn::after{content:' ✓';color:#16a34a}.stb button.on.dn::after{color:#fff}
+.q{padding:10px 0;border-bottom:1px solid var(--line)}.q:last-child{border-bottom:0}.q>label,.q>.lb{display:block;font-weight:600;margin:0 0 6px}
+.cps{display:flex;flex-wrap:wrap;gap:6px}.cp{min-height:44px;min-width:64px;padding:0 16px;border-radius:999px;font-size:15px}
+.cp.on{background:var(--ac)!important;color:#fff!important;border-color:var(--ac)!important}.cp.on.bad{background:var(--bad)!important;border-color:var(--bad)!important}
+.rdback{display:none!important}.dh .bb{min-height:40px;padding:0 14px;border-radius:999px;font-weight:600}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center}.row2 .lb{margin:0}
+.ref{font-size:12.5px;color:var(--mut);margin-top:4px}.ref b.okv{color:#16a34a}.ref b.kov{color:var(--bad)}
+input.okv{border-color:#16a34a;box-shadow:0 0 0 2px color-mix(in srgb,#16a34a 18%,transparent)}input.kov{border-color:var(--bad);box-shadow:0 0 0 2px color-mix(in srgb,var(--bad) 18%,transparent)}
+.num{display:flex;gap:6px;align-items:center}.num input{max-width:140px;font-size:17px}.num span{color:var(--mut)}
+.tc{border:1px solid var(--line);border-radius:14px;padding:4px 14px 10px;margin:12px 0;background:var(--card)}.tc>h3{margin:10px 0 2px}
+.gd{background:color-mix(in srgb,var(--ac) 8%,var(--card));border-left:4px solid var(--ac);border-radius:10px;padding:8px 12px;margin:8px 0;font-size:14px;line-height:1.45}
+.mt{width:100%;border-collapse:collapse}.mt td,.mt th{padding:5px 4px;vertical-align:middle}.mt input{min-height:40px}.mt .st{font-size:18px;text-align:center;width:34px}.mt small{color:var(--mut)}
+.fn{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}.fn .bf{font-size:12.5px;color:var(--mut)}
+.lg{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:8px 0;background:var(--card)}.lg small{color:var(--mut)}
+.ft{position:fixed;left:0;right:0;bottom:0;display:flex;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--card) 94%,transparent);border-top:1px solid var(--line);backdrop-filter:blur(6px);z-index:5}
+.ft button{flex:1;min-height:54px;font-size:17px;font-weight:700;border-radius:14px}
+textarea{min-height:84px}
+</style></head><body>
+<header><h1>Mahdi Repair – Diagnosis</h1><button id="lo">Sign out</button></header>
+<main><div class="card"><div class="dh"><div id="hd">…</div><div style="display:grid;gap:6px;justify-items:end"><button type="button" class="bb" id="tb">‹ Technician board</button><div class="sv" id="sv"></div></div></div></div>
+<div class="nx" id="nx" hidden></div>
+<div class="stb" id="dtabs" data-tabs></div>
+<section class="card" id="body"></section></main>
+<div class="ft"><button id="bk">‹ Back</button><button class="p" id="nt">Next ›</button></div>
+<script type="module">
+import {$,esc,db,start,role,user,profile,devLine,logAudit} from "../../js/common.js?v=72";
+import {doc,onSnapshot,updateDoc,arrayUnion,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {REF,MEAS,CURVE,inRange} from "../../js/diagref.js?v=72";
+const code=new URLSearchParams(location.search).get('code');let T=null,D=null,STEP=0,dirty=false,timer=null,firstSave=true;
+/* ---------- what is asked, step by step ---------- */
+const YN=[['yes','Yes'],['no','No']],OK=[['ok','OK'],['fault','Fault']];
+const FN=[['display','Display'],['touch','Touch'],['frontcam','Front camera'],['rearcam','Rear camera'],['earpiece','Earpiece'],['speaker','Loudspeaker'],['mic','Microphone'],['vibration','Vibration'],['charging','Charging'],['wifi','Wi-Fi / Bluetooth'],['network','Network / SIM'],['biometric','Face ID / fingerprint'],['sensors','Proximity / sensors'],['buttons','Buttons']];
+const STEPS=[
+ ['Device & history',[['text','hist.imei','IMEI / serial'],['yn','hist.dropped','Dropped or hit'],['yn','hist.liquid','Liquid contact'],['yn','hist.charging','Died while charging'],['yn','hist.charger','Non-original charger'],['yn','hist.update','After an update / flash'],['yn','hist.opened','Opened / repaired elsewhere'],['yn','hist.data','Important data to keep',{nobad:1}],['text','hist.since','Fault since']]],
+ ['Outside',[['ok','out.screen','Screen / glass'],['ok','out.touch','Touch'],['ok','out.back','Back cover'],['ok','out.frame','Frame'],['ok','out.port','Charging port'],['ok','out.buttons','Power / volume buttons'],['ok','out.cams','Cameras'],['ok','out.grilles','Speaker / earpiece / mic grille'],['ok','out.sim','SIM tray'],['ok','out.seals','Screws / factory seals'],
+  ['h','Function test before repair'],['hint','If the phone turns on, test each function now: it is the baseline you compare with after the repair.'],['fn','fnBefore'],['num','out.health','Battery health','health'],['num','out.cycles','Charge cycles','cycles'],['area','out.note','Note']]],
+ ['Inside',[['ch','ins.liquid','Liquid / corrosion',[['none','None'],['light','Light'],['heavy','Heavy']],['light','heavy']],['ch','ins.lci','Liquid indicator (LCI)',[['white','White'],['red','Red / pink']],['red']],['ch','ins.battery','Battery',[['ok','OK'],['swollen','Swollen'],['damaged','Damaged']],['swollen','damaged']],
+  ['ok','ins.board','Main board'],['ch','ins.burnt','Burnt or missing components',[['no','No'],['yes','Yes']],['yes']],['ok','ins.flex','Connectors / flex cables'],['ok','ins.shields','Shields / screws'],['ch','ins.prev','Signs of a previous repair',[['no','No'],['yes','Yes']],['yes']],['area','ins.note','Note']]],
+ ['Tests',null],['Session',null],['Result',null],['Final check',null]];
+const TYPES=[['power','No power'],['liquid','Liquid damage'],['soft','Software / firmware'],['other','Other']];
+const CARDS={
+ power:[['hint','Battery voltage first, then the charger, then the lab power supply (4.0–4.2 V, current limit 2–3 A) in place of the battery.'],['num','pw.vbat','Battery voltage','vbat'],['ch','pw.usb','USB charge reaction',[['nothing','Nothing'],['vibrates','Vibrates'],['logo','Logo'],['charges','Charges']],['nothing']],['num','pw.usbA','Charge current (USB meter)','usbA'],
+  ['num','pw.psuOff','Current on the power supply, phone off','psuOff'],['num','pw.psuOn','Current when pressing Power','psuOn'],
+  ['ch','pw.curve','Current behaviour',[['normal','Normal start'],['zero','0 A'],['fixed','Fixed'],['stuck','Rises then stays'],['loop','Rises then drops'],['short','Short circuit']],['zero','fixed','stuck','loop','short']],['curve'],
+  ['text','pw.pc','Seen on PC (COM / BROM / EDL)'],['text','pw.hot','Hot spot (thermal camera / rosin)'],['meas','pw.meas','Measurements']],
+ liquid:[['hint','Disconnect the battery before anything else and do not charge. Clean with 99 % isopropyl alcohol or the ultrasonic bath, dry completely, then test. Corrosion can keep growing: tell the customer the result is not guaranteed.'],
+  ['text','lq.type','Liquid type'],['text','lq.since','Time since contact'],['yn','lq.powered','Switched on or charged after contact'],['yn','lq.dried','Dried by the customer',{nobad:1}],
+  ['zones','lq.z'],['multi','lq.treat','Treatment done',[['strip','Strip-down'],['ultra','Ultrasonic bath'],['ipa','Isopropyl alcohol'],['dry','Drying']]],
+  ['multi','lq.works','Works after cleaning',[['screen','Screen'],['touch','Touch'],['charge','Charge'],['sound','Sound'],['mic','Mic'],['cams','Cameras'],['wifi','Wi-Fi / BT'],['network','Network'],['finger','Fingerprint']]]],
+ soft:[['hint','Before flashing: write down the original IMEI (box or sticker), try to back up the data, and get the customer’s agreement to lose it.'],
+  ['multi','sw.sym','Symptoms',[['bootloop','Bootloop'],['recovery','Stuck in recovery / fastboot'],['frp','FRP'],['password','Forgotten password'],['imei','IMEI null'],['nonet','No network'],['brick','Failed update / bricked'],['slow','Slow / virus']]],
+  ['text','sw.rom','Android / ROM version'],['text','sw.patch','Security patch'],['ch','sw.chip','Chipset',[['mtk','MediaTek'],['qcom','Qualcomm'],['unisoc','Unisoc'],['exynos','Exynos'],['other','Other']]],
+  ['ch','sw.bl','Bootloader',[['locked','Locked'],['unlocked','Unlocked']]],['multi','sw.modes','Reachable modes',[['recovery','Recovery'],['fastboot','Fastboot'],['brom','BROM / EDL'],['none','None']]],
+  ['text','sw.imei','Original IMEI from the box'],['ch','sw.backup','Data backup',[['done','Done'],['impossible','Impossible'],['refused','Refused']],['impossible']],['yn','sw.agree','Customer agrees to data loss',{nobad:1}],
+  ['ops','sw.ops','Operations']],
+ other:[['area','ot.note','What was tested']]};
+const ZONES=[['port','Charging connector'],['batt','Battery connector'],['pmic','PMIC'],['cpu','CPU / memory'],['lcd','Screen connector'],['av','Cameras / speaker / mic'],['sim','SIM / SD reader']];
+/* ---------- helpers ---------- */
+const get=p=>p.split('.').reduce((o,k)=>o==null?undefined:o[k],D);
+const set=(p,v)=>{const ks=p.split('.');let o=D;ks.slice(0,-1).forEach(k=>{if(o[k]==null||typeof o[k]!=='object')o[k]={};o=o[k]});o[ks[ks.length-1]]=v;change()};
+const chips=(k,opts,bad=[],multi)=>{const v=get(k);return `<div class="cps">${opts.map(([x,l])=>{const on=multi?(v||[]).includes(x):v===x;return `<button type="button" class="cp ${on?'on':''} ${on&&bad.includes(x)?'bad':''}" data-${multi?'m':'k'}="${k}" data-v="${x}">${esc(l)}</button>`}).join('')}</div>`};
+const refHTML=(v,r)=>{const ok=inRange(v,r);return `<div class="ref">${ok===null?'':`<b class="${ok?'okv':'kov'}">${ok?'✓ In range':'✗ Out of range'}</b> · `}<span>Expected</span> ${r.min}–${r.max} ${r.unit} — <span>${esc(r.note)}</span></div>`};
+function field(f){const [t,k,l,o,bad]=f;
+ if(t==='h')return `<h3 style="margin:16px 0 0">${esc(k)}</h3>`;if(t==='hint')return `<div class="gd">${esc(k)}</div>`;
+ if(t==='text')return `<div class="q"><label>${esc(l)}</label><input data-i="${k}" value="${esc(get(k)||'')}"></div>`;
+ if(t==='area')return `<div class="q"><label>${esc(l)}</label><textarea data-i="${k}">${esc(get(k)||'')}</textarea></div>`;
+ if(t==='yn')return `<div class="q row2"><span class="lb">${esc(l)}</span>${chips(k,YN,o&&o.nobad?[]:['yes'])}</div>`;
+ if(t==='ok')return `<div class="q row2"><span class="lb">${esc(l)}</span>${chips(k,OK,['fault'])}</div>`;
+ if(t==='ch')return `<div class="q"><span class="lb">${esc(l)}</span>${chips(k,o,bad||[])}</div>`;
+ if(t==='multi')return `<div class="q"><span class="lb">${esc(l)}</span>${chips(k,o,[],1)}</div>`;
+ if(t==='num'){const r=REF[o],v=get(k);return `<div class="q"><label>${esc(l)}</label><div class="num"><input type="number" step="any" inputmode="decimal" data-i="${k}" data-ref="${o}" value="${v??''}" class="${inRange(v,r)===null?'':inRange(v,r)?'okv':'kov'}"><span>${r.unit}</span></div><div data-refout="${k}">${refHTML(v,r)}</div></div>`}
+ if(t==='curve'){const c=get('pw.curve');return c?`<div class="gd"><b>💡</b> ${esc(CURVE[c])}</div>`:''}
+ if(t==='fn')return `<div class="q">${FN.map(([x,lb])=>`<div class="fn"><span>${esc(lb)}</span>${chips(k+'.'+x,[['ok','OK'],['fault','Fault'],['na','Not tested']],['fault'])}</div>`).join('')}</div>`;
+ if(t==='zones')return `<div class="q"><span class="lb">Zones</span>${ZONES.map(([x,lb])=>`<div class="fn"><span>${esc(lb)}</span>${chips(k+'.'+x,[['light','Light'],['heavy','Heavy'],['cleaned','Cleaned']],['heavy'])}</div>`).join('')}</div>`;
+ if(t==='meas'){const L=get(k)||[];return `<div class="q"><span class="lb">${esc(l)}</span><div style="overflow-x:auto"><table class="mt"><thead><tr><th>Test point</th><th>Expected</th><th>Measured</th><th></th></tr></thead><tbody>${L.map((r,i)=>{const ok=inRange(r.v,r);return `<tr><td><input data-r="${k}|${i}|p" value="${esc(r.p||'')}"></td><td><small>${esc(r.exp||'')}</small></td><td><input type="number" step="any" inputmode="decimal" data-r="${k}|${i}|v" value="${r.v??''}" class="${ok===null?'':ok?'okv':'kov'}" style="max-width:120px"> <small>${esc(r.unit||'')}</small></td><td class="st" data-st="${k}|${i}">${ok===null?'':ok?'✅':'❌'}</td></tr>`}).join('')}</tbody></table></div><button type="button" data-add="${k}" style="margin-top:6px">＋ Add a row</button></div>`}
+ if(t==='ops'){const L=get(k)||[];return `<div class="q"><span class="lb">${esc(l)}</span><div style="overflow-x:auto"><table class="mt"><thead><tr><th>Tool</th><th>Firmware version</th><th>Operation</th><th>Result</th></tr></thead><tbody>${L.map((r,i)=>`<tr>${['tool','fw','op','res'].map(c=>`<td><input data-r="${k}|${i}|${c}" value="${esc(r[c]||'')}"></td>`).join('')}</tr>`).join('')}</tbody></table></div><button type="button" data-add="${k}" style="margin-top:6px">＋ Add a row</button></div>`}
+ return ''}
+/* fault type picked from the reception problem text */
+function guessTypes(p){p=String(p||'').toLowerCase();const t=[];if(/allum|power|dead|mort|ne s.?allume|charge pas|يشتغل|طافي/.test(p))t.push('power');if(/eau|water|oxyd|liquid|liquide|ماء|بلل/.test(p))t.push('liquid');if(/logiciel|software|flash|frp|bootloop|boot|password|mot de passe|imei|كود|برمجة/.test(p))t.push('soft');return t}
+/* ---------- pages ---------- */
+function stepDone(i){const s=STEPS[i];if(s[1])return s[1].some(f=>f[1]&&!['h','hint'].includes(f[0])&&get(f[1])!=null&&get(f[1])!==''&&(typeof get(f[1])!=='object'||Object.keys(get(f[1])).length));
+ if(i===3)return (D.types||[]).length>0;if(i===4)return (D.log||[]).length>0;if(i===5)return !!get('res.outcome');if(i===6)return Object.keys(D.fnAfter||{}).length>0;return false}
+function render(){if(!D)return;$('dtabs').innerHTML=STEPS.map((s,i)=>`<button type="button" data-t="${i}" class="${i===STEP?'on':''} ${stepDone(i)?'dn':''}">${i+1}. <span>${esc(s[0])}</span></button>`).join('');
+ $('dtabs').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>go(+b.dataset.t));
+ const s=STEPS[STEP];let h=`<h2 style="margin:0 0 6px">${STEP+1}. <span>${esc(s[0])}</span></h2>`;
+ if(s[1])h+=s[1].map(field).join('');
+ else if(STEP===3){h+=`<div class="q"><span class="lb">Fault type</span>${chips('types',TYPES,[],1)}</div>`+(D.types||[]).map(t=>`<div class="tc"><h3>${esc(TYPES.find(x=>x[0]===t)[1])}</h3>${CARDS[t].map(field).join('')}</div>`).join('')}
+ else if(STEP===4){const L=[...(D.log||[])].reverse();h+=field(['area','ses.done','What I did'])+field(['area','ses.result','Result'])+field(['area','ses.next','Next step'])+`<button class="p" id="ssv" style="width:100%;min-height:50px;margin:8px 0">💾 Save this session</button>`+(L.length?`<h3>Earlier sessions</h3>`+L.map(x=>`<div class="lg"><small>${new Date(x.at).toLocaleString()} · ${esc(x.byName||x.by||'')}</small><div><b>What I did</b>: ${esc(x.done||'')}</div><div><b>Result</b>: ${esc(x.result||'')}</div>${x.next?`<div><b>Next step</b>: ${esc(x.next)}</div>`:''}</div>`).join(''):'')}
+ else if(STEP===5){h+=field(['area','res.fault','Fault found'])+field(['area','res.parts','Parts needed'])+field(['ch','res.outcome','Decision',[['repairable','Repairable'],['parts','Needs parts'],['quote','Needs a new quote'],['unrepairable','Unrepairable']],['unrepairable']])+`<div class="gd"><span>Then use</span> <b>Request parts</b>, <b>New quote</b> / <b>Return without repair</b> <span>on the technician board.</span></div>`}
+ else if(STEP===6){const B=D.fnBefore||{},A=D.fnAfter||{},bad=FN.filter(([x])=>A[x]==='fault'||(B[x]==='ok'&&A[x]&&A[x]!=='ok'));
+  h+=`<div class="gd"><span>After the repair, test every function again before</span> <b>Mark repaired</b>.</div>`+FN.map(([x,lb])=>`<div class="fn"><span>${esc(lb)}<br><span class="bf"><span>Before</span>: <span>${B[x]==='ok'?'✓ OK':B[x]==='fault'?'✗ Fault':B[x]==='na'?'Not tested':'—'}</span></span></span>${chips('fnAfter.'+x,[['ok','OK'],['fault','Fault'],['na','Not tested']],['fault'])}</div>`).join('')+(Object.keys(A).length?`<div class="${bad.length?'nx':'gd'}" style="margin-top:10px">${bad.length?'<span>⚠ Check again:</span> '+bad.map(([,l])=>esc(l)).join(', '):'<span>✓ Everything tested is OK</span>'}</div>`:'')}
+ $('body').innerHTML=h;wire();$('bk').disabled=STEP===0;$('nt').textContent=STEP===STEPS.length-1?'✓ Done':'Next ›'}
+function wire(){const B=$('body');
+ B.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k,v=b.dataset.v;set(k,get(k)===v?null:v);render()});
+ B.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const k=b.dataset.m,v=b.dataset.v,a=[...(get(k)||[])];const i=a.indexOf(v);i<0?a.push(v):a.splice(i,1);set(k,a);render()});
+ B.querySelectorAll('[data-i]').forEach(e=>e.oninput=()=>{const k=e.dataset.i,num=e.type==='number';set(k,num?(e.value===''?null:+e.value):e.value);
+  if(e.dataset.ref){const r=REF[e.dataset.ref],ok=inRange(e.value,r);e.classList.toggle('okv',ok===true);e.classList.toggle('kov',ok===false);B.querySelector(`[data-refout="${k}"]`).innerHTML=refHTML(e.value,r)}});
+ B.querySelectorAll('[data-r]').forEach(e=>e.oninput=()=>{const [k,i,c]=e.dataset.r.split('|'),L=get(k);L[+i][c]=c==='v'?(e.value===''?null:+e.value):e.value;set(k,L);
+  if(c==='v'){const ok=inRange(e.value,L[+i]);e.classList.toggle('okv',ok===true);e.classList.toggle('kov',ok===false);B.querySelector(`[data-st="${k}|${i}"]`).textContent=ok===null?'':ok?'✅':'❌'}});
+ B.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const k=b.dataset.add;set(k,[...(get(k)||[]),{}]);render()});
+ const ss=$('ssv');if(ss)ss.onclick=saveSession}
+/* ---------- saving ---------- */
+const sv=(t,c)=>{$('sv').textContent=t;$('sv').className='sv '+(c||'')};
+function change(){dirty=true;sv('…');clearTimeout(timer);timer=setTimeout(save,1000)}
+async function save(){clearTimeout(timer);if(!D)return;D.step=STEP;D.updatedAt=Date.now();D.by=user.email;
+ const upd={diag:JSON.parse(JSON.stringify(D)),updatedAt:serverTimestamp()},move=firstSave&&T&&T.status==='received';
+ if(move){upd.status='diagnose';upd.history=arrayUnion({s:'diagnose',t:Date.now()})}
+ try{await updateDoc(doc(db,'tickets',code),upd);dirty=false;sv('✓ Saved','ok');
+  if(move){firstSave=false;try{await updateDoc(doc(db,'tracking',code),{status:'diagnose'})}catch(_){}logAudit('ticket.status',code+' → diagnose')}firstSave=false}
+ catch(e){sv('⚠ Not saved','ko');console.warn(e.message)}}
+async function saveSession(){const s=D.ses||{};if(!(s.done||s.result||s.next)){alert('Write what you did first.');return}
+ D.log=[...(D.log||[]),{at:Date.now(),by:user.email,byName:(profile&&profile.name)||user.email,done:s.done||'',result:s.result||'',next:s.next||''}];D.ses={};await save();nextBox();render()}
+function nextBox(){const L=D.log||[],n=L.length&&L[L.length-1].next;$('nx').hidden=!n;if(n)$('nx').textContent='🩺 Next step: '+n}
+function go(i){if(i<0||i>=STEPS.length)return;STEP=i;D.step=i;save();render();scrollTo(0,0)}
+$('bk').onclick=()=>go(STEP-1);$('nt').onclick=async()=>{if(STEP===STEPS.length-1){await save();location.href='technician.html';return}go(STEP+1)};
+$('tb').onclick=async()=>{await save();location.href='technician.html'};
+addEventListener('beforeunload',e=>{if(dirty){save();e.preventDefault()}});
+/* ---------- the ticket ---------- */
+start(()=>{if(!code){$('hd').textContent='No ticket.';return}
+ onSnapshot(doc(db,'tickets',code),s=>{if(!s.exists()){$('hd').textContent='Ticket not found.';return}T=s.data();
+  $('hd').innerHTML=`<h2>${esc(T.model||'')} <small>${esc(T.color||'')}</small></h2><small><b>${esc(T.code||code)}</b> · ${esc((T.firstName||'')+' '+(T.lastName||''))} · ${esc(T.receivedDate||'')} · ${esc(T.techName||'')}</small><div style="margin-top:4px">${esc(T.problem||'')}</div>${T.device?`<small>${devLine(T)}</small>`:''}`;
+  if(!D){D=JSON.parse(JSON.stringify(T.diag||{}));firstSave=!T.diag;
+   if(!D.types){const g=guessTypes(T.problem);if(g.length)D.types=g}
+   if(!(D.pw&&D.pw.meas)){D.pw=D.pw||{};D.pw.meas=[...MEAS.map(r=>({...r,v:null})),{},{}]}
+   if(!(D.sw&&D.sw.ops)){D.sw=D.sw||{};D.sw.ops=[{},{}]}
+   STEP=Math.min(STEPS.length-1,Math.max(0,+D.step||0));nextBox();render();if(T.diag)sv('✓ Saved','ok')}})});
+</script></body></html>

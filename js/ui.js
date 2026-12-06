@@ -552,6 +552,180 @@ Total balance|Solde total|الرصيد الإجمالي
 Cash in|Encaissement|إيداع
 Cash out|Décaissement|سحب
 Staff performance|Performance du personnel|أداء الموظفين
+Yes|Oui|نعم
+No|Non|لا
+Fault|Défaut|عطل
+Touch|Tactile|اللمس
+Loudspeaker|Haut-parleur|مكبر الصوت
+Microphone|Microphone|الميكروفون
+Vibration|Vibreur|الاهتزاز
+Charging|Charge|الشحن
+Wi-Fi / Bluetooth|Wi-Fi / Bluetooth|واي فاي / بلوتوث
+Network / SIM|Réseau / SIM|الشبكة / الشريحة
+Face ID / fingerprint|Face ID / empreinte|Face ID / البصمة
+Proximity / sensors|Proximité / capteurs|الحساسات
+Device & history|Appareil & historique|الجهاز والسوابق
+IMEI / serial|IMEI / numéro de série|IMEI / الرقم التسلسلي
+Dropped or hit|Tombé ou choc|سقط أو تعرض لضربة
+Liquid contact|Contact avec un liquide|تعرض لسائل
+Died while charging|Mort pendant la charge|توقف أثناء الشحن
+Non-original charger|Chargeur non original|شاحن غير أصلي
+After an update / flash|Après une mise à jour / flash|بعد تحديث / تفليش
+Opened / repaired elsewhere|Ouvert / réparé ailleurs|فُتح / أُصلح في مكان آخر
+Important data to keep|Données importantes à garder|بيانات مهمة يجب حفظها
+Fault since|Panne depuis|العطل منذ
+Outside|Extérieur|الخارج
+Screen / glass|Écran / vitre|الشاشة / الزجاج
+Back cover|Coque arrière|الغطاء الخلفي
+Frame|Châssis|الإطار
+Power / volume buttons|Boutons power / volume|أزرار التشغيل / الصوت
+Cameras|Caméras|الكاميرات
+Speaker / earpiece / mic grille|Grilles haut-parleur / écouteur / micro|شبكات السماعة والميكروفون
+Screws / factory seals|Vis / scellés d’usine|البراغي / أختام المصنع
+Function test before repair|Test des fonctions avant réparation|اختبار الوظائف قبل الإصلاح
+If the phone turns on, test each function now: it is the baseline you compare with after the repair.|Si le téléphone s’allume, testez chaque fonction maintenant : c’est la référence à comparer après la réparation.|إذا كان الهاتف يشتغل، اختبر كل وظيفة الآن: هذه هي المرجعية للمقارنة بعد الإصلاح.
+Battery health|Santé de la batterie|صحة البطارية
+Charge cycles|Cycles de charge|دورات الشحن
+Inside|Intérieur|الداخل
+Liquid / corrosion|Liquide / oxydation|سائل / أكسدة
+None|Aucune|لا يوجد
+Heavy|Important|شديد
+Liquid indicator (LCI)|Indicateur de liquide (LCI)|مؤشر السوائل (LCI)
+Red / pink|Rouge / rose|أحمر / وردي
+Swollen|Gonflée|منتفخة
+Main board|Carte mère|اللوحة الأم
+Burnt or missing components|Composants brûlés ou manquants|مكونات محروقة أو مفقودة
+Connectors / flex cables|Connecteurs / nappes|الموصلات / الفلاتات
+Shields / screws|Blindages / vis|الدروع / البراغي
+Signs of a previous repair|Traces d’une réparation précédente|آثار إصلاح سابق
+Tests|Tests|الاختبارات
+Session|Séance|الجلسة
+Final check|Contrôle final|الفحص النهائي
+No power|Ne s’allume pas|لا يشتغل
+Liquid damage|Dégât des eaux|ضرر سوائل
+Software / firmware|Logiciel / firmware|البرمجيات
+Battery voltage first, then the charger, then the lab power supply (4.0–4.2 V, current limit 2–3 A) in place of the battery.|D’abord la tension batterie, puis le chargeur, puis l’alimentation de labo (4,0–4,2 V, limite 2–3 A) à la place de la batterie.|أولاً جهد البطارية، ثم الشاحن، ثم مزود الطاقة (4.0–4.2 فولت، حد التيار 2–3 أمبير) مكان البطارية.
+Battery voltage|Tension batterie|جهد البطارية
+USB charge reaction|Réaction à la charge USB|الاستجابة للشحن USB
+Nothing|Rien|لا شيء
+Vibrates|Vibre|يهتز
+Logo|Logo|الشعار
+Charges|Charge|يشحن
+Charge current (USB meter)|Courant de charge (testeur USB)|تيار الشحن (مقياس USB)
+Current on the power supply, phone off|Courant sur l’alimentation, téléphone éteint|التيار على مزود الطاقة والهاتف مطفأ
+Current when pressing Power|Courant en appuyant sur Power|التيار عند الضغط على زر التشغيل
+Current behaviour|Comportement du courant|سلوك التيار
+Normal start|Démarrage normal|إقلاع عادي
+Rises then stays|Monte puis reste fixe|يرتفع ثم يثبت
+Rises then drops|Monte puis retombe|يرتفع ثم ينخفض
+Short circuit|Court-circuit|قصر في الدارة
+Seen on PC (COM / BROM / EDL)|Vu sur PC (COM / BROM / EDL)|يظهر على الحاسوب (COM / BROM / EDL)
+Hot spot (thermal camera / rosin)|Point chaud (caméra thermique / colophane)|نقطة ساخنة (كاميرا حرارية / قلفونية)
+Measurements|Mesures|القياسات
+Disconnect the battery before anything else and do not charge. Clean with 99 % isopropyl alcohol or the ultrasonic bath, dry completely, then test. Corrosion can keep growing: tell the customer the result is not guaranteed.|Débranchez la batterie avant tout et ne chargez pas. Nettoyez à l’alcool isopropylique 99 % ou au bac à ultrasons, séchez complètement, puis testez. L’oxydation peut continuer : prévenez le client que le résultat n’est pas garanti.|افصل البطارية قبل أي شيء ولا تشحن. نظّف بكحول الأيزوبروبيل 99٪ أو حوض الموجات فوق الصوتية، جفّف تماماً ثم اختبر. قد تستمر الأكسدة: أخبر الزبون أن النتيجة غير مضمونة.
+Liquid type|Type de liquide|نوع السائل
+Time since contact|Temps depuis le contact|الوقت منذ التعرض
+Switched on or charged after contact|Allumé ou chargé après le contact|شُغّل أو شُحن بعد التعرض
+Dried by the customer|Séché par le client|جففه الزبون
+Zones|Zones|المناطق
+Treatment done|Traitement effectué|المعالجة المنجزة
+Strip-down|Démontage complet|تفكيك كامل
+Ultrasonic bath|Bac à ultrasons|حوض الموجات فوق الصوتية
+Isopropyl alcohol|Alcool isopropylique|كحول الأيزوبروبيل
+Drying|Séchage|التجفيف
+Works after cleaning|Fonctionne après nettoyage|يعمل بعد التنظيف
+Screen|Écran|الشاشة
+Charge|Charge|الشحن
+Sound|Son|الصوت
+Mic|Micro|الميكروفون
+Wi-Fi / BT|Wi-Fi / BT|واي فاي / بلوتوث
+Network|Réseau|الشبكة
+Fingerprint|Empreinte|البصمة
+Before flashing: write down the original IMEI (box or sticker), try to back up the data, and get the customer’s agreement to lose it.|Avant de flasher : notez l’IMEI d’origine (boîte ou étiquette), essayez de sauvegarder les données et obtenez l’accord du client pour les perdre.|قبل التفليش: سجّل IMEI الأصلي (العلبة أو الملصق)، حاول نسخ البيانات احتياطياً، واحصل على موافقة الزبون على فقدانها.
+Symptoms|Symptômes|الأعراض
+Bootloop|Redémarre en boucle|إعادة تشغيل متكررة
+Stuck in recovery / fastboot|Bloqué en recovery / fastboot|عالق في recovery / fastboot
+Forgotten password|Mot de passe oublié|كلمة سر منسية
+IMEI null|IMEI nul|IMEI فارغ
+No network|Pas de réseau|لا توجد شبكة
+Failed update / bricked|Mise à jour échouée / briqué|تحديث فاشل / معطل
+Slow / virus|Lent / virus|بطيء / فيروس
+Android / ROM version|Version Android / ROM|إصدار أندرويد / ROM
+Security patch|Correctif de sécurité|تصحيح الأمان
+Chipset|Chipset|المعالج
+Bootloader|Bootloader|محمّل الإقلاع
+Unlocked|Déverrouillé|مفتوح
+Reachable modes|Modes accessibles|الأوضاع المتاحة
+Original IMEI from the box|IMEI d’origine (boîte)|IMEI الأصلي من العلبة
+Data backup|Sauvegarde des données|النسخ الاحتياطي للبيانات
+Impossible|Impossible|مستحيل
+Refused|Refusée|مرفوض
+Customer agrees to data loss|Le client accepte la perte des données|الزبون يوافق على فقدان البيانات
+Operations|Opérations|العمليات
+What was tested|Ce qui a été testé|ما تم اختباره
+Charging connector|Connecteur de charge|منفذ الشحن
+Battery connector|Connecteur batterie|موصل البطارية
+CPU / memory|CPU / mémoire|المعالج / الذاكرة
+Screen connector|Connecteur écran|موصل الشاشة
+Cameras / speaker / mic|Caméras / haut-parleur / micro|الكاميرات / السماعة / الميكروفون
+SIM / SD reader|Lecteur SIM / SD|قارئ الشريحة / الذاكرة
+✓ In range|✓ Dans la norme|✓ ضمن المجال
+✗ Out of range|✗ Hors norme|✗ خارج المجال
+Expected|Attendu|المتوقع
+Not tested|Non testé|لم يُختبر
+Cleaned|Nettoyé|نُظّف
+What I did|Ce que j’ai fait|ما قمت به
+Next step|Prochaine étape|الخطوة التالية
+Fault found|Panne trouvée|العطل المكتشف
+Decision|Décision|القرار
+Repairable|Réparable|قابل للإصلاح
+Needs parts|Pièces nécessaires|يحتاج قطعاً
+Needs a new quote|Nouveau devis nécessaire|يحتاج عرض سعر جديد
+✓ OK|✓ OK|✓ سليم
+✗ Fault|✗ Défaut|✗ عطل
+Next ›|Suivant ›|التالي ›
+‹ Back|‹ Retour|‹ رجوع
+✓ Done|✓ Terminé|✓ تم
+‹ Technician board|‹ Tableau technicien|‹ لوحة الفني
+✓ Saved|✓ Enregistré|✓ تم الحفظ
+⚠ Not saved|⚠ Non enregistré|⚠ لم يُحفظ
+Write what you did first.|Écrivez d’abord ce que vous avez fait.|اكتب أولاً ما قمت به.
+Diagnosis|Diagnostic|التشخيص
+🩺 Diagnosis|🩺 Diagnostic|🩺 التشخيص
+Test point|Point de test|نقطة القياس
+Measured|Mesuré|المقاس
+Tool|Outil|الأداة
+Firmware version|Version du firmware|إصدار البرنامج الثابت
+Operation|Opération|العملية
+＋ Add a row|＋ Ajouter une ligne|＋ إضافة سطر
+💾 Save this session|💾 Enregistrer cette séance|💾 حفظ هذه الجلسة
+Earlier sessions|Séances précédentes|الجلسات السابقة
+Fault type|Type de panne|نوع العطل
+Before|Avant|قبل
+⚠ Check again:|⚠ À revérifier :|⚠ أعد الفحص:
+✓ Everything tested is OK|✓ Tout ce qui a été testé est OK|✓ كل ما تم اختباره سليم
+After the repair, test every function again before|Après la réparation, testez à nouveau chaque fonction avant|بعد الإصلاح، اختبر كل وظيفة مجدداً قبل
+Then use|Utilisez ensuite|ثم استخدم
+on the technician board.|sur le tableau du technicien.|في لوحة الفني.
+Healthy Li-ion: 3.4–4.45 V. Below 3.0 V = deeply discharged; 0 V = protection tripped or dead cell.|Li-ion en bon état : 3,4–4,45 V. Sous 3,0 V = décharge profonde ; 0 V = protection déclenchée ou cellule morte.|بطارية ليثيوم سليمة: 3.4–4.45 فولت. أقل من 3.0 = تفريغ عميق؛ 0 فولت = حماية مفعّلة أو خلية ميتة.
+USB meter while charging a low battery: about 0.3–3 A (5 V; 9 V on fast charge). 0 A = not charging.|Testeur USB sur une batterie faible : environ 0,3–3 A (5 V ; 9 V en charge rapide). 0 A = ne charge pas.|مقياس USB مع بطارية فارغة: حوالي 0.3–3 أمبير (5 فولت؛ 9 فولت في الشحن السريع). 0 = لا يشحن.
+Lab supply set to 4.0–4.2 V with a 2–3 A limit, phone off: about 0 A. Several tens of mA or more while off = leak or short.|Alimentation réglée à 4,0–4,2 V, limite 2–3 A, téléphone éteint : environ 0 A. Plusieurs dizaines de mA ou plus à l’arrêt = fuite ou court-circuit.|مزود الطاقة على 4.0–4.2 فولت بحد 2–3 أمبير والهاتف مطفأ: حوالي 0 أمبير. عشرات الميلي أمبير أو أكثر = تسريب أو قصر.
+Pressing Power: current climbs in steps (power chip → CPU/RAM → screen) then moves while booting.|En appuyant sur Power : le courant monte par paliers (circuit d’alimentation → CPU/RAM → écran) puis varie pendant le démarrage.|عند الضغط على التشغيل: يرتفع التيار على مراحل (دارة الطاقة ← المعالج/الذاكرة ← الشاشة) ثم يتغير أثناء الإقلاع.
+Battery health under 80 % = worn (replacement advised).|Santé batterie sous 80 % = usée (remplacement conseillé).|صحة البطارية أقل من 80٪ = مستهلكة (يُنصح بتغييرها).
+Charge cycles: batteries are rated about 500 (older phones) to 1000 cycles (recent ones) before 80 %.|Cycles : les batteries sont prévues pour environ 500 (anciens téléphones) à 1000 cycles (récents) avant 80 %.|دورات الشحن: البطاريات مصممة لحوالي 500 (هواتف قديمة) إلى 1000 دورة (حديثة) قبل 80٪.
+0 A, no reaction: the phone does not see the Power button. Check the power button / flex, the fuse or filter on the main line, then the power chip (PMIC).|0 A, aucune réaction : le téléphone ne voit pas le bouton Power. Vérifiez le bouton / la nappe, le fusible ou filtre de la ligne principale, puis le circuit d’alimentation (PMIC).|0 أمبير بدون استجابة: الهاتف لا يرى زر التشغيل. افحص الزر / الفلات، الفيوز أو الفلتر على الخط الرئيسي، ثم دارة الطاقة (PMIC).
+Low current that stays fixed (a few tens of mA): the power chip starts but the CPU does not run. Look for a missing voltage, clock (crystal) or CPU / memory fault.|Courant faible et fixe (quelques dizaines de mA) : le circuit d’alimentation démarre mais pas le CPU. Cherchez une tension manquante, l’horloge (quartz) ou un défaut CPU / mémoire.|تيار ضعيف ثابت (عشرات الميلي أمبير): دارة الطاقة تعمل لكن المعالج لا. ابحث عن جهد مفقود، الساعة (الكريستال) أو عطل المعالج / الذاكرة.
+Rises then drops back again and again: the phone restarts by itself. Often a sensor or flex cable, storage, or software (try without the flexes connected).|Monte puis retombe en boucle : le téléphone redémarre seul. Souvent un capteur ou une nappe, le stockage ou le logiciel (essayez sans les nappes).|يرتفع ثم ينخفض مراراً: الهاتف يعيد التشغيل وحده. غالباً حساس أو فلات، الذاكرة أو البرنامج (جرّب بدون الفلاتات).
+Rises then stays at one value: stuck while starting. Often storage (eMMC/UFS) or software: check if the PC sees it (COM / BROM / EDL).|Monte puis reste à une valeur : bloqué au démarrage. Souvent le stockage (eMMC/UFS) ou le logiciel : vérifiez si le PC le voit (COM / BROM / EDL).|يرتفع ثم يثبت عند قيمة: عالق أثناء الإقلاع. غالباً الذاكرة (eMMC/UFS) أو البرنامج: تحقق إن كان الحاسوب يراه (COM / BROM / EDL).
+High current as soon as it is connected: short circuit on the main line. Find it with the thermal camera or rosin, diode mode 0.000–0.005 confirms it. Often a single capacitor.|Courant élevé dès le branchement : court-circuit sur la ligne principale. Trouvez-le à la caméra thermique ou à la colophane ; le mode diode 0,000–0,005 le confirme. Souvent un seul condensateur.|تيار عالٍ بمجرد التوصيل: قصر على الخط الرئيسي. حدّده بالكاميرا الحرارية أو القلفونية، ووضع الديود 0.000–0.005 يؤكده. غالباً مكثف واحد.
+Normal start: current climbs in steps, moves while booting, then settles at the lock screen. The fault is elsewhere (screen, flex, software).|Démarrage normal : le courant monte par paliers, varie pendant le démarrage puis se stabilise à l’écran de verrouillage. La panne est ailleurs (écran, nappe, logiciel).|إقلاع عادي: يرتفع التيار على مراحل ثم يستقر عند شاشة القفل. العطل في مكان آخر (الشاشة، الفلات، البرنامج).
+3.4–4.45 V (battery / supply voltage)|3,4–4,45 V (tension batterie / alimentation)|3.4–4.45 فولت (جهد البطارية / المزود)
+≈ VBAT (3.4–4.45 V)|≈ VBAT (3,4–4,45 V)|≈ VBAT (3.4–4.45 فولت)
+4.75–5.25 V with a charger (9 V on fast charge)|4,75–5,25 V avec un chargeur (9 V en charge rapide)|4.75–5.25 فولت مع الشاحن (9 فولت في الشحن السريع)
+1.8 V or ≈ VBAT, drops to 0 when pressed|1,8 V ou ≈ VBAT, tombe à 0 à l’appui|1.8 فولت أو ≈ VBAT، ينزل إلى 0 عند الضغط
+1.71–1.89 V|1,71–1,89 V|1.71–1.89 فولت
+Diode mode, red probe on GND: about 0.25–0.75. 0.000–0.005 = short|Mode diode, pointe rouge sur la masse : environ 0,25–0,75. 0,000–0,005 = court-circuit|وضع الديود، المجس الأحمر على الأرضي: حوالي 0.25–0.75. ‏0.000–0.005 = قصر
+Diode mode, red probe on GND: about 0.30–0.80. 0.000–0.005 = short|Mode diode, pointe rouge sur la masse : environ 0,30–0,80. 0,000–0,005 = court-circuit|وضع الديود، المجس الأحمر على الأرضي: حوالي 0.30–0.80. ‏0.000–0.005 = قصر
 💾 Backup & restore|💾 Sauvegarde & restauration|💾 النسخ الاحتياطي والاستعادة
 ⬇ Download a backup now|⬇ Télécharger une sauvegarde|⬇ تنزيل نسخة احتياطية الآن
 ↺ Restore a backup…|↺ Restaurer une sauvegarde…|↺ استعادة نسخة احتياطية…
