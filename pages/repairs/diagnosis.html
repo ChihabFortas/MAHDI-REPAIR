@@ -1,0 +1,130 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><!--boot--><style id="fouc">html{visibility:hidden}</style><script>setTimeout(function(){var f=document.getElementById('fouc');f&&f.remove()},5000)</script><link rel="modulepreload" href="../../js/common.js?v=72"><link rel="modulepreload" href="../../js/ui.js?v=72"><link rel="modulepreload" href="../../js/firebase-config.js?v=72"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"><link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"><!--/boot--><title>Mahdi Repair – Diagnosis</title>
+<link rel="stylesheet" href="../../css/common.css?v=72"><style>
+/* step-by-step diagnosis, made for the technician's tablet: big targets, one step on screen */
+.dx-top{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px;font-size:15px}
+.dx-top b.m{font-size:19px}.dx-top small{color:var(--mut)}
+.dx-steps{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;padding-bottom:2px}
+.dx-steps button{flex:1 0 auto;min-height:44px;border-radius:12px;font-size:14px;white-space:nowrap}
+.dx-steps button.on{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:700}
+.dx-steps button.done:not(.on){border-color:var(--ac);color:var(--ac)}
+.dx-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.dx-card h2{margin:0 0 4px;font-size:20px}.dx-card h3{margin:16px 0 6px;font-size:16px;color:var(--ac)}.dx-card p.h{margin:0 0 10px;color:var(--mut);font-size:14px}
+.dx-row{display:grid;grid-template-columns:minmax(150px,1fr) 2fr;gap:8px 12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.dx-row:last-child{border-bottom:0}.dx-row>label{font-size:15px}
+@media(max-width:640px){.dx-row{grid-template-columns:1fr}}
+.dx-ch{display:flex;flex-wrap:wrap;gap:6px}
+.dx-ch button{min-height:42px;padding:6px 14px;border-radius:99px;font-size:14px}
+.dx-ch button.on{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}
+.dx-ch button.on.bad{background:var(--bad);border-color:var(--bad)}
+.dx-row input,.dx-row textarea{min-height:42px;font-size:15px}
+.dx-grid{width:100%;border-collapse:collapse}.dx-grid td,.dx-grid th{padding:4px}.dx-grid input{width:100%;min-height:40px}
+.dx-nav{display:flex;gap:10px;position:sticky;bottom:0;background:var(--bg);padding:10px 0}
+.dx-nav button{flex:1;min-height:52px;font-size:16px;border-radius:12px}
+.dx-last{background:#fff7e0;border:1px solid #f0d58a;color:#5c4400;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:15px}
+.dx-log{border-left:4px solid var(--ac);background:var(--sub,#f8fafc);border-radius:8px;padding:8px 10px;margin:8px 0;font-size:14px}
+.dx-log small{color:var(--mut)}
+#dxs{font-size:13px;color:var(--mut);margin-left:auto}
+</style></head><body>
+<header><h1>Mahdi Repair – Diagnosis</h1><button id="bk">Technician board</button><button id="lo">Sign out</button></header>
+<main><div id="dx-top" class="dx-top">Loading…</div><div id="dx-last"></div><div class="dx-steps" id="dx-steps"></div><div id="dx-body"></div>
+<div class="dx-nav"><button id="dx-prev">← Back</button><span id="dxs"></span><button class="p" id="dx-next">Next →</button></div></main>
+<script type="module">
+import {$,esc,db,start,role,user,profile,devLine,logAudit} from "../../js/common.js?v=72";
+import {doc,onSnapshot,updateDoc,arrayUnion,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const code=new URLSearchParams(location.search).get('code');
+let T=null,D=null,step=0,timer=null,dirty=false,saving=false;
+const me=()=>(profile&&profile.name)||(user&&user.email)||'';
+const YN=[['yes','Yes'],['no','No']],OKF=[['ok','OK'],['bad','Fault']];
+
+// ---- the steps (the order the technician works in: outside, then open the phone, then tests) ----
+const FAULTS=[['dead','No power'],['liquid','Liquid damage'],['software','Software / firmware'],['other','Other fault']];
+const STEPS=[
+ {k:'device',name:'1. Device',title:'Device & history',hint:'The device details come from the reception ticket. Ask or check the history.',
+  rows:[['imei','IMEI / serial number','text'],['h.since','Fault since','text'],['h.drop','Dropped / hit',YN],['h.liquid','Liquid contact',YN],['h.charging','Died while charging',YN],['h.charger','Non-original charger',YN],['h.update','After an update / flash',YN],['h.opened','Opened / repaired elsewhere',YN],['h.data','Important data to keep',YN]]},
+ {k:'outside',name:'2. Outside',title:'Outside inspection',hint:'Before opening: check the outside of the device.',
+  rows:[['o.screen','Screen / glass',OKF],['o.touch','Touch',OKF],['o.back','Back cover',OKF],['o.frame','Frame (bent, cracked)',OKF],['o.port','Charging port',OKF],['o.buttons','Power / volume buttons',OKF],['o.cameras','Cameras / lenses',OKF],['o.audio','Speaker / earpiece / mic grille',OKF],['o.tray','SIM tray',OKF],['o.screws','Screws / factory seals',OKF],['o.note','Note','area']]},
+ {k:'inside',name:'3. Inside',title:'Inside (device opened)',hint:'Open the device and look for liquid, a swollen battery and physical damage.',
+  rows:[['i.liquid','Liquid / corrosion',[['none','None'],['light','Light'],['heavy','Heavy']]],['i.lci','Liquid indicator (LCI)',[['white','White'],['red','Red / pink']]],['i.battery','Battery',[['ok','OK'],['swollen','Swollen'],['damaged','Damaged']]],['i.board','Main board (cracked, bent)',OKF],['i.burnt','Burnt / missing components',[['no','No'],['yes','Yes']]],['i.conn','Connectors / flex cables',OKF],['i.shields','Shields / screws',OKF],['i.prev','Signs of a previous repair',[['no','No'],['yes','Yes']]],['i.note','Note','area']]},
+ {k:'tests',name:'4. Tests',title:'Tests by fault type',hint:'Choose the fault type(s); the tests for each appear below.'},
+ {k:'log',name:'5. Session',title:'This session',hint:'Write what you did today and the next step, so the next session starts from here.'},
+ {k:'end',name:'6. Result',title:'Diagnosis result',hint:'When the diagnosis is finished.'}];
+
+const TESTS={
+ dead:{title:'No power – power and measurements',rows:[['dead.vbat','Battery voltage (V)','num'],['dead.usb','On USB charge',[['nothing','Nothing'],['vibrates','Vibrates'],['logo','Logo'],['charges','Charges']]],['dead.plug','Current when plugged – power supply (A)','num'],['dead.power','Current when pressing Power (A)','num'],['dead.curr','Current behaviour',[['zero','0 A'],['fixed','Fixed'],['rise','Rises then drops'],['short','Short circuit']]],['dead.pc','Seen on PC (COM / BROM / EDL)','text'],['dead.hot','Hot spot (thermal camera / rosin)','text']],
+  grid:['dead.meas','Test point / line',['VBAT','VCC_MAIN / VSYS','VBUS (USB)','PWRKEY']]},
+ liquid:{title:'Liquid damage',rows:[['liq.kind','Liquid',[['fresh','Fresh water'],['salt','Salt water'],['sweet','Sweet drink'],['other','Other']]],['liq.time','Time since contact','text'],['liq.after','Switched on / charged after',YN],['liq.dried','Dried by the customer (rice…)',YN],
+   ['liq.z.port','Charging connector',[['light','Light'],['heavy','Heavy'],['clean','Cleaned']]],['liq.z.bat','Battery connector',[['light','Light'],['heavy','Heavy'],['clean','Cleaned']]],['liq.z.pmic','Power / PMIC area',[['light','Light'],['heavy','Heavy'],['clean','Cleaned']]],['liq.z.cpu','CPU / memory area',[['light','Light'],['heavy','Heavy'],['clean','Cleaned']]],['liq.z.lcd','Screen connector / flex',[['light','Light'],['heavy','Heavy'],['clean','Cleaned']]],['liq.z.cam','Cameras / speaker / mic',[['light','Light'],['heavy','Heavy'],['clean','Cleaned']]],['liq.z.sim','SIM / SD reader',[['light','Light'],['heavy','Heavy'],['clean','Cleaned']]],
+   ['liq.treat','Treatment done',[['strip','Full strip-down'],['ultra','Ultrasonic bath'],['ipa','Isopropyl alcohol'],['dry','Drying']],'multi'],['liq.retest','Works after cleaning',[['screen','Screen'],['touch','Touch'],['charge','Charge'],['sound','Sound'],['mic','Mic'],['cam','Cameras'],['wifi','Wi-Fi / BT'],['net','Network'],['finger','Fingerprint']],'multi']]},
+ software:{title:'Software / firmware',rows:[['sw.sym','Symptom',[['bootloop','Bootloop / logo'],['recovery','Stuck in recovery / fastboot'],['frp','FRP (Google account)'],['pass','Forgotten password'],['imei','IMEI null'],['net','No network'],['brick','Failed update / bricked'],['slow','Slow / crashes / virus']],'multi'],['sw.android','Android / ROM version','text'],['sw.patch','Security patch','text'],['sw.chip','Chipset',[['mtk','MediaTek'],['qcom','Qualcomm'],['unisoc','Unisoc'],['exynos','Exynos'],['other','Other']]],['sw.boot','Bootloader',[['locked','Locked'],['unlocked','Unlocked']]],['sw.mode','Mode reachable',[['recovery','Recovery'],['fastboot','Fastboot'],['brom','BROM / EDL'],['none','None']],'multi'],['sw.imei','Original IMEI (box / label)','text'],['sw.backup','Data backup',[['done','Done'],['impossible','Impossible'],['refused','Refused by customer']]],['sw.consent','Customer agrees to data loss',YN]],
+  ops:true},
+ other:{title:'Other fault',rows:[['oth.desc','What was tested','area']]}};
+
+// ---- tiny path helpers over the diagnosis object ----
+const get=(p)=>p.split('.').reduce((o,k)=>o==null?undefined:o[k],D);
+const set=(p,v)=>{const ks=p.split('.');let o=D;ks.slice(0,-1).forEach(k=>{if(typeof o[k]!=='object'||o[k]==null)o[k]={};o=o[k]});if(v===''||v==null||(Array.isArray(v)&&!v.length))delete o[ks.at(-1)];else o[ks.at(-1)]=v;touch()};
+const filled=k=>{if(k==='device')return !!(D.imei||D.h);if(k==='outside')return !!D.o;if(k==='inside')return !!D.i;if(k==='tests')return !!(D.types&&D.types.length);if(k==='log')return !!(D.log&&D.log.length);return !!D.end};
+
+function row([p,label,kind,multi]){
+ if(Array.isArray(kind)){const v=get(p),on=x=>multi?(v||[]).includes(x):v===x;
+  return `<div class="dx-row"><label>${esc(label)}</label><div class="dx-ch" data-k="${p}" ${multi?'data-m="1"':''}>${kind.map(([x,l])=>`<button type="button" data-v="${x}" class="${on(x)?'on':''} ${['bad','swollen','damaged','heavy','yes','red','short'].includes(x)&&!['h.','sw.'].some(s=>p.startsWith(s))?'bad':''}">${esc(l)}</button>`).join('')}</div></div>`}
+ const v=get(p)??'';
+ if(kind==='area')return `<div class="dx-row"><label>${esc(label)}</label><textarea data-k="${p}" rows="2">${esc(v)}</textarea></div>`;
+ return `<div class="dx-row"><label>${esc(label)}</label><input data-k="${p}" ${kind==='num'?'type="number" step="0.01" inputmode="decimal"':''} value="${esc(v)}"></div>`}
+
+const GD={};
+function grid(p,first,lines){GD[p]=lines.map(n=>({n}));const L=[...(get(p)||GD[p])];while(L.length<lines.length+2)L.push({});
+ return `<table class="dx-grid"><thead><tr><th>${esc(first)}</th><th>Expected</th><th>Measured</th></tr></thead><tbody>${L.map((r,i)=>`<tr>${['n','exp','got'].map(c=>`<td><input data-g="${p}" data-i="${i}" data-c="${c}" value="${esc(r[c]||'')}"></td>`).join('')}</tr>`).join('')}</tbody></table>`}
+function opsGrid(){const L=[...(get('sw.ops')||[])];while(L.length<3)L.push({});
+ return `<h3>Operations done</h3><table class="dx-grid"><thead><tr><th>Tool (box / software)</th><th>Firmware (version)</th><th>Operation</th><th>Result</th></tr></thead><tbody>${L.map((r,i)=>`<tr>${['tool','fw','op','res'].map(c=>`<td><input data-g="sw.ops" data-i="${i}" data-c="${c}" value="${esc(r[c]||'')}"></td>`).join('')}</tr>`).join('')}</tbody></table>`}
+
+function body(){const S=STEPS[step];let h=`<div class="dx-card"><h2>${esc(S.title)}</h2><p class="h">${esc(S.hint)}</p>`;
+ if(S.rows)h+=S.rows.map(row).join('');
+ if(S.k==='tests'){h+=row(['types','Fault type',FAULTS,'multi'])+'</div>';
+  for(const f of (D.types||[])){const X=TESTS[f];h+=`<div class="dx-card"><h2>${esc(X.title)}</h2>${X.rows.map(row).join('')}${X.grid?'<h3>Board measurements</h3>'+grid(...X.grid):''}${X.ops?opsGrid():''}</div>`}
+  if(!(D.types||[]).length)h+='<div class="dx-card"><p class="h">Choose a fault type above.</p></div>';return h}
+ if(S.k==='log'){const L=(D.log||[]).slice().reverse();
+  h+=row(['draft.done','What I did','area'])+row(['draft.result','Result','area'])+row(['draft.next','Next step','area'])+`<div style="margin-top:10px"><button type="button" class="p" id="dx-addlog" style="min-height:48px;width:100%">Save this session</button></div></div>`;
+  h+=`<div class="dx-card"><h2>Previous sessions</h2>${L.map(e=>`<div class="dx-log"><small>${new Date(e.at).toLocaleString()} · ${esc(e.byName||'')}</small><br><b>Done:</b> ${esc(e.done||'–')}<br><b>Result:</b> ${esc(e.result||'–')}<br><b>Next step:</b> ${esc(e.next||'–')}</div>`).join('')||'<p class="h">No session saved yet.</p>'}</div>`;return h}
+ if(S.k==='end'){h+=row(['end.found','Fault found','area'])+row(['end.parts','Parts needed','area'])+row(['end.outcome','Result',[['repairable','Repairable'],['parts','Needs parts'],['quote','Needs a new quote'],['unrepairable','Unrepairable']]])+`<p class="h" style="margin-top:12px">Then use <b>Request parts</b>, <b>New quote</b> or <b>Return without repair</b> on the technician board.</p>`}
+ return h+'</div>'}
+
+function draw(){if(!T||!D)return;
+ $('dx-steps').innerHTML=STEPS.map((s,i)=>`<button type="button" data-st="${i}" class="${i===step?'on':''} ${filled(s.k)?'done':''}">${filled(s.k)?'<span>✓</span> ':''}<span>${esc(s.name)}</span></button>`).join('');
+ $('dx-body').innerHTML=body();$('dx-prev').disabled=step===0;$('dx-next').textContent=step===STEPS.length-1?'Finish ✓':'Next →';
+ document.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>go(+b.dataset.st));
+ document.querySelectorAll('.dx-ch').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>{const p=g.dataset.k,v=b.dataset.v;
+  if(g.dataset.m){const a=new Set(get(p)||[]);a.has(v)?a.delete(v):a.add(v);set(p,[...a])}else set(p,get(p)===v?'':v);
+  if(p==='types'){draw();return}g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',g.dataset.m?(get(p)||[]).includes(x.dataset.v):get(p)===x.dataset.v))}));
+ document.querySelectorAll('[data-k]:is(input,textarea)').forEach(e=>e.oninput=()=>set(e.dataset.k,e.value.trim()));
+ document.querySelectorAll('[data-g]').forEach(e=>e.oninput=()=>{const p=e.dataset.g,L=[...(get(p)||GD[p]||[])].map(r=>({...(r||{})})),i=+e.dataset.i;while(L.length<=i)L.push({});L[i][e.dataset.c]=e.value.trim();while(L.length&&!Object.values(L.at(-1)).some(Boolean))L.pop();set(p,L)});
+ const al=$('dx-addlog');if(al)al.onclick=addLog;
+ const last=(D.log||[]).at(-1);$('dx-last').innerHTML=last&&last.next?`<div class="dx-last">▶ <b>Next step</b> (${new Date(last.at).toLocaleDateString()} · ${esc(last.byName||'')}): ${esc(last.next)}</div>`:''}
+
+// ---- saving: automatic, a moment after each change, and on every step change ----
+function touch(){dirty=true;$('dxs').textContent='…';clearTimeout(timer);timer=setTimeout(save,900)}
+async function save(){if(!dirty||saving||!T)return;saving=true;dirty=false;clearTimeout(timer);
+ const upd={diag:{...D,step,updatedAt:Date.now(),updatedBy:me()},updatedAt:serverTimestamp()};
+ if(T.status==='received'){upd.status='diagnose';upd.history=arrayUnion({s:'diagnose',t:Date.now()})}
+ try{await updateDoc(doc(db,'tickets',code),upd);if(upd.status)await updateDoc(doc(db,'tracking',code),{status:'diagnose'}).catch(()=>{});$('dxs').textContent='✓ Saved'}
+ catch(x){dirty=true;$('dxs').textContent='⚠ Not saved';alert(x.message)}
+ saving=false;if(dirty)touch()}
+async function go(i){step=Math.max(0,Math.min(STEPS.length-1,i));dirty=true;await save();draw();scrollTo(0,0)}
+async function addLog(){const d=D.draft||{};if(!d.done&&!d.result&&!d.next){alert('Write what you did or the next step first.');return}
+ D.log=[...(D.log||[]),{at:Date.now(),by:user.uid,byName:me(),done:d.done||'',result:d.result||'',next:d.next||''}];delete D.draft;dirty=true;await save();logAudit('ticket.diagnosis',code);draw()}
+
+// opened from the technician board in the same tab: go back there in place
+const backToBoard=()=>{location.href='technician.html'};
+$('dx-prev').onclick=()=>go(step-1);
+$('dx-next').onclick=async()=>{if(step<STEPS.length-1)return go(step+1);dirty=true;await save();backToBoard()};
+$('bk').onclick=async()=>{await save();backToBoard()};
+addEventListener('pagehide',()=>{if(dirty)save()});
+
+start(()=>{if(!code){$('dx-top').textContent='No ticket.';return}
+ onSnapshot(doc(db,'tickets',code),s=>{if(!s.exists()){$('dx-top').textContent='Ticket not found.';return}const first=!T;T=s.data();
+  if(first){D=JSON.parse(JSON.stringify(T.diag||{}));step=Math.min(STEPS.length-1,D.step||0);delete D.step;
+   if(!T.diag&&T.problem){const p=T.problem.toLowerCase();if(/allum|power|mort|dead|charge pas|لا يشتغل/.test(p))D.types=['dead'];else if(/eau|water|liquid|oxyd|ماء/.test(p))D.types=['liquid'];else if(/logiciel|software|flash|frp|bootloop|firmware|imei/.test(p))D.types=['software']}}
+  else if(T.diag&&!dirty&&!saving){const keep=step;D=JSON.parse(JSON.stringify(T.diag));delete D.step;step=keep}
+  $('dx-top').innerHTML=`<b class="m">${esc(T.model)}</b> <small>${esc(T.color||'')}</small><br><small>${esc(T.code)} · ${esc(T.firstName||'')} ${esc(T.lastName||'')} · ${esc(T.receivedDate||'')}${T.techName?' · '+esc(T.techName):''}</small><div style="margin-top:6px"><b>Problem:</b> ${esc(T.problem||'')}</div>${T.device?`<div><small>${devLine(T)}</small></div>`:''}`;
+  if(first||!document.activeElement||!document.activeElement.matches('input,textarea'))draw()})});
+</script></body></html>

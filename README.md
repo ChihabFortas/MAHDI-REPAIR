@@ -38,6 +38,13 @@ Run `node scripts/checklinks.mjs` to check every path.
 
 ---
 
+## Step-by-step diagnosis (technician tablet)
+- Each device card on the **Technician board** has a **🩺 Diagnosis** button. It opens `diagnosis.html?code=…`: six steps in the order the technician works: **Device & history** (device, customer and problem come from the reception ticket; IMEI and history questions), **Outside**, **Inside** (opened: liquid, swollen battery, board damage), **Tests** by fault type (No power with board measurements, Liquid damage, Software / firmware with the tools and firmware used, Other), **Session** (what I did, result, next step) and **Result**.
+- Every answer saves itself on the ticket (`tickets/{code}.diag`). Opening the diagnosis moves a ticket from Reception to Diagnose. Reopening resumes on the last step and shows the last **Next step**, which also appears on the board card.
+- The fault type is pre-selected from the reception problem when it says so (does not power on, water, software…).
+- **Publish the updated `firestore.rules`** (technicians may now write `diag` on their own tickets).
+- Test: `node tests/diagnosis.test.cjs`.
+
 # Changelog
 
 ## Backup before importing; device search by default

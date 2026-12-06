@@ -1660,7 +1660,160 @@ Signed|Signé|تم التوقيع
 Least profitable repairs|Réparations les moins rentables|الإصلاحات الأقل ربحاً
 Bonuses|Primes|المكافآت
 Profit|Bénéfice|الربح
-Per repair|Par réparation|لكل إصلاح`;
+Per repair|Par réparation|لكل إصلاح
+Mahdi Repair – Diagnosis|Mahdi Repair – Diagnostic|مهدي ريبير – التشخيص
+🩺 Diagnosis|🩺 Diagnostic|🩺 التشخيص
+Loading…|Chargement…|جارٍ التحميل…
+Next →|Suivant →|← التالي
+Finish ✓|Terminer ✓|إنهاء ✓
+✓ Saved|✓ Enregistré|✓ تم الحفظ
+⚠ Not saved|⚠ Non enregistré|⚠ لم يُحفظ
+No ticket.|Aucun ticket.|لا توجد تذكرة.
+Problem:|Panne :|العطل:
+Next step|Prochaine étape|الخطوة التالية
+1. Device|1. Appareil|1. الجهاز
+2. Outside|2. Extérieur|2. الخارج
+3. Inside|3. Intérieur|3. الداخل
+4. Tests|4. Tests|4. الاختبارات
+5. Session|5. Séance|5. الجلسة
+6. Result|6. Résultat|6. النتيجة
+Device & history|Appareil et historique|الجهاز والسوابق
+The device details come from the reception ticket. Ask or check the history.|Les infos de l'appareil viennent du ticket de réception. Vérifiez l'historique.|بيانات الجهاز تأتي من تذكرة الاستقبال. تحقق من السوابق.
+IMEI / serial number|IMEI / N° de série|IMEI / الرقم التسلسلي
+Fault since|Panne depuis|العطل منذ
+Dropped / hit|Chute / choc|سقوط / صدمة
+Liquid contact|Contact avec un liquide|ملامسة سائل
+Died while charging|Mort pendant la charge|توقف أثناء الشحن
+Non-original charger|Chargeur non d'origine|شاحن غير أصلي
+After an update / flash|Après une mise à jour / flash|بعد تحديث / تفليش
+Opened / repaired elsewhere|Ouvert / réparé ailleurs|فُتح / أُصلح في مكان آخر
+Important data to keep|Données importantes à garder|بيانات مهمة يجب حفظها
+Outside inspection|Inspection extérieure|الفحص الخارجي
+Before opening: check the outside of the device.|Avant d'ouvrir : vérifiez l'extérieur de l'appareil.|قبل الفتح: افحص الجهاز من الخارج.
+Screen / glass|Écran / vitre|الشاشة / الزجاج
+Touch|Tactile|اللمس
+Back cover|Vitre arrière|الغطاء الخلفي
+Frame (bent, cracked)|Châssis (plié, fissuré)|الإطار (منحنٍ، مشقوق)
+Power / volume buttons|Boutons Power / volume|أزرار التشغيل / الصوت
+Cameras / lenses|Caméras / lentilles|الكاميرات / العدسات
+Speaker / earpiece / mic grille|Haut-parleur / écouteur / grille micro|السماعة / سماعة الأذن / شبكة الميكروفون
+Screws / factory seals|Vis / scellés d'origine|البراغي / أختام المصنع
+Fault|Défaut|عطل
+Inside (device opened)|Intérieur (appareil ouvert)|الداخل (الجهاز مفتوح)
+Open the device and look for liquid, a swollen battery and physical damage.|Ouvrez l'appareil et cherchez liquide, batterie gonflée et dégâts physiques.|افتح الجهاز وابحث عن سائل أو بطارية منتفخة أو ضرر مادي.
+Liquid / corrosion|Liquide / oxydation|سائل / أكسدة
+Heavy|Forte|شديدة
+Liquid indicator (LCI)|Indicateur d'humidité (LCI)|مؤشر الرطوبة (LCI)
+Red / pink|Rouge / rose|أحمر / وردي
+Swollen|Gonflée|منتفخة
+Main board (cracked, bent)|Carte mère (fissurée, pliée)|اللوحة الأم (مشقوقة، منحنية)
+Burnt / missing components|Composants brûlés / manquants|مكونات محترقة / مفقودة
+Connectors / flex cables|Connecteurs / nappes|الموصلات / الكابلات المرنة
+Shields / screws|Blindages / vis|الدروع / البراغي
+Signs of a previous repair|Traces d'une réparation précédente|آثار إصلاح سابق
+Tests by fault type|Tests par type de panne|الاختبارات حسب نوع العطل
+Choose the fault type(s); the tests for each appear below.|Choisissez le type de panne ; ses tests s'affichent en dessous.|اختر نوع العطل؛ تظهر اختباراته أدناه.
+Fault type|Type de panne|نوع العطل
+No power|Ne s'allume pas|لا يشتغل
+Liquid damage|Oxydation / liquide|ضرر سائل
+Software / firmware|Logiciel / firmware|برمجيات / فيرموير
+Other fault|Autre panne|عطل آخر
+Choose a fault type above.|Choisissez un type de panne ci-dessus.|اختر نوع العطل أعلاه.
+No power – power and measurements|Ne s'allume pas – alimentation et mesures|لا يشتغل – التغذية والقياسات
+Battery voltage (V)|Tension batterie (V)|جهد البطارية (V)
+On USB charge|En charge USB|عند الشحن USB
+Nothing|Rien|لا شيء
+Vibrates|Vibre|يهتز
+Logo|Logo|الشعار
+Charges|Charge|يشحن
+Current when plugged – power supply (A)|Courant au branchement – alim (A)|التيار عند التوصيل – مزود الطاقة (A)
+Current when pressing Power (A)|Courant à l'appui Power (A)|التيار عند الضغط على زر التشغيل (A)
+Current behaviour|Comportement du courant|سلوك التيار
+Rises then drops|Monte puis retombe|يرتفع ثم ينخفض
+Short circuit|Court-circuit|دائرة قصر
+Seen on PC (COM / BROM / EDL)|Détecté sur PC (COM / BROM / EDL)|يظهر على الحاسوب (COM / BROM / EDL)
+Hot spot (thermal camera / rosin)|Point chaud (caméra thermique / colophane)|نقطة ساخنة (كاميرا حرارية / قلفونية)
+Board measurements|Mesures sur la carte|قياسات اللوحة
+Test point / line|Point de test / ligne|نقطة القياس / الخط
+Expected|Attendu|المتوقع
+Measured|Mesuré|المقاس
+Liquid|Liquide|السائل
+Fresh water|Eau douce|ماء عذب
+Salt water|Eau salée|ماء مالح
+Sweet drink|Boisson sucrée|مشروب سكري
+Time since contact|Temps depuis le contact|الوقت منذ الملامسة
+Switched on / charged after|Allumé / chargé après|شُغّل / شُحن بعدها
+Dried by the customer (rice…)|Séché par le client (riz…)|جففه الزبون (أرز…)
+Charging connector|Connecteur de charge|موصل الشحن
+Battery connector|Connecteur batterie|موصل البطارية
+Power / PMIC area|Zone alimentation / PMIC|منطقة التغذية / PMIC
+CPU / memory area|Zone CPU / mémoire|منطقة المعالج / الذاكرة
+Screen connector / flex|Connecteur écran / nappe|موصل الشاشة / الكابل
+Cameras / speaker / mic|Caméras / haut-parleur / micro|الكاميرات / السماعة / الميكروفون
+SIM / SD reader|Lecteur SIM / SD|قارئ الشريحة / SD
+Cleaned|Nettoyé|تم التنظيف
+Treatment done|Traitement effectué|المعالجة المنجزة
+Full strip-down|Démontage complet|تفكيك كامل
+Ultrasonic bath|Bain à ultrasons|حوض الموجات فوق الصوتية
+Isopropyl alcohol|Alcool isopropylique|كحول الأيزوبروبيل
+Drying|Séchage|التجفيف
+Works after cleaning|Fonctionne après nettoyage|يعمل بعد التنظيف
+Mic|Micro|الميكروفون
+Wi-Fi / BT|Wi-Fi / BT|واي فاي / بلوتوث
+Network|Réseau|الشبكة
+Fingerprint|Empreinte|البصمة
+Symptom|Symptôme|العَرَض
+Bootloop / logo|Bootloop / logo|إعادة تشغيل متكررة / الشعار
+Stuck in recovery / fastboot|Bloqué en recovery / fastboot|عالق في recovery / fastboot
+FRP (Google account)|FRP (compte Google)|FRP (حساب جوجل)
+Forgotten password|Mot de passe oublié|كلمة سر منسية
+IMEI null|IMEI nul|IMEI فارغ
+No network|Pas de réseau|لا توجد شبكة
+Failed update / bricked|Mise à jour échouée / brické|تحديث فاشل / معطل
+Slow / crashes / virus|Lent / plantages / virus|بطء / توقف / فيروس
+Android / ROM version|Version Android / ROM|إصدار أندرويد / ROM
+Security patch|Patch de sécurité|تصحيح الأمان
+Chipset|Chipset|الشريحة
+Bootloader|Bootloader|محمل الإقلاع
+Unlocked|Déverrouillé|مفتوح
+Mode reachable|Mode accessible|الوضع المتاح
+None|Aucun|لا شيء
+Original IMEI (box / label)|IMEI d'origine (boîte / étiquette)|IMEI الأصلي (العلبة / الملصق)
+Data backup|Sauvegarde des données|نسخ البيانات احتياطياً
+Impossible|Impossible|مستحيل
+Refused by customer|Refusé par le client|رفضه الزبون
+Customer agrees to data loss|Client d'accord pour la perte des données|الزبون موافق على فقدان البيانات
+Operations done|Opérations effectuées|العمليات المنجزة
+Tool (box / software)|Outil (box / logiciel)|الأداة (بوكس / برنامج)
+Firmware (version)|Firmware (version)|الفيرموير (الإصدار)
+Operation|Opération|العملية
+What was tested|Ce qui a été testé|ما تم اختباره
+This session|Cette séance|هذه الجلسة
+Write what you did today and the next step, so the next session starts from here.|Notez ce que vous avez fait et la prochaine étape, pour reprendre ici la prochaine fois.|اكتب ما فعلته اليوم والخطوة التالية لتبدأ الجلسة القادمة من هنا.
+What I did|Ce que j'ai fait|ما قمت به
+Save this session|Enregistrer cette séance|حفظ هذه الجلسة
+Previous sessions|Séances précédentes|الجلسات السابقة
+Done:|Fait :|تم:
+Result:|Résultat :|النتيجة:
+Next step:|Prochaine étape :|الخطوة التالية:
+No session saved yet.|Aucune séance enregistrée.|لا توجد جلسة محفوظة بعد.
+Write what you did or the next step first.|Notez d'abord ce que vous avez fait ou la prochaine étape.|اكتب أولاً ما قمت به أو الخطوة التالية.
+Diagnosis result|Résultat du diagnostic|نتيجة التشخيص
+When the diagnosis is finished.|Quand le diagnostic est terminé.|عند انتهاء التشخيص.
+Fault found|Panne trouvée|العطل المكتشف
+Repairable|Réparable|قابل للإصلاح
+Needs parts|Pièces à commander|يحتاج قطعاً
+Needs a new quote|Nouveau devis nécessaire|يحتاج عرض سعر جديد
+Then use|Ensuite utilisez|ثم استخدم
+or|ou|أو
+on the technician board.|sur le tableau technicien.|في لوحة التقني.
+Yes|Oui|نعم
+No|Non|لا
+Screen|Écran|الشاشة
+Charge|Charge|الشحن
+Sound|Son|الصوت
+Cameras|Caméras|الكاميرات
+Result|Résultat|النتيجة`;
 const D=new Map();RAW.split('\n').forEach(l=>{const [e,f,a]=l.split('|');D.set(e,{fr:f,ar:a})});
 const PAT=[[/^(\d+) in stock( · .*)?$/,'$1 en stock$2','$1 في المخزون$2'],[/^Out of stock( · .*)?$/,'Rupture de stock$1','نفد من المخزون$1'],[/^(\d+) available$/,'$1 disponible(s)','$1 متوفر'],[/^Held \((\d+)\)$/,'En attente ($1)','معلّق ($1)'],[/^(\d+) items$/,'$1 articles','$1 عنصر'],[/^Quote total: (.*)$/,'Total du devis : $1','إجمالي العرض: $1'],[/^Total: (.*)$/,'Total : $1','المجموع: $1'],[/^(.*) \(late\)$/,'$1 (en retard)','$1 (متأخر)'],[/^Quote (.+)$/,'Devis $1','عرض $1'],[/^Clocked out · (.*) worked$/,'Parti · $1 travaillées','تم الانصراف · عمل $1'],[/^On break since (.*)$/,'En pause depuis $1','في استراحة منذ $1'],[/^Working since (.*) · (.*)$/,'Au travail depuis $1 · $2','يعمل منذ $1 · $2'],[/^Camera not available: (.*)$/,'Caméra indisponible : $1','الكاميرا غير متاحة: $1'],[/^Could not complete the hand-over: (.*)$/,'Impossible de terminer la remise : $1','تعذّر إتمام التسليم: $1'],[/^Print failed: (.*)$/,'Échec de l’impression : $1','فشلت الطباعة: $1'],[/^Role: (.*)$/,'Rôle : $1','الدور: $1'],[/^User: (.*)$/,'Utilisateur : $1','المستخدم: $1'],[/^(.*) – repair tracking$/,'$1 – suivi des réparations','$1 – تتبع الإصلاح']];
 export function t(s){if(S.lang==='en')return s;const k=String(s).trim();if(!k)return s;const e=D.get(k);if(e&&e[S.lang])return String(s).replace(k,()=>e[S.lang]);
