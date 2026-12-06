@@ -43,7 +43,7 @@ service cloud.firestore {
       allow read: if front() || anyOf(['inventory']) || (anyOf(['technician']) && (resource.data.techId == request.auth.uid || resource.data.repairedBy == request.auth.uid));
       allow create: if front();
       allow update: if front()
-        || (anyOf(['technician']) && resource.data.techId == request.auth.uid && onlyKeys(['status','items','services','history','updatedAt','pendingQuote','noRepair','repairedBy','repairedByName','repairedAt','repairLevel']))
+        || (anyOf(['technician']) && resource.data.techId == request.auth.uid && onlyKeys(['status','items','services','history','updatedAt','pendingQuote','noRepair','repairedBy','repairedByName','repairedAt','repairLevel','diag']))
         || (anyOf(['inventory']) && onlyKeys(['items','updatedAt']));
       allow delete: if boss();
       match /photos/{pid} {
