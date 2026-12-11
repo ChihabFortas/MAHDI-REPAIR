@@ -144,7 +144,7 @@ addEventListener('resize',()=>{if(R)draw()});
 const bub=(t,c)=>{const e=document.createElement('div');e.className='m '+c;e.textContent=t;$('cb').append(e);$('cb').scrollTop=1e9;return e};
 async function ask(q){q=(q||$('q').value).trim();if(!q||!R)return;$('q').value='';$('em').textContent='';bub(q,'u');const w=bub('…','a');$('sd').disabled=true;
  try{const fn=httpsCallable(getFunctions(auth.app,'europe-west1'),'advisor'),r=await fn({question:q,facts:R.facts,lang:S.lang,history:HIST});const t=(r.data&&r.data.text)||'';w.textContent=t||'–';HIST.push({role:'user',content:q},{role:'assistant',content:t})}
- catch(e){w.remove();const nf=/not-found|internal|unavailable|CORS|Failed to fetch/i.test(e.code+' '+e.message);$('em').textContent=(nf?L('The AI function is not reachable. Deploy it first (see README → “AI advisor”). ','La fonction IA est inaccessible. Déployez-la d’abord (README → « AI advisor »). ','دالة الذكاء الاصطناعي غير متاحة. انشرها أولاً (README ← «AI advisor»). '):'')+(e.message||'')}
+ catch(e){w.remove();const nf=/not-found|internal|unavailable|CORS|Failed to fetch/i.test(e.code+' '+e.message);$('em').textContent=(nf?L('The AI function is not reachable. Deploy it first (see docs/SETUP.md → “AI advisor”). ','La fonction IA est inaccessible. Déployez-la d’abord (docs/SETUP.md → « AI advisor »). ','دالة الذكاء الاصطناعي غير متاحة. انشرها أولاً (docs/SETUP.md ← «AI advisor»). '):'')+(e.message||'')}
  $('sd').disabled=false}
 $('sd').onclick=()=>ask();$('q').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask()}};
 $('mo').onchange=draw;$('rf').onclick=load;

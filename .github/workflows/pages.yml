@@ -1,6 +1,6 @@
 name: Deploy website
 # Publishes the site to GitHub Pages. Firebase settings and the shop name come from
-# Settings > Secrets and variables > Actions, as Variables or Secrets (see README "Configuration").
+# Settings > Secrets and variables > Actions, as Variables or Secrets (see docs/SETUP.md "Configuration").
 # One-time: Settings > Pages > Source = "GitHub Actions".
 on:
   workflow_dispatch:
