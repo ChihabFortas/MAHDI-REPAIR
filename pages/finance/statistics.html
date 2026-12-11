@@ -42,8 +42,7 @@ body[data-st=sales] #fch,body[data-st=sales] #fct,body[data-st=rep] #fch,body[da
 <div class="kp" id="rpk"></div><div style="overflow-x:auto"><table id="rpt"><thead><tr><th>Technician</th><th class="n">L0</th><th class="n">L1</th><th class="n">L2</th><th class="n">L3</th><th class="n">Repairs</th><th class="n">Revenue</th><th class="n">Parts</th><th class="n">Bonus</th><th class="n">Profit</th><th class="n">Per repair</th><th class="n">Margin</th></tr></thead><tbody></tbody></table></div>
 <div id="rpd" hidden style="margin-top:12px"><b id="rpdt"></b><div style="overflow-x:auto"><table id="rpdl"><thead><tr><th>Ticket</th><th>Device</th><th>Level</th><th>Handed over</th><th class="n">Price</th><th class="n">Parts</th><th class="n">Bonus</th><th class="n">Profit</th></tr></thead><tbody></tbody></table></div></div>
 <div style="overflow-x:auto;margin-top:10px"><table id="rpl"><thead><tr><th>Level</th><th class="n">Repairs</th><th class="n">Revenue</th><th class="n">Profit</th><th class="n">Per repair</th></tr></thead><tbody></tbody></table></div>
-<details class="card" id="bnc" style="margin-top:12px"><summary><b>🏅 Bonus per repair level</b> <small id="bnsum" style="color:var(--mut)"></small></summary><p style="color:var(--mut);margin:8px 0">Amount paid to the technician for each repaired device, by repair level. A technician can have their own amounts (leave empty to use the shop amount). Only the administrator can change them.</p>
-<div id="bnr" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px"></div><div id="bno" style="margin-top:12px;overflow-x:auto"></div><div class="bar" style="margin-top:10px"><button class="p" id="bns" style="flex:0 0 auto">Save amounts</button><span id="bnm" style="align-self:center;color:var(--mut)"></span></div></details>
+<div class="card" id="bnc" style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>🏅 Bonus per repair level</b> <small id="bnsum" style="color:var(--mut)"></small><button class="p" id="bng" style="margin-inline-start:auto;flex:0 0 auto">Set the amounts and levels in Team → Pay &amp; bonuses</button></div>
 <details style="margin-top:10px"><summary>Least profitable repairs</summary><div style="overflow-x:auto"><table id="rpw"><thead><tr><th>Ticket</th><th>Device</th><th>Technician</th><th class="n">Price</th><th class="n">Parts</th><th class="n">Bonus</th><th class="n">Profit</th></tr></thead><tbody></tbody></table></div></details></section><div id="pa"></div>
 <script type="module">
 import {$,esc,db,start,money,num,watchParts,role} from "../../js/common.js?v=72";
@@ -141,7 +140,7 @@ $('xl').onclick=()=>{const h=['Period','Purchases','In-shop sales','Online sales
 $('pr').onclick=()=>{$('pa').innerHTML=`<h2>Statistics ${$('sf').value} → ${$('st').value}${$('fnote').textContent?' · '+esc($('fnote').textContent):''}</h2>`+$('tbl').outerHTML+`<div style="max-width:420px;margin-top:10px">${$('chv').innerHTML}</div>`;let st=$('ps');if(!st){st=document.createElement('style');st.id='ps';document.head.appendChild(st)}st.textContent='@page{size:A4 landscape;margin:10mm}';setTimeout(()=>rdPrint('report'),150)};
 </script><script type="module">import {reportTools} from "../../js/report.js?v=72";reportTools();</script><script type="module">
 /* Repair profit: price − parts used (their purchase cost) − technician bonus, for repairs handed over in the period */
-import {$,esc,db,start,money,num,role,user,logAudit} from "../../js/common.js?v=72";
+import {$,esc,db,start,money,num,role,goPage} from "../../js/common.js?v=72";
 import {collection,onSnapshot,doc,setDoc,query,where,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 let TK=[],SELW=null,TS=[],edited=false,BN={rates:[0,0,0,0],overrides:{}};const LV=['L0 · Basic','L1 · Normal','L2 · Difficult','L3 · Most difficult'];
 const rate=(u,l)=>{const o=(BN.overrides||{})[u];return o&&o[l]!=null?num(o[l]):num((BN.rates||[])[l])};
@@ -164,12 +163,7 @@ start(()=>{/* profit is for managers and admins only, even if Access rights open
  onSnapshot(doc(db,'settings','bonus'),s=>{BN={rates:[0,0,0,0],overrides:{},...(s.data()||{})};draw();drawBn()},()=>{});
  onSnapshot(collection(db,'technicians'),s=>{TS=s.docs.map(d=>({...d.data(),id:d.id})).filter(t=>t.active!==false).sort((a,b)=>(a.name||'').localeCompare(b.name||''));drawBn()},()=>{});
  document.addEventListener('stats:range',draw)});
-/* bonus per repair level (shop amount + per-technician amounts); only an admin can change them */
-const LVF=['Level 0 – Basic','Level 1 – Normal','Level 2 – Difficult','Level 3 – Most difficult'];
-function drawBn(){if(edited)return;const ro=role!=='admin'?'disabled':'';$('bnsum').textContent='· '+[0,1,2,3].map(i=>'L'+i+' '+money(num(BN.rates[i]))).join(' · ');
- $('bnr').innerHTML=LVF.map((l,i)=>`<div><label>${l}</label><input type="number" min="0" step="0.01" data-r="${i}" value="${num(BN.rates[i])}" ${ro}></div>`).join('');
- $('bno').innerHTML=`<table style="min-width:0"><thead><tr><th>Technician (own amounts)</th>${[0,1,2,3].map(i=>`<th>L${i}</th>`).join('')}</tr></thead><tbody>${TS.map(u=>`<tr><td>${esc(u.name)}</td>${[0,1,2,3].map(i=>`<td><input type="number" min="0" step="0.01" style="width:90px" data-o="${esc(u.id)}|${i}" value="${(BN.overrides[u.id]||[])[i]??''}" placeholder="–" ${ro}></td>`).join('')}</tr>`).join('')||'<tr><td colspan="5">No technicians.</td></tr>'}</tbody></table>`;
- $('bns').hidden=role!=='admin';if(role!=='admin')$('bnm').textContent='Only the administrator can change the amounts.';$('bnc').querySelectorAll('input').forEach(i=>i.oninput=()=>{edited=true})}
-$('bns').onclick=async()=>{if(role!=='admin')return;const rates=[...$('bnr').querySelectorAll('[data-r]')].map(x=>num(x.value)),ov={};$('bno').querySelectorAll('[data-o]').forEach(x=>{const [id,i]=x.dataset.o.split('|');(ov[id]=ov[id]||[null,null,null,null])[+i]=x.value===''?null:num(x.value)});Object.keys(ov).forEach(k=>{if(ov[k].every(v=>v==null))delete ov[k]});
- try{await setDoc(doc(db,'settings','bonus'),{rates,overrides:ov,updatedBy:user.email,at:serverTimestamp()});logAudit('bonus.save',rates.join(' / '));edited=false;$('bnm').textContent='✓ Saved';drawBn()}catch(x){$('bnm').textContent=x.message}};
+/* bonus per repair level: shown here, set in Team → Pay & bonuses (one place) */
+function drawBn(){$('bnsum').textContent='· '+[0,1,2,3].map(i=>'L'+i+' '+money(num(BN.rates[i]))).join(' · ')}
+$('bng').onclick=()=>goPage('techreport.html');
 </script></body></html>

@@ -49,9 +49,7 @@ const ST=/\/pages\/finance\/statistics\.html/;
  check(ka&&bo(ka[8])==='500'&&ya&&bo(ya[8])==='1100','bonus uses the level amounts and the technician’s own amount (Karim 500, Yacine 300 + 800 = 1 100)');
  await f.evaluate(()=>document.querySelector('#rpt tbody tr[data-w="t2"]').click());await page.waitForTimeout(200);
  check(await f.evaluate(()=>!document.getElementById('rpd').hidden&&/RD-004/.test(document.getElementById('rpdl').innerText)&&/RD-005/.test(document.getElementById('rpdl').innerText)&&!/RD-001/.test(document.getElementById('rpdl').innerText)),'clicking a technician lists his repairs');
- await f.click('#bnc summary');await f.fill('#bnr [data-r="0"]','150');await f.click('#bns');await page.waitForTimeout(500);
- check(await f.evaluate(()=>window.__DB.settings.bonus.rates[0]===150),'the admin sets the bonus per level here (L0 = 150)');
- const ka2=await f.evaluate(()=>[...document.querySelector('#rpt tbody tr[data-w="t1"]').cells].map(c=>c.textContent));check(bo(ka2[8])==='550','…and the bonus is recalculated at once (Karim 550)');
+ check(await f.evaluate(()=>!document.querySelector('#bnr')&&/L0/.test(document.getElementById('bnsum').textContent)),'Statistics shows the bonus amounts and links to Pay & bonuses, where they are set');
  // month filter applies to the repairs sub-page
  await f.fill('#fm','2020-01');await f.dispatchEvent('#fm','change');await page.waitForTimeout(400);
  check(await f.evaluate(()=>/No delivered repairs/.test(document.querySelector('#rpt tbody').innerText)),'choosing another month updates the repairs sub-page');

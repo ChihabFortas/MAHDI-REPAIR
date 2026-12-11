@@ -1834,7 +1834,31 @@ Signed|Signé|تم التوقيع
 Least profitable repairs|Réparations les moins rentables|الإصلاحات الأقل ربحاً
 Bonuses|Primes|المكافآت
 Profit|Bénéfice|الربح
-Per repair|Par réparation|لكل إصلاح`;
+Per repair|Par réparation|لكل إصلاح
+Set automatically from the problems|Défini automatiquement selon les pannes|يُحدَّد تلقائيًا حسب الأعطال
+No fault in the list: default level|Panne hors liste : niveau par défaut|عطل غير موجود في القائمة: المستوى الافتراضي
+⚙️ Bonus settings|⚙️ Réglages des primes|⚙️ إعدادات المكافآت
+Each repaired device earns the technician the amount of its repair level. The level is set automatically on each new ticket from its problems (list below). Only the administrator can change these settings.|Chaque appareil réparé rapporte au technicien le montant de son niveau. Le niveau est défini automatiquement sur chaque nouvelle fiche selon ses pannes (liste ci-dessous). Seul l'administrateur peut modifier ces réglages.|كل جهاز يتم إصلاحه يمنح التقني مبلغ مستواه. يُحدَّد المستوى تلقائيًا في كل وصل جديد حسب أعطاله (القائمة أدناه). المدير وحده يمكنه تغيير هذه الإعدادات.
+💰 Bonus per repair level|💰 Prime par niveau de réparation|💰 المكافأة حسب مستوى الإصلاح
+🧩 Levels by fault|🧩 Niveaux par panne|🧩 المستويات حسب العطل
+Choose which fault goes to which level. A ticket with several problems takes the highest level.|Choisissez le niveau de chaque panne. Une fiche avec plusieurs pannes prend le niveau le plus élevé.|اختر مستوى كل عطل. الوصل الذي فيه عدة أعطال يأخذ أعلى مستوى.
+＋ Add a fault|＋ Ajouter une panne|＋ إضافة عطل
+Level when no fault matches|Niveau si aucune panne ne correspond|المستوى إذا لم يطابق أي عطل
+Save settings|Enregistrer les réglages|حفظ الإعدادات
+Base salary|Salaire de base|الراتب الأساسي
+Total pay|Total à payer|مجموع الأجر
+Bonus per repair|Prime par réparation|المكافأة لكل إصلاح
+Warranty returns (no bonus)|Retours sous garantie (sans prime)|مرتجعات الضمان (بدون مكافأة)
+warranty|garantie|ضمان
+Only the administrator can change the settings.|Seul l'administrateur peut modifier les réglages.|المدير وحده يمكنه تغيير الإعدادات.
+No faults yet.|Aucune panne pour l'instant.|لا توجد أعطال بعد.
+Set the amounts and levels in Team → Pay & bonuses|Régler montants et niveaux dans Équipe → Paie & primes|اضبط المبالغ والمستويات في الفريق ← الأجور والمكافآت
+Charging port replacement|Changement du connecteur de charge|تغيير منفذ الشحن
+Back door replacement|Changement de la porte arrière|تغيير الغطاء الخلفي
+Charging fault (board)|Panne de charge (carte mère)|عطل شحن كبير (اللوحة الأم)
+CPU fault|Panne processeur (CPU)|عطل المعالج
+RAM / memory fault|Panne RAM / mémoire|عطل الرام / الذاكرة
+Technician (own amounts)|Technicien (montants propres)|التقني (مبالغ خاصة)`;
 const D=new Map();RAW.split('\n').forEach(l=>{const [e,f,a]=l.split('|');D.set(e,{fr:f,ar:a})});
 const PAT=[[/^(\d+) in stock( · .*)?$/,'$1 en stock$2','$1 في المخزون$2'],[/^Out of stock( · .*)?$/,'Rupture de stock$1','نفد من المخزون$1'],[/^(\d+) available$/,'$1 disponible(s)','$1 متوفر'],[/^Held \((\d+)\)$/,'En attente ($1)','معلّق ($1)'],[/^(\d+) items$/,'$1 articles','$1 عنصر'],[/^Quote total: (.*)$/,'Total du devis : $1','إجمالي العرض: $1'],[/^Total: (.*)$/,'Total : $1','المجموع: $1'],[/^(.*) \(late\)$/,'$1 (en retard)','$1 (متأخر)'],[/^Quote (.+)$/,'Devis $1','عرض $1'],[/^Clocked out · (.*) worked$/,'Parti · $1 travaillées','تم الانصراف · عمل $1'],[/^On break since (.*)$/,'En pause depuis $1','في استراحة منذ $1'],[/^Working since (.*) · (.*)$/,'Au travail depuis $1 · $2','يعمل منذ $1 · $2'],[/^Camera not available: (.*)$/,'Caméra indisponible : $1','الكاميرا غير متاحة: $1'],[/^Could not complete the hand-over: (.*)$/,'Impossible de terminer la remise : $1','تعذّر إتمام التسليم: $1'],[/^Print failed: (.*)$/,'Échec de l’impression : $1','فشلت الطباعة: $1'],[/^Role: (.*)$/,'Rôle : $1','الدور: $1'],[/^User: (.*)$/,'Utilisateur : $1','المستخدم: $1'],[/^(.*) – repair tracking$/,'$1 – suivi des réparations','$1 – تتبع الإصلاح']];
 export function t(s){if(S.lang==='en')return s;const k=String(s).trim();if(!k)return s;const e=D.get(k);if(e&&e[S.lang])return String(s).replace(k,()=>e[S.lang]);
