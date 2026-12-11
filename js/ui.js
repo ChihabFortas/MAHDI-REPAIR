@@ -117,7 +117,15 @@ html.pos-focus main{max-width:none!important;padding:10px 14px!important}html.po
  main table.stack td[colspan]{display:block;text-align:center!important}
  .tbl,.card{overflow-x:visible!important}.cols,.g2{grid-template-columns:1fr!important}
 }`;
-const RAW=`Defaults|Valeurs par défaut|الافتراضيات
+const RAW=`Scheduled reports|Rapports programmés|التقارير المجدولة
+Daily report (every day)|Rapport quotidien (chaque jour)|التقرير اليومي (كل يوم)
+Weekly report on|Rapport hebdomadaire le|التقرير الأسبوعي يوم
+Monthly report (last day of the month)|Rapport mensuel (dernier jour du mois)|التقرير الشهري (آخر يوم في الشهر)
+Phone notification to admins|Notification téléphone aux admins|إشعار الهاتف للمدير
+Preview daily report|Aperçu du rapport quotidien|معاينة التقرير اليومي
+Preview weekly report|Aperçu du rapport hebdomadaire|معاينة التقرير الأسبوعي
+Preview monthly report|Aperçu du rapport mensuel|معاينة التقرير الشهري
+Defaults|Valeurs par défaut|الافتراضيات
 Default|Par défaut|افتراضي
 Empty fields use your defaults|Les champs vides prennent vos valeurs par défaut|الحقول الفارغة تأخذ القيم الافتراضية
 Where does the money go?|Où va l’argent ?|أين يذهب المال؟

@@ -1,0 +1,39 @@
+name: Shop reports (daily / weekly / monthly)
+# Daily report every day, weekly report on Thursday, monthly report on the last day of the month — all at 21:00 Algeria time.
+# The script works out which reports are due and never sends the same report twice, so extra or late runs are harmless.
+# GitHub often starts scheduled runs late; for an exact 21:00, an outside timer (cron-job.org) can call "workflow_dispatch" — see README.
+on:
+  schedule:
+    - cron: '0 20 * * *'    # 20:00 UTC = 21:00 in Algeria (UTC+1)
+    - cron: '30 22 * * *'   # safety run in case the first one was skipped
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Send now even if already sent: daily, weekly, monthly (comma separated). Empty = only what is due.'
+        required: false
+        default: ''
+      dry:
+        description: 'Dry run (print only, send nothing)'
+        required: false
+        default: 'false'
+concurrency: { group: shop-reports, cancel-in-progress: false }
+jobs:
+  reports:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm install --prefix alerts --no-audit --no-fund
+      - name: Run
+        run: node alerts/report.mjs ${{ github.event.inputs.dry == 'true' && '--dry' || '' }}
+        env:
+          REPORT_FORCE: ${{ github.event.inputs.force }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CALLMEBOT_APIKEY: ${{ secrets.CALLMEBOT_APIKEY }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          EMAIL_FROM: ${{ secrets.EMAIL_FROM }}
