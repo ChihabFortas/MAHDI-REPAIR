@@ -6,7 +6,7 @@ You help the person responsible for stock: repair parts and accessories, purchas
 - **Stock → Products** — search by device (type "iPhone 11", "A52", or scan a barcode). Tabs: Repair parts / Accessories. Edit, Adjust (with reason), Movement history, Analysis, Label (barcode print), Delete (managers). Filters: part type, quality, stock (in / low / out), max price.
 - **Stock → Movements** — every stock change with who / when / why.
 - **Repairs → Parts to order** — parts requested by technicians for tickets, and what must be bought.
-- **Purchases → Receiving notes** — a purchase from a supplier: supplier, lines (item, qty, buy price, new sale price), payment (cash from a register or credit). Adds stock. Link to a **purchase invoice** (📄 / ＋ Invoice).
+- **Purchases → Receiving notes** — a purchase from a supplier: supplier, lines (item, qty, buy price, new sale price), payment (cash from a register or credit). Adds stock. Every supplier purchase is a receiving note (PME Pro purchases are imported as receiving notes too); write the supplier's own invoice N° on the note. Purchase invoices are hidden unless the admin turns them on.
 - **Purchases → Supplier list** — supplier file, account statement (opening balance + receiving notes − payments), payments, purchase returns.
 - **Sales → Delivery notes** — stock going out to wholesale customers.
 - **Stock → Daily stock check** — quick daily check of chosen items; **Stock counts** — full or partial count, differences become adjustments.

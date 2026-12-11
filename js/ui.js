@@ -1818,6 +1818,7 @@ Invoice|Facture|فاتورة
 receiving notes without a purchase invoice|bons de réception sans facture d’achat|وصولات استلام بدون فاتورة شراء
 Every receiving note has its purchase invoice.|Chaque bon de réception a sa facture d’achat.|كل وصل استلام له فاتورة شراء.
 Create invoice|Créer la facture|إنشاء الفاتورة
+Purchase invoices (supplier purchases are kept as receiving notes; old purchase invoices stay saved)|Factures d’achat (les achats fournisseurs restent des bons de réception ; les anciennes factures d’achat sont conservées)|فواتير الشراء (مشتريات المورد تبقى وصولات استلام؛ فواتير الشراء القديمة محفوظة)
 Warranty ended on|Garantie terminée le|انتهى الضمان في
 devices waiting for pickup for 7+ days|appareils en attente de retrait depuis 7 jours ou plus|أجهزة تنتظر الاستلام منذ 7 أيام أو أكثر
 over 14 days|plus de 14 jours|أكثر من 14 يوماً

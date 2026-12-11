@@ -31,7 +31,7 @@ Project roles map onto these: **Developer** = works on the code (uses admin to t
 - **Repairs**: Dashboard · Reception desk · Quick estimate · Technician board · History · Parts to order · Tasks
 - **Sales**: Counter dashboard · Counter sale (POS) · Sales journal · Delivery notes · Returns · Online orders · Online shop
 - **Clients**: Client database · Wholesale access
-- **Purchases**: Receiving notes · Supplier list · Purchase invoices
+- **Purchases**: Receiving notes · Supplier list (Purchase invoices only when *Features → Purchase invoices* is on; off by default)
 - **Stock**: Products · Movements · Daily stock check · Stock counts · Storage map · Devices & brands · Shop content · Import products
 - **Accounting**: Sales / Proforma / Credit note invoices (only when *Features → Sales invoices* is on) · Registers · Daily closing · Expenses · Losses
 - **Reports**: Manager overview · Statistics (sub-pages Overview / Sales by type / Repairs & technicians) · CRM dashboard · Analytics (AI) · Data export
@@ -59,7 +59,7 @@ Project roles map onto these: **Developer** = works on the code (uses admin to t
 - **Price tiers**: each customer has a type: retail (`r`), wholesale (`w`) or repair customer (`p`) → the counter uses the matching price (retail / wholesale / repair).
 - Counter sale (POS) · delivery notes (credit allowed) · returns · customer payments · customer account statement (opening balance + sales − payments).
 - **Wholesale access**: shops can request a wholesale account on the online shop; approved ones see wholesale prices.
-- Invoices: sales / proforma / credit notes (optional feature) and purchase invoices linked to receiving notes.
+- Invoices: sales / proforma / credit notes (optional feature). Supplier purchases are recorded only as **receiving notes** (also those imported from PME Pro); purchase invoices are hidden unless the admin turns on *Features → Purchase invoices* (old ones are kept).
 
 ## 8. Money (registers)
 - Registers: **CAISSE JOURNALIÈRE** (day register, default), **COFFRE** (safe, locked to managers/admin), **CCP** (postal account). Cash in / Cash out (with destination register = transfer) / Transfer; daily closing with counted cash and lock.
