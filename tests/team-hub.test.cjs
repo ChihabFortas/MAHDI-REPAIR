@@ -47,11 +47,11 @@ const frame=async(page,re,sel)=>{for(let i=0;i<60;i++){const f=page.frames().fin
  await page.goto(BASE+'app.html?a=1#'+encodeURIComponent('admin.html#us'));await frame(page,/\/pages\/staff\/team\.html/,'#gr .sc');check(true,'old link Settings → Users opens Team → People');
  const af=page.frames().find(x=>/admin\.html/.test(x.url()));check(!af||!(await af.$$eval('#tabs button',b=>b.map(x=>x.dataset.t))).some(t=>['us','tl','bn'].includes(t)),'Admin no longer has Users / Technician list / Repair bonuses');
  // ---- Team → Pay & bonuses ----
- await page.goto(BASE+'app.html?b=1#techreport.html');f=await frame(page,/\/pages\/finance\/techreport\.html/,'#bng');check(!(await f.$('#bnr input')),'Pay & bonuses links to the one place where bonus amounts are set');
- await page.goto(BASE+'app.html?b=2#statistics.html%23rep');f=await frame(page,/\/pages\/finance\/statistics\.html/,'#bnr input');await page.waitForTimeout(400);
- await f.click('#bnc summary');const names=await f.$$eval('#bno td:first-child',t=>t.map(x=>x.textContent));check(names.includes('SAKER NAAMI')&&!names.includes('SAKER'),'Statistics → Repairs & technicians: bonus per level and per technician ('+names.join(', ')+')');
+ await page.goto(BASE+'app.html?b=1#techreport.html');f=await frame(page,/\/pages\/finance\/techreport\.html/,'#bnr input');check(!!(await f.$('#flt')),'Pay & bonuses is the one place where bonus amounts and levels by fault are set');
+ await page.waitForTimeout(400);
+ await f.click('#bnc summary');const names=await f.$$eval('#bno td:first-child',t=>t.map(x=>x.textContent));check(names.includes('SAKER NAAMI')&&!names.includes('SAKER'),'Pay & bonuses: bonus per level and per technician ('+names.join(', ')+')');
  await f.fill('#bnr [data-r="1"]','250');await f.click('#bns');await page.waitForTimeout(400);db=await f.evaluate(()=>window.__DB);
- check(db.settings.bonus.rates[1]===250,'bonus amount saved from Statistics (L1 = 250)');
+ check(db.settings.bonus.rates[1]===250,'bonus amount saved from Pay & bonuses (L1 = 250)');
  await page.screenshot({path:path.join(OUT,'18-pay-bonuses.png')});
  await f.evaluate(db=>sessionStorage.setItem('__seed',JSON.stringify(db)),db);
  // ---- Staff attendance no longer has its own staff files ----
