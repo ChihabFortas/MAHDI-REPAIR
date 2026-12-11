@@ -100,7 +100,7 @@ dialog.hod[open]{display:flex;flex-direction:column}
 #hof{flex:1;width:100%;border:0;background:var(--bg)}
 @media(max-width:700px){dialog.hod{width:100vw;height:100%;max-height:100%;border-radius:0}}
 
-</style></head><body>
+.flv{min-height:38px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.flv .lv{display:inline-block;padding:2px 9px;border-radius:8px;font-weight:700;font-size:13px;color:#fff;background:#0f7b7b}.flv .lv.l0{background:#6b7c8a}.flv .lv.l2{background:#c27a00}.flv .lv.l3{background:#b3261e}.flv small{color:var(--mut)}</style></head><body>
 <div id="app">
 <header><h1>Mahdi Repair – Reception</h1><button onclick="location.href='board.html'">Live board</button><button onclick="location.href='../sales/pos.html'">POS</button><button onclick="location.href='../sales/invoices.html'">Invoices</button><button onclick="location.href='../stock/inventory.html'">Inventory</button><button onclick="location.href='quotes.html'" style="background:#0f7b7b;border-color:#0f7b7b">Quick estimate</button><button id="rr">↩ Return after repair</button><button id="ho2" style="background:#16a34a;border-color:#16a34a;color:#fff">📤 Hand over (scan)</button><button id="nw" class="p" style="background:var(--ac)">+ New ticket</button><button id="lo">Sign out</button></header>
 <main><div id="nf"></div><div id="nf2"></div><div id="pk"></div><div id="dpt"></div><div class="stats" id="stats"></div>
@@ -111,7 +111,6 @@ dialog.hod[open]{display:flex;flex-direction:column}
 <div class="tk-hd"><span class="tk-ic" aria-hidden="true">🛠️</span><div class="tk-tt"><h2 id="ft">New ticket</h2><small id="tksub">Empty fields use your defaults</small></div><button type="button" class="tk-db" id="tkdb" aria-expanded="false">⚙ Defaults</button><button type="button" class="tk-x" id="cx2" aria-label="Close" title="Close (Esc)">✕</button></div>
 <div class="fq" id="fq" hidden></div><div class="tk-defs" id="tkdefs" hidden><div class="tk-dg">
 <div><label>Default device type</label><select id="dfType" data-native><option value="phone">Phone</option><option value="tablet">Tablet</option><option value="laptop">Laptop</option></select></div>
-<div><label>Default repair level</label><select id="dfLevel" data-native><option value="0">0 – Basic</option><option value="1">1 – Normal</option><option value="2">2 – Difficult</option><option value="3">3 – Most difficult</option></select></div>
 <div><label>Default problem</label><input id="dfProb" list="dlp" autocomplete="off"></div>
 <div><label>Default technician</label><select id="dfTech" data-native><option value="">Unassigned</option></select></div>
 <div><label>Default phone number</label><input id="dfPhone" type="tel" autocomplete="off" placeholder="When the customer gives no phone"></div>
@@ -135,7 +134,7 @@ dialog.hod[open]{display:flex;flex-direction:column}
 
 </div></section>
 <section class="tk-col"><h3><i>3</i>Price &amp; planning</h3><div class="tk-g">
-<div><label>Repair price</label><input name="price" type="number" step="0.01" min="0"></div><div><label>Warranty (days)</label><input name="warrantyDays" id="fwar" type="number" min="0" step="1" placeholder="0 = none"></div><div class="w dep-w"><label>Deposit paid now <small style="color:var(--mut)">(cash, into the register; Hand over asks only for the rest)</small></label><input name="deposit" id="fdep" type="number" min="0" step="1" placeholder="0"></div><div><label>Repair level</label><select name="level"><option value="0">0 – Basic</option><option value="1" selected>1 – Normal</option><option value="2">2 – Difficult</option><option value="3">3 – Most difficult</option></select></div>
+<div><label>Repair price</label><input name="price" type="number" step="0.01" min="0"></div><div><label>Warranty (days)</label><input name="warrantyDays" id="fwar" type="number" min="0" step="1" placeholder="0 = none"></div><div class="w dep-w"><label>Deposit paid now <small style="color:var(--mut)">(cash, into the register; Hand over asks only for the rest)</small></label><input name="deposit" id="fdep" type="number" min="0" step="1" placeholder="0"></div><div><label>Repair level</label><input type="hidden" name="level" value="1"><div id="flv" class="flv" aria-live="polite"></div><small class="tk-hint">Set automatically from the problems</small></div>
 <div class="w ly-b" id="loyb" hidden></div>
 <div class="w"><label>Urgency</label><select name="urgency" id="furg"><option value="1">1 – Low · can wait</option><option value="2" selected>2 – Normal</option><option value="3">3 – High</option><option value="4">4 – Urgent</option><option value="5">5 – Critical · repair first</option></select><small class="tk-hint">Higher urgency is repaired first</small></div>
 <div><label>Date received</label><input name="receivedDate" type="date" required></div><div><label>Estimated delivery</label><input name="estDelivery" type="date"></div><div class="w" id="etab" style="background:#2563eb14;border:1px solid #2563eb55;border-radius:12px;padding:9px 12px;font-size:14px">⏱ <span id="etat">…</span> <button type="button" id="etab2" style="margin-inline-start:8px">Recalculate</button></div><input type="hidden" name="estTime">
@@ -162,6 +161,10 @@ import {lockEditor,hasLock,lockLabel,showLock} from "../../js/lock.js?v=72";
 import {watchScreen,online,ask,cancelAsk} from "../../js/screen.js?v=72";
 import {SEGMENTS,segOf,samePhone,digits,fullName,matches,counts,watchLoyalty,loyaltyFor,applyPct} from "../../js/clients.js?v=72";
 import {waHref} from "../../js/common.js?v=72";
+import {levelOf,levelsNow,watchLevels,LV_NAMES} from "../../js/levels.js?v=72";
+/* repair level: automatic from the problems (Team → Pay & bonuses → Levels by fault) */
+function drawLv(){const f=$('f'),b=$('flv');if(!f||!b)return;if(!lvW){lvW=1;watchLevels(()=>{if($('dlg').open)drawLv()})}const L=levelOf(PR,levelsNow());f.level.value=String(L.level);b.innerHTML=`<span class="lv l${L.level}">L${L.level}</span> ${esc(tr(LV_NAMES[L.level]))}`+(L.by.length?` <small>· ${L.by.map(x=>esc(tr(x))).join(', ')}</small>`:` <small>· ${esc(tr('No fault in the list: default level'))}</small>`);try{etaCalc()}catch(_){}}
+let lvW=0;
 import {watchRepairCfg,REP_DEF} from "../../js/repaircfg.js?v=72";
 import {$,pageUrl,WA_SVG,msgKind,gen,num,norm,db,SHOP,start,logAudit,money,canManage,user,profile,DEV_HTML,devKit,devLine,trackUrl,waLink,smsLink,markNotified,watchShopCfg,hit,listNav,askYes,URG,urgOf,urgChip,screenProblem} from "../../js/common.js?v=72";
 const ST=[["received","Reception","#6b7c8a"],["diagnose","Diagnose","#c27a00"],["awaiting_approval","Waiting approval","#a44fb3"],["waiting_parts","Waiting parts","#8a5a3c"],["repair","Repair","#1f6fd1"],["ready","Ready for pickup","#1e8e4e"],["no_repair","Return without repair","#7a7a7a"],["returned","Returned","#14212b"]];
@@ -262,7 +265,7 @@ function render(){pickupDraw();depToday();
 $('s').oninput=render;$('hr').onchange=render;
 let PR=[];
 function drawSp(){const on=PR.some(screenProblem)||screenProblem($('fprob').value);$('spw').hidden=!on;if(!on)$('fsp').checked=false}
-function drawPr(){$('f').problem.value=PR.join(' + ');setTimeout(drawSp);$('pchips').innerHTML=PR.map((p,i)=>`<span style="display:inline-flex;align-items:center;gap:6px;background:var(--ac);color:#fff;border-radius:99px;padding:4px 6px 4px 12px;font-size:14px">${esc(p)}<button type="button" data-x="${i}" title="Remove" style="min-height:0;padding:0 8px;border-radius:99px;background:#fff3;color:#fff;border:0;font-size:15px;line-height:22px">✕</button></span>`).join('');
+function drawPr(){$('f').problem.value=PR.join(' + ');drawLv();setTimeout(drawSp);$('pchips').innerHTML=PR.map((p,i)=>`<span style="display:inline-flex;align-items:center;gap:6px;background:var(--ac);color:#fff;border-radius:99px;padding:4px 6px 4px 12px;font-size:14px">${esc(p)}<button type="button" data-x="${i}" title="Remove" style="min-height:0;padding:0 8px;border-radius:99px;background:#fff3;color:#fff;border:0;font-size:15px;line-height:22px">✕</button></span>`).join('');
  $('pchips').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{PR.splice(+b.dataset.x,1);drawPr()})}
 function addPr(){const i=$('fprob'),v=(i.value||'').trim();if(v&&!PR.includes(v)){PR.push(v);drawPr()}i.value=''}
 let editing=null,after=null,ETAC=null,etaTouched=false,PH=[],EX=[],DEL=[];
@@ -365,7 +368,7 @@ const saveTkDef=v=>{TKD=v;if(Object.keys(v).length)US.tkDef=v;else delete US.tkD
 /* v73: the shop's own problems (problemList/{type}.list), shared by all staff. Typing a new problem offers to add it. */
 const CPK='rd_myprobs';let CPROB={},cpUnsub=null;
 const localProbs=()=>{try{return JSON.parse(localStorage.getItem(CPK)||'{}')}catch(e){return {}}};
-const myProbs=(ty=$('ftype').value)=>[...new Set([...(CPROB[ty]||[]),...(localProbs()[ty]||[])])];
+const myProbs=(ty=$('ftype').value)=>[...new Set([...(CPROB[ty]||[]),...(localProbs()[ty]||[]),...levelsNow().faults.map(x=>x.name)])];
 function watchProbs(){if(cpUnsub)return;cpUnsub=onSnapshot(collection(db,'problemList'),s=>{CPROB={};s.docs.forEach(d=>CPROB[d.id]=d.data().list||[]);addCustomOpts();if($('dlg').open)drawQuick()},()=>{})}
 function addCustomOpts(){const dl=$('dlp');if(!dl)return;const have=new Set([...dl.options].map(o=>norm(o.value)));
  dl.insertAdjacentHTML('beforeend',myProbs().filter(p=>!have.has(norm(p))).map(p=>`<option value="${esc(p)}">`).join(''))}
@@ -386,14 +389,14 @@ async function takePhoto(){if(room()<=0){alert(tr('Maximum 8 photos per ticket')
  if(touchDev()||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('phf').click();return}
  try{const ds=await navigator.mediaDevices.enumerateDevices();if(!ds.some(d=>d.kind==='videoinput')){alert(tr('No camera found. Choose a picture instead.'));$('phg').click();return}}catch(e){}
  deskCam()}
-const tkProbs=()=>[...(PROBLEMS[$('ftype').value]||PROBLEMS.phone||[]).slice(0,8),...myProbs().slice(-4)];
+const tkProbs=()=>[...new Set([...(PROBLEMS[$('ftype').value]||PROBLEMS.phone||[]).slice(0,8),...myProbs().slice(-4)])];
 function drawQuick(){$('pquick').innerHTML=tkProbs().map(p=>`<button type="button" class="${PR.includes(p)?'on':''}" data-p="${esc(p)}">${esc(tr(p))}</button>`).join('');
  const d=tkDef();$('fprob').placeholder=tr('Choose a problem – you can add several')+' · '+tr('Default')+': '+tr(d.problem)}
 $('pquick').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;const p=b.dataset.p,i=PR.indexOf(p);i<0?PR.push(p):PR.splice(i,1);drawPr();drawQuick()};
 $('ftype').addEventListener('change',drawQuick);
 function applyDefaults(){const d=tkDef(),f=$('f');
  if($('ftype').value!==d.type){$('ftype').value=d.type;$('ftype').dispatchEvent(new Event('change',{bubbles:true}))}
- f.level.value=String(d.level);if([...$('ttech').options].some(o=>o.value===d.techId))$('ttech').value=d.techId;
+ drawLv();if([...$('ttech').options].some(o=>o.value===d.techId))$('ttech').value=d.techId;
  $('facc').querySelectorAll('input[data-a]').forEach(c=>c.checked=d.acc.includes(c.dataset.a));phoneDef();
  const now=new Date();$('tksub').textContent=now.toLocaleDateString(US.lang==='ar'?'ar-DZ':US.lang==='fr'?'fr-FR':'en-GB',{weekday:'long',day:'numeric',month:'long'})+' · '+tr('Empty fields use your defaults');
  drawQuick();try{etaCalc(true)}catch(e){}}
@@ -407,11 +410,11 @@ $('f').addEventListener('submit',()=>{const d=tkDef(),f=$('f');addPr();
  if(!f.phone.value.trim()&&d.phone){f.phone.value=d.phone;f.dataset.np='1'}
  if(!f.model.value.trim())f.model.value=$('fbrand').value.trim()||tr('Unknown device')},true);
 // Defaults panel
-function drawDefs(){const d=tkDef();$('dfPhone').value=d.phone||'';$('dfType').value=d.type;$('dfLevel').value=String(d.level);$('dfProb').value=tr(d.problem);
+function drawDefs(){const d=tkDef();$('dfPhone').value=d.phone||'';$('dfType').value=d.type;$('dfProb').value=tr(d.problem);
  $('dfTech').innerHTML=$('ttech').innerHTML;$('dfTech').value=[...$('dfTech').options].some(o=>o.value===d.techId)?d.techId:'';
  $('dfAcc').innerHTML=TK_ACC.map(([k,l])=>`<label class="ck"><input type="checkbox" data-d="${k}" ${d.acc.includes(k)?'checked':''}> ${esc(tr(l))}</label>`).join(' ')}
 $('tkdb').onclick=()=>{const open=$('tkdefs').hidden;if(open)drawDefs();$('tkdefs').hidden=!open;$('tkdb').setAttribute('aria-expanded',String(open))};
-$('dfSave').onclick=()=>{const v={type:$('dfType').value,level:$('dfLevel').value,problem:$('dfProb').value.trim()||TK_STD.problem,techId:$('dfTech').value,phone:$('dfPhone').value.trim(),acc:[...$('dfAcc').querySelectorAll('input:checked')].map(c=>c.dataset.d)};
+$('dfSave').onclick=()=>{const v={type:$('dfType').value,problem:$('dfProb').value.trim()||TK_STD.problem,techId:$('dfTech').value,phone:$('dfPhone').value.trim(),acc:[...$('dfAcc').querySelectorAll('input:checked')].map(c=>c.dataset.d)};
  saveTkDef(v);$('tkdefs').hidden=true;$('tkdb').setAttribute('aria-expanded','false');if(!editing)applyDefaults()};
 $('dfReset').onclick=()=>{saveTkDef({});drawDefs();if(!editing)applyDefaults()};
 
@@ -422,7 +425,7 @@ async function sync(t,oldPhone){
  if(!t.noPhone)await setDoc(doc(db,'trackingPhone',pk(t.phone)),{codes:arrayUnion(t.code)},{merge:true})}
 let saving=false;const busy=on=>{saving=on;['sv','sp'].forEach(i=>{$(i).disabled=on});$('sv').textContent=on?tr('Saving…'):tr('Save')};
 $('f').onsubmit=async e=>{e.preventDefault();if(saving)return;addPr();if(!PR.length){alert(tr('Add at least one problem'));$('fprob').focus();return}const f=e.target,v=Object.fromEntries(new FormData(f));busy(true);
- v.price=v.price===''?null:Number(v.price);v.level=Number(v.level)||0;v.urgency=Math.min(5,Math.max(1,Number(v.urgency)||2));v.screenProtector=!$('spw').hidden&&$('fsp').checked;if(SIG&&!(editing&&editing.signature&&editing.signature.img===SIG))v.signature={img:SIG,at:Date.now(),terms:'v1'};v.warrantyDays=Math.max(0,Math.floor(Number(v.warrantyDays)||0));{const dep=Math.max(0,Number(v.deposit)||0);delete v.deposit;if(dep>0&&!(editing&&editing.deposit)){if(v.price!=null&&dep>Number(v.price)){busy(false);alert(tr('The deposit is more than the repair price.'));return}v.deposit={amount:dep,at:Date.now(),by:user.email,mode:'Cash'};v.paidTotal=num(editing&&editing.paidTotal)+dep}}v.device=dv.get();v.lock=LK.get();if(v.lock.type!=='none'&&!v.lock.value){busy(false);alert(tr('Draw or type the device lock, or choose “No lock”.'));return}const typedModel=v.model;{const b=v.device.brand;if(b&&!v.model.toLowerCase().startsWith(b.toLowerCase().split(' ')[0]))v.model=b+' '+v.model}if(!editing)v.status='received';else v.status=editing.status;if(QUOTE&&!editing){v.items=QUOTE.items||[];v.services=QUOTE.services||[];v.fromQuote={at:QUOTE.at||Date.now(),total:QUOTE.price||0}}v.photoCount=EX.length-DEL.length+PH.length;const tc=techs.find(x=>x.id===v.techId);v.techName=tc?tc.name:'';if(v.techId!==((editing&&editing.techId)||''))v.assignedAt=Date.now();let t;
+ v.price=v.price===''?null:Number(v.price);{const L=levelOf(PR,levelsNow());v.level=L.level;v.levelBy=L.by}v.urgency=Math.min(5,Math.max(1,Number(v.urgency)||2));v.screenProtector=!$('spw').hidden&&$('fsp').checked;if(SIG&&!(editing&&editing.signature&&editing.signature.img===SIG))v.signature={img:SIG,at:Date.now(),terms:'v1'};v.warrantyDays=Math.max(0,Math.floor(Number(v.warrantyDays)||0));{const dep=Math.max(0,Number(v.deposit)||0);delete v.deposit;if(dep>0&&!(editing&&editing.deposit)){if(v.price!=null&&dep>Number(v.price)){busy(false);alert(tr('The deposit is more than the repair price.'));return}v.deposit={amount:dep,at:Date.now(),by:user.email,mode:'Cash'};v.paidTotal=num(editing&&editing.paidTotal)+dep}}v.device=dv.get();v.lock=LK.get();if(v.lock.type!=='none'&&!v.lock.value){busy(false);alert(tr('Draw or type the device lock, or choose “No lock”.'));return}const typedModel=v.model;{const b=v.device.brand;if(b&&!v.model.toLowerCase().startsWith(b.toLowerCase().split(' ')[0]))v.model=b+' '+v.model}if(!editing)v.status='received';else v.status=editing.status;if(QUOTE&&!editing){v.items=QUOTE.items||[];v.services=QUOTE.services||[];v.fromQuote={at:QUOTE.at||Date.now(),total:QUOTE.price||0}}v.photoCount=EX.length-DEL.length+PH.length;const tc=techs.find(x=>x.id===v.techId);v.techName=tc?tc.name:'';if(v.techId!==((editing&&editing.techId)||''))v.assignedAt=Date.now();let t;
  try{await cliApply(v);if(editing){t={...editing,...v};const h=editing.status!==v.status?{history:arrayUnion({s:v.status,t:Date.now()})}:{};
    await updateDoc(doc(db,'tickets',t.code),{...v,...h,updatedAt:serverTimestamp()});await sync(t,editing.phone)}
   else{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='RD-';for(let i=0;i<6;i++)c+=A[Math.floor(Math.random()*A.length)];
