@@ -6,6 +6,12 @@ All changes to Mahdi Repair, newest first. Since v73 the deploy numbers each upd
 
 # After v73
 
+## Supplier purchases are receiving notes only
+- Everything that comes in from a supplier is a **receiving note** (Purchases → Receiving notes): notes typed in the app, supplier orders received, and purchases imported from PME Pro (`PME-BR-…`, they already went straight to receiving notes).
+- **Purchase invoices are hidden**: no menu entry, no purchase tab in Invoices, no “Purchase invoice” column or “＋ Invoice” button on Receiving notes. The supplier's own invoice N° stays on the note.
+- Nothing is deleted: old purchase invoices stay in the database. The admin can bring them back with **Admin → Features → Purchase invoices** (off by default).
+- Test: `node tests/receiving-only.test.cjs`.
+
 ## Monthly technician bonus by repair level (Team → Pay & bonuses)
 - **Bonus settings** (admin) are now on *Pay & bonuses*: the bonus per level L0–L3, per-technician amounts, and **Levels by fault** (which fault goes to which level, plus the level used when no fault matches). Statistics → Repairs & technicians shows the amounts and links here.
 - **New ticket**: the repair level is no longer chosen by hand. It is set automatically from the problems (the highest level wins) and shown with the fault that set it. Faults from the list appear in the problem suggestions.

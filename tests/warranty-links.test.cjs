@@ -9,7 +9,7 @@ const auth=(uid,role)=>`const U={uid:'${uid}',email:'${role}@test.local',emailVe
 export const getAuth=()=>A;export const onAuthStateChanged=(_a,cb)=>{setTimeout(()=>cb(U),0);return ()=>{}};export const signOut=async()=>{};`;
 const SEED={users:{'u-admin':{role:'admin',active:true,name:'Admin'},'u-sales':{role:'sales',active:true,name:'Sales'}},technicians:{},
  registers:{r1:{name:'Caisse',type:'cash',isDefault:true}},suppliers:{s1:{name:'TechParts',phone:'0550000000'}},
- settings:{access:{pages:{'statistics.html':['sales','manager','admin']}}},
+ settings:{access:{pages:{'statistics.html':['sales','manager','admin']}},features:{purchaseInvoices:true}},
  receivings:{rv1:{no:'BR-0001',who:'TechParts',supplierId:'s1',date:'2026-11-20',invoiceNo:'F-778',lines:[{sku:'P1',name:'LCD A52',qty:2,price:1500}],subtotal:3000,total:3000,paid:3000,method:'Cash'},
   rv2:{no:'BR-0002',who:'TechParts',supplierId:'s1',date:'2026-11-21',lines:[{sku:'P2',name:'Battery A52',qty:1,price:2000}],subtotal:2000,total:2000,paid:2000,method:'Cash'}},
  invoices:{i1:{kind:'purchase',no:'FAC-2026-0001',refNo:'BR-0002',partyType:'supplier',partyId:'s1',partyName:'TechParts',date:'2026-11-21',lines:[{name:'Battery A52',qty:1,price:2000}],total:2000,ht:2000,status:'issued'}},
