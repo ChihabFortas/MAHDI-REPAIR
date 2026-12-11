@@ -86,7 +86,7 @@ $('mo').onchange=sub;['q','rf','sf'].forEach(id=>$(id)[id==='q'?'oninput':'oncha
 /* ---------- numbers per person ---------- */
 const rate=(uid,l)=>{const o=(BN.overrides||{})[uid];return num(o&&o[l]!=null?o[l]:(BN.rates||[])[l])};
 function met(u){const m=M(),att=monthStats(m,LG.filter(l=>l.uid===u.id),SC[u.id],CFG.shifts||[],CFG.holidays||[],LV.filter(l=>l.uid===u.id),CFG,T());
- const rp=TKM.filter(t=>t.repairedBy===u.id),lv=[0,0,0,0];rp.forEach(t=>{const l=Math.min(3,Math.max(0,+t.repairLevel||+t.level||0));lv[l]++});
+ const rp=TKM.filter(t=>t.repairedBy===u.id),lv=[0,0,0,0];rp.forEach(t=>{if(t.isReturn)return;/* warranty returns earn no bonus */const l=Math.min(3,Math.max(0,+t.repairLevel||+t.level||0));lv[l]++});
  const bonus=lv.reduce((a,n,l)=>a+n*rate(u.id,l),0),hrs=rp.map(t=>{const c=atMs(t.createdAt)||((t.history||[])[0]||{}).t;return c&&t.repairedAt?(t.repairedAt-c)/36e5:null}).filter(x=>x!==null&&x>=0);
  const sl=DL.filter(d=>d.by===u.email&&!['cancelled','draft','held'].includes(d.status)),au=AU.filter(a=>a.by===u.email);
  const today=LG.filter(l=>l.uid===u.id&&l.date===T()).sort((a,b)=>atMs(a.at)-atMs(b.at)),last=today[today.length-1];

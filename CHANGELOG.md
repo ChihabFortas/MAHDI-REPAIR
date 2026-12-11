@@ -8,7 +8,19 @@ All changes to Mahdi Repair, newest first. Since v73 the deploy numbers each upd
 
 ## Scheduled shop reports (daily, weekly, monthly)
 - **System → Alerts → Scheduled reports**: daily report every day, weekly report on a chosen day (default Thursday), monthly report on the last day of the month, all at **21:00** (Algeria). Each one covers repairs (received, repaired, handed over, without repair, warranty returns), **technicians** (repairs, levels L0–L3, value, bonus), **team attendance** (days, hours), **sales** by type with gross margin, credit and refunds, online orders, **money** (cash in/out by source, net, expenses, losses, register balances) and low stock, compared with the previous period. Preview buttons show each report from live data.
-- Sent on the Alerts channels (email, WhatsApp, Telegram) and as a phone notification to admins. Job: `alerts/report.mjs` + `js/reportlogic.js`, workflow `.github/workflows/shop-reports.yml`; each report is sent once (`settings/reportsLast`, copy in `reportsLog`). Test: `node alerts/report.mjs --sample alerts/report-sample.json --dry`, `node tests/shop-reports.test.cjs`.
+- Sent on the Alerts channels (email, WhatsApp, Telegram) and as a phone notification to admins. Job: `alerts/report.mjs` + `js/reportlogic.js`, workflow `.github/workflows/shop-reports.yml`; each report is sent once (`settings/reportsLast`, copy in `reportsLog`). Test: `node alerts/report.mjs --sample alerts/report-sample.json --dry`, `node tests/shop-reports.test.cjs`. Warranty returns earn no bonus, as on Pay & bonuses.
+
+## Supplier purchases are receiving notes only
+- Everything that comes in from a supplier is a **receiving note** (Purchases → Receiving notes): notes typed in the app, supplier orders received, and purchases imported from PME Pro (`PME-BR-…`, they already went straight to receiving notes).
+- **Purchase invoices are hidden**: no menu entry, no purchase tab in Invoices, no “Purchase invoice” column or “＋ Invoice” button on Receiving notes. The supplier's own invoice N° stays on the note.
+- Nothing is deleted: old purchase invoices stay in the database. The admin can bring them back with **Admin → Features → Purchase invoices** (off by default).
+- Test: `node tests/receiving-only.test.cjs`.
+
+## Monthly technician bonus by repair level (Team → Pay & bonuses)
+- **Bonus settings** (admin) are now on *Pay & bonuses*: the bonus per level L0–L3, per-technician amounts, and **Levels by fault** (which fault goes to which level, plus the level used when no fault matches). Statistics → Repairs & technicians shows the amounts and links here.
+- **New ticket**: the repair level is no longer chosen by hand. It is set automatically from the problems (the highest level wins) and shown with the fault that set it. Faults from the list appear in the problem suggestions.
+- **Pay & bonuses** per month and technician: repairs per level × bonus of the level = bonus, plus the base salary from the staff file (monthly pay) = total pay. Click a technician for the per-level breakdown. Warranty returns earn no bonus (same rule as Statistics).
+- Data: `settings/repairLevels` `{faults:[{name,level}], fallback}` (read by staff, written by the admin under the existing `settings` rule); tickets also store `levelBy`. Shared logic in `js/levels.js`. Test: `tests/bonus-levels.test.cjs`.
 
 ## Step-by-step diagnosis (technician board → 🩺 Diagnosis)
 - `pages/repairs/diagnosis.html?code=…`: header from the reception ticket (never retyped), 7 steps in a tab bar with big Back / Next buttons for tablets: **1 Device & history**, **2 Outside** (+ function test *before* repair, battery health, cycles), **3 Inside**, **4 Tests** (No power, Liquid damage, Software / firmware, Other; the fault type is pre-selected from the problem text), **5 Session** (what I did / result / next step, saved in a log), **6 Result** (repairable / needs parts / new quote / unrepairable), **7 Final check** (each function after the repair next to its “before” result, warning if something that worked now fails).

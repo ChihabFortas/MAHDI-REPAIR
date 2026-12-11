@@ -68,9 +68,9 @@ function hist(){const m=$('hm').value,f=$('hst').value;const L=all().filter(t=>(
  $('hl').innerHTML=L.map(t=>`<tr><td><b>${t.code}</b></td><td>${esc(t.model)} ${esc(t.color)}<br><small>${esc(t.problem)}</small></td><td>${lvH(t.level)}</td><td>${t.receivedDate||''}</td><td>${SM[t.status]?SM[t.status][1]:t.status}</td><td>${t.repairedAt?new Date(t.repairedAt).toISOString().slice(0,10):''}</td></tr>`).join('')||'<tr><td colspan="6">Nothing to show.</td></tr>'}
 $('hm').onchange=hist;$('hst').onchange=hist;
 function stats(){const m=$('sm').value||ym,R=Object.values(MAP).filter(t=>t.repairedAt&&new Date(t.repairedAt).toISOString().slice(0,7)===m&&(role==='technician'?t.repairedBy===user.uid:(!tfv||(tfv==='none'?false:t.repairedBy===tfv)))).sort((a,b)=>b.repairedAt-a.repairedAt);
- const c=[0,1,2,3].map(l=>R.filter(t=>num(t.repairLevel)===l).length),bonus=R.reduce((a,t)=>a+rate(t.repairedBy,num(t.repairLevel)),0);
+ const c=[0,1,2,3].map(l=>R.filter(t=>num(t.repairLevel)===l).length),bonus=R.reduce((a,t)=>a+(t.isReturn?0:rate(t.repairedBy,num(t.repairLevel))),0);
  $('sk').innerHTML=[...c.map((n,l)=>`<div><b>${n}</b><span>L${l} · ${LV[l]}</span></div>`),`<div><b>${R.length}</b><span>Total</span></div>`,`<div class="mny"><b>${fm(bonus)}</b><span>Bonus</span></div>`].join('');
- $('sl').innerHTML=R.map(t=>`<tr><td><b>${t.code}</b></td><td>${esc(t.model)} ${esc(t.color)}</td><td>${lvH(t.repairLevel)}</td><td>${new Date(t.repairedAt).toISOString().slice(0,10)}</td><td class="n">${fm(rate(t.repairedBy,num(t.repairLevel)))}</td></tr>`).join('')||'<tr><td colspan="5">Nothing to show.</td></tr>'}
+ $('sl').innerHTML=R.map(t=>`<tr><td><b>${t.code}</b></td><td>${esc(t.model)} ${esc(t.color)}</td><td>${lvH(t.repairLevel)}</td><td>${new Date(t.repairedAt).toISOString().slice(0,10)}</td><td class="n">${fm((t.isReturn?0:rate(t.repairedBy,num(t.repairLevel))))}</td></tr>`).join('')||'<tr><td colspan="5">Nothing to show.</td></tr>'}
 $('sm').onchange=stats;
 // return without repair
 const NRR={unrepairable:'Unrepairable',high_price:'High price',data_loss:"Customer doesn't want to lose data",part_unavailable:'Part unavailable – customer does not want to wait',diagnosis_only:'Customer wants diagnosis only'};
