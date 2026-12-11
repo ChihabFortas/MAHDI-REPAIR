@@ -190,7 +190,7 @@ function pAi(u,x,f){const peers=U.filter(o=>o.role===u.role&&o.active!==false).m
   const q='This is a STAFF REVIEW, not a shop review. Using only these numbers, review this '+u.role+': 1) strengths, 2) problems (attendance, punctuality, speed, quality, workload), 3) 3–5 concrete recommendations for the manager, 4) 2–3 short goals for the employee for next month. Be fair and respectful; say when data is missing.';
   $('aiO').innerHTML='<div class="ai">…</div>';
   try{const r=await httpsCallable(getFunctions(auth.app,'europe-west1'),'advisor')({question:q,facts,lang:S.lang,history:[]});$('aiO').innerHTML=`<div class="ai">${esc((r.data&&r.data.text)||'–')}</div>`;logAudit('staff.aiReview',u.email)}
-  catch(e){$('aiO').innerHTML=`<div class="rc warn">⚠️ <span>${esc(/not-found|internal|unavailable|Failed to fetch|CORS/i.test(e.code+' '+e.message)?'The AI function is not reachable. Deploy it first (README → “AI advisor”). The recommendations above still work without it.':e.message)}</span></div>`}}}
+  catch(e){$('aiO').innerHTML=`<div class="rc warn">⚠️ <span>${esc(/not-found|internal|unavailable|Failed to fetch|CORS/i.test(e.code+' '+e.message)?'The AI function is not reachable. Deploy it first (docs/SETUP.md → “AI advisor”). The recommendations above still work without it.':e.message)}</span></div>`}}}
 /* ---------- add staff ---------- */
 $('nrole').innerHTML=(isAdmin()?ALL_ROLES:STAFF_ROLES).map(r=>`<option value="${r}">${r[0].toUpperCase()+r.slice(1)}</option>`).join('');
 /* staff file of someone without an app login (moved here from Staff attendance → Staff files) */
