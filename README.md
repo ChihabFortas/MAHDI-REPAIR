@@ -154,6 +154,18 @@ Run `node scripts/checklinks.mjs` to check every path.
 - The ticket list and the **technician board** show a 🔒 button on tickets with a lock: it replays the pattern as a small looping animation (dot by dot, with the order 1→4→7…) or shows the PIN / password. Each look is written to the audit log (`ticket.lock.view`).
 - Stored on the ticket as `lock: {type, value}` (pattern = dot order 0–8, row by row). It is never printed on the receipt or sent to the public tracking page; technicians only see the lock of tickets assigned to them (database rules).
 - Code: `js/lock.js`. Test: `node tests/reception.test.cjs` (draws a pattern with the mouse).
+## Telegram: wholesale bot + private channel
+- **Bot** (for approved wholesale clients only): the client presses *Start* and shares their phone; it is matched with **Wholesale clients**. An unknown number becomes a request there (✈️ badge) for you to approve, and the client is told in Telegram when it is approved. Clients type a product or model to search (French/Arabic/English words, *écran = lcd = شاشة*), `/compat <model>` for compatible parts, see **their** price list and discount, and the stock as 🟢 in stock / 🟠 few left / 🔴 out of stock (never the quantity). Cart ➕/➖ → pickup or delivery (address) → summary with delivery fee → confirm. Payment: cash on delivery / at pickup.
+- **Orders**: a Telegram order is a normal order (`channel: 'telegram'`, code `TG-…`) in **Online orders → ✈️ Telegram** (separate tab, same buttons, same stock handling). You get the “✈️ New Telegram order” notification. Each status change (confirmed, preparing, sent + tracking number, delivered, cancelled) and the message to the customer are sent to the client in Telegram.
+- **Channel**: at the posting hours (default 9, 11, 13, 15, 17 h) the bot posts the next products (2 by default) until every product in stock has been posted; then it posts restocked products and new prices. Each post has a 🛒 button that opens the bot on that product. Template, hours, tags and numbers: **Online orders → ✈️ Telegram** (👁 preview, 📣 post now).
+- Code: `functions/telegram/` + new functions in `functions/index.js`. Tests: `node tests/telegram-bot.test.cjs`.
+
+### Telegram setup (once)
+1. In Telegram, talk to **@BotFather** → `/newbot` → choose a name and a username ending in `bot`. Copy the token.
+2. In this folder: `firebase functions:secrets:set TELEGRAM_BOT_TOKEN` (paste the token), then `firebase deploy --only functions` (same Blaze plan as the AI advisor). If the deploy says the Firestore triggers must be in your database's region, change `REGION` in `functions/index.js` to that region.
+3. In the app: **Online orders → ✈️ Telegram → 🔌 Connect the bot** (admin).
+4. Create the **private channel** and add the bot as an **administrator** with “Post messages”. The app finds the channel by itself: in ✈️ Telegram press **Use this channel**, check the hours and template, **Save**. Use **👁 Preview** and **📣 Post now** to check.
+5. Send the bot link (`https://t.me/<your bot>`) or the channel invitation to your wholesale clients.
 
 ## Reception: several tickets at once, default phone
 - **☑ Select** on the reception desk shows a checkbox on every ticket (Shift-click ticks a range, the header box or **Select all** ticks the whole list). Choose an action and press **Set**: change status, assign technician, change urgency, print receipts or labels, delete (manager), or **hand over one after another** (closing the hand over window opens the next ticket; **Stop** ends it).

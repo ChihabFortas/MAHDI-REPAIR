@@ -1695,6 +1695,24 @@ Stop|Arrêter|إيقاف
 Default phone number|Téléphone par défaut|رقم الهاتف الافتراضي
 When the customer gives no phone|Quand le client ne donne pas de téléphone|عندما لا يعطي العميل رقم هاتف
 default|par défaut|افتراضي
+✈️ Telegram|✈️ Telegram|✈️ تيليغرام
+🌐 Online shop|🌐 Boutique en ligne|🌐 المتجر الإلكتروني
+✈️ New Telegram order|✈️ Nouvelle commande Telegram|✈️ طلب جديد من تيليغرام
+Private channel (@name or -100… id)|Canal privé (@nom ou id -100…)|القناة الخاصة (@الاسم أو المعرف -100…)
+Posting hours (shop time)|Heures de publication (heure de la boutique)|ساعات النشر (توقيت المحل)
+Products per post|Produits par publication|عدد المنتجات في كل منشور
+“Few left” from (quantity)|« Presque épuisé » à partir de (quantité)|« كمية قليلة » ابتداءً من (الكمية)
+Stock words and button language|Langue du stock et du bouton|لغة حالة المخزون والزر
+Shop name in posts|Nom de la boutique dans les posts|اسم المحل في المنشورات
+WhatsApp numbers in posts (one per line)|Numéros WhatsApp dans les posts (un par ligne)|أرقام الواتساب في المنشورات (رقم في كل سطر)
+Post template|Modèle de publication|قالب المنشور
+Tag: new product|Étiquette : nouveau produit|الوسم: منتج جديد
+Tag: back in stock|Étiquette : de retour en stock|الوسم: عاد إلى المخزون
+Tag: new price|Étiquette : nouveau prix|الوسم: سعر جديد
+Post automatically|Publier automatiquement|النشر تلقائياً
+🔌 Connect the bot|🔌 Connecter le bot|🔌 ربط البوت
+👁 Preview next post|👁 Aperçu de la prochaine publication|👁 معاينة المنشور التالي
+📣 Post now|📣 Publier maintenant|📣 انشر الآن
 Device lock|Verrouillage de l'appareil|قفل الجهاز
 No lock|Aucun|بدون قفل
 Pattern|Schéma|نمط
