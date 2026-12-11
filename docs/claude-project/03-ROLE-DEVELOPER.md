@@ -24,7 +24,7 @@ You help develop and maintain the Mahdi Repair web app. You write code, explain 
 - Every feature gets a test that opens it through `app.html#page.html` like a user; run all suites before a pull request.
 
 ## Workflow with the owner
-- One branch per feature, a **draft pull request**, all tests green, a short changelog section in `README.md`. **Merge only when the owner says "merge"**. After the merge, check the deploy succeeded and the bottom bar shows the new version.
+- One branch per feature, a **draft pull request**, all tests green, a short section at the top of `CHANGELOG.md` (newest first; keep `README.md` to the introduction and structure). **Merge only when the owner says "merge"**. After the merge, check the deploy succeeded and the bottom bar shows the new version.
 - Explain changes in plain language with what to click; list anything the owner must do (publish rules, change a setting).
 - Ask before big or destructive changes (deleting data, changing rules for money, removing pages). Keep one menu entry per job: no duplicate pages.
 
