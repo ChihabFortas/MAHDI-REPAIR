@@ -22,7 +22,7 @@ Note: the same admin e-mail(s) must still be in `isOwner()` of `firestore.rules`
 Everything lives in this single repository:
 - the website / web app (root files) → published by GitHub Pages
 - `mobile/` → the Android/iPhone app shell (Capacitor). It opens your website, so web changes reach phones instantly.
-- `.github/workflows/` → `android.yml` builds the Android app on every push; `daily-alerts.yml` and `push.yml` send alerts.
+- `.github/workflows/` → `android.yml` builds the Android app on every push; `daily-alerts.yml` and `push.yml` send alerts; `shop-reports.yml` sends the daily / weekly / monthly reports at 21:00.
 
 1. GitHub: Settings → Pages → Source = **GitHub Actions** (the *Deploy website* workflow publishes the site).
 2. Push this folder to the repository (branch `main`). The **Build Android app** workflow runs automatically (~5–8 min) and creates the release **"Android app (latest)"**.

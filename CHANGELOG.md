@@ -6,6 +6,10 @@ All changes to Mahdi Repair, newest first. Since v73 the deploy numbers each upd
 
 # After v73
 
+## Scheduled shop reports (daily, weekly, monthly)
+- **System → Alerts → Scheduled reports**: daily report every day, weekly report on a chosen day (default Thursday), monthly report on the last day of the month, all at **21:00** (Algeria). Each one covers repairs (received, repaired, handed over, without repair, warranty returns), **technicians** (repairs, levels L0–L3, value, bonus), **team attendance** (days, hours), **sales** by type with gross margin, credit and refunds, online orders, **money** (cash in/out by source, net, expenses, losses, register balances) and low stock, compared with the previous period. Preview buttons show each report from live data.
+- Sent on the Alerts channels (email, WhatsApp, Telegram) and as a phone notification to admins. Job: `alerts/report.mjs` + `js/reportlogic.js`, workflow `.github/workflows/shop-reports.yml`; each report is sent once (`settings/reportsLast`, copy in `reportsLog`). Test: `node alerts/report.mjs --sample alerts/report-sample.json --dry`, `node tests/shop-reports.test.cjs`. Warranty returns earn no bonus, as on Pay & bonuses.
+
 ## Supplier purchases are receiving notes only
 - Everything that comes in from a supplier is a **receiving note** (Purchases → Receiving notes): notes typed in the app, supplier orders received, and purchases imported from PME Pro (`PME-BR-…`, they already went straight to receiving notes).
 - **Purchase invoices are hidden**: no menu entry, no purchase tab in Invoices, no “Purchase invoice” column or “＋ Invoice” button on Receiving notes. The supplier's own invoice N° stays on the note.
