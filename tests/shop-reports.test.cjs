@@ -38,7 +38,7 @@ async function context(b,uid,role,seed){const ctx=await b.newContext({viewport:{
  const pr=L.periodRange('monthly','2026-03-31');check(pr.from==='2026-03-01'&&pr.prevTo==='2026-02-28','monthly period compares with the same days of last month');
  const sample=JSON.parse(fs.readFileSync(path.join(ROOT,'alerts/report-sample.json'),'utf8'));
  const r=L.buildReport('daily','2026-12-10',sample.data,'en');
- check(/Yacine: 1 repaired/.test(r.text)&&/bonus 200 DA/.test(r.text),'technician line with repairs, level and bonus');
+ check(/Yacine: 1 handed over/.test(r.text)&&/bonus 200 DA/.test(r.text),'technician line with repairs, level and bonus');
  check(/Total sales: 16,500 DA/.test(r.text)&&/Net: 16,000 DA/.test(r.text),'sales total and net cash (transfers ignored)');
  check(/TEAM ATTENDANCE/.test(r.text)&&/Yacine: 1 day\(s\) · 9 h/.test(r.text),'team attendance hours');
  check(/التقرير الأسبوعي/.test(L.buildReport('weekly','2026-12-10',sample.data,'ar').text),'Arabic report');
@@ -49,7 +49,7 @@ async function context(b,uid,role,seed){const ctx=await b.newContext({viewport:{
  check(await f.$eval('#rpWd',e=>e.value)==='4','weekly day defaults to Thursday');
  await f.click('#rpv');await f.waitForFunction(()=>/Daily report/.test(document.getElementById('rpvx').textContent),null,{timeout:8000}).catch(()=>{});
  const pv=await f.$eval('#rpvx',e=>e.textContent);
- check(/Karim: 1 repaired/.test(pv)&&/Total sales: 2,000 DA/.test(pv)&&/CAISSE JOURNALIÈRE 2,500 DA/.test(pv),'live preview of the daily report');
+ check(/Karim: 1 handed over/.test(pv)&&/Total sales: 2,000 DA/.test(pv)&&/CAISSE JOURNALIÈRE 2,500 DA/.test(pv),'live preview of the daily report');
  await f.uncheck('#rpM');await f.click('#sv2');await page.waitForTimeout(500);
  const saved=await page.evaluate(()=>{const d=window.__DB;return d.settings&&d.settings.alerts});
  check(saved&&saved.reports&&saved.reports.monthly===false&&saved.reports.daily===true&&saved.email&&saved.email.to==='owner@example.com','switches saved without losing the channels');

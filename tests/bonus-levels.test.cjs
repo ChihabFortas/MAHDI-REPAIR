@@ -20,13 +20,20 @@ async function context(b,uid,role,seed){const ctx=await b.newContext({viewport:{
   if(u.host==='cdnjs.cloudflare.com'&&/JsBarcode/.test(u.pathname))return r.fulfill({contentType:'text/javascript',body:'window.JsBarcode=()=>{}'});
   return r.abort()});return ctx}
 const NOW=Date.now();
-const tk=(c,who,name,l,extra={})=>({code:c,firstName:'C'+c,phone:'0555'+c.slice(-3),model:'Galaxy '+c,color:'',problem:'X',status:'ready',price:4000,level:l,repairLevel:l,repairedBy:who,repairedByName:name,repairedAt:NOW-3600e3,history:[],...extra});
-const SEED={users:{'u-admin':{role:'admin',active:true,name:'Mahdi',email:'admin@test.local'},t1:{role:'technician',active:true,name:'Karim'},t2:{role:'technician',active:true,name:'Yacine'}},
- technicians:{t1:{name:'Karim',active:true},t2:{name:'Yacine',active:true}},settings:{bonus:{rates:[100,200,300,500],overrides:{t2:[null,null,null,800]}}},
+const tk=(c,who,name,l,extra={})=>({code:c,firstName:'C'+c,phone:'0555'+c.slice(-3),model:'Galaxy '+c,color:'',problem:'X',status:'returned',price:4000,level:l,repairLevel:l,repairedBy:who,repairedByName:name,repairedAt:NOW-3600e3,handover:{at:NOW-1800e3},history:[],...extra});
+const SEED={users:{'u-admin':{role:'admin',active:true,name:'Mahdi',email:'admin@test.local'},t1:{role:'technician',active:true,name:'Karim'},t2:{role:'technician',active:true,name:'Yacine'},t3:{role:'technician',active:true,name:'Saker'}},
+ technicians:{t1:{name:'Karim',active:true},t2:{name:'Yacine',active:true},t3:{name:'Saker',active:true}},settings:{bonus:{rates:[100,200,300,500],overrides:{t2:[null,null,null,800]}}},
  staffProfiles:{p1:{uid:'t1',fullName:'Karim',payType:'monthly',salary:30000},p2:{uid:'t2',fullName:'Yacine',payType:'daily',salary:1500}},
  customers:{},
  tickets:{K1:tk('RD-001','t1','Karim',0),K2:tk('RD-002','t1','Karim',1),K3:tk('RD-003','t1','Karim',1),K4:tk('RD-004','t2','Yacine',3),K5:tk('RD-005','t2','Yacine',2),
-  K6:tk('RD-006','t1','Karim',3,{isReturn:true,returnKind:'same'})}};
+  K6:tk('RD-006','t1','Karim',3,{isReturn:true,returnKind:'same'}),
+  /* repaired but not handed over yet: no bonus this month */
+  K7:tk('RD-007','t1','Karim',3,{status:'ready',handover:undefined}),
+  /* handed over without the technician's "Repaired" button: no repairedBy / repairedAt, only the assigned technician */
+  S1:tk('RD-011',undefined,undefined,1,{repairedAt:undefined,techId:'t3',techName:'Saker',history:[{s:'ready',t:NOW-7200e3},{s:'returned',t:NOW-3600e3}],handover:undefined}),
+  S2:tk('RD-012',undefined,undefined,1,{repairedAt:undefined,techId:'t3',techName:'Saker',status:'returned',handover:{at:NOW-1800e3}}),
+  S3:tk('RD-013',undefined,undefined,1,{repairedAt:undefined,techId:'t3',techName:'Saker',status:'ready',handover:undefined,history:[{s:'ready',t:NOW}]}),
+  S4:tk('RD-014',undefined,undefined,1,{repairedAt:undefined,techId:'t3',techName:'Saker',status:'returned',noRepair:{at:NOW,reason:'high_price'},handover:{at:NOW}})}};
 const TR=/\/pages\/finance\/techreport\.html/,RC=/\/pages\/repairs\/reception\.html/;
 const num=s=>s.replace(/[^\d]/g,'').replace(/00$/,'');
 (async()=>{const b=await chromium.launch();const ctx=await context(b,'u-admin','admin',SEED);const page=await ctx.newPage();const errs=[];page.on('pageerror',e=>errs.push(e.message));
@@ -34,8 +41,9 @@ const num=s=>s.replace(/[^\d]/g,'').replace(/00$/,'');
  await page.goto(BASE+'app.html#techreport.html');let f=await frameOf(page,TR,'#rows tr[data-k]');await page.waitForTimeout(700);
  const row=k=>f.evaluate(k=>[...document.querySelector(`#rows tr[data-k="${k}"]`).cells].map(c=>c.firstChild?c.firstChild.textContent.trim():''),k);
  let ka=await row('t1'),ya=await row('t2');
- check(ka.slice(1,6).join(',')==='1,2,0,0,3','Karim: repairs per level L0–L3 this month (1/2/0/0 = 3), the warranty return is not counted');
+ check(ka.slice(1,6).join(',')==='1,2,0,0,3','Karim: repairs handed over this month per level L0–L3 (1/2/0/0 = 3); the warranty return and the device still waiting for pickup are not counted');
  check(num(ka[6])==='500'&&num(ka[7])==='30000'&&num(ka[8])==='30500','Karim: bonus 1×100 + 2×200 = 500, base salary 30 000, total pay 30 500');
+ const sa=await row('t3');check(sa.slice(1,6).join(',')==='0,2,0,0,2'&&num(sa[6])==='400','Saker: handed-over repairs without the "Repaired" button count for the assigned technician (2 × 200 = 400); Ready but not handed over, and returned without repair, do not');
  check(num(ya[6])==='1100'&&ya[7]==='–','Yacine: 300 + his own L3 amount 800 = 1 100; daily pay is not added as a base salary');
  await f.evaluate(()=>document.querySelector('#rows tr[data-k="t1"]').click());await page.waitForTimeout(200);
  const det=await f.evaluate(()=>document.getElementById('dlv').innerText);

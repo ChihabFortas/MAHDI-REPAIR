@@ -9,7 +9,7 @@ export const getAuth=()=>A;export const onAuthStateChanged=(_a,cb)=>{setTimeout(
 const d=s=>({seconds:Math.floor(new Date(s).getTime()/1000),nanoseconds:0});
 const T=(code,status,extra={})=>[code,{code,firstName:'C '+code,lastName:'',phone:'0555'+code.slice(-6),model:'Phone',color:'',problem:'Screen',status,price:3000,level:1,urgency:2,receivedDate:'2026-11-28',createdAt:d('2026-11-28T10:00:00'),history:[{s:status,t:0}],...extra}];
 const SEED={users:{'u-rec':{role:'reception',active:true,name:'Receptionist'},'u-boss':{role:'manager',active:true,name:'Boss'}},technicians:{},
- tickets:Object.fromEntries([T('RD-000001','received'),T('RD-000002','repair'),T('RD-000003','ready'),T('RD-000004','returned'),T('RD-000005','no_repair',{noRepair:{reason:'high_price'}})])};
+ tickets:Object.fromEntries([T('RD-000001','received'),T('RD-000002','repair'),T('RD-000003','ready'),T('RD-000004','returned'),T('RD-000005','no_repair',{noRepair:{reason:'high_price'}}),T('RD-000006','repair',{techId:'t9',techName:'Saker',level:2})])};
 let failures=0;const check=(ok,msg)=>{console.log((ok?'✓ ':'✗ ')+msg);if(!ok)failures++};
 (async()=>{const b=await chromium.launch();
  async function open(uid){const ctx=await b.newContext({viewport:{width:1440,height:900},deviceScaleFactor:2});const A=AUTH.replace(/u-rec/g,uid);
@@ -32,6 +32,8 @@ let failures=0;const check=(ok,msg)=>{console.log((ok?'✓ ':'✗ ')+msg);if(!ok
  check(await f.$eval('[data-s="RD-000005"]',s=>s.disabled),'Return without repair: menu locked (handed back through Hand over)');
  await f.selectOption('[data-s="RD-000001"]','diagnose');await page.waitForTimeout(400);
  check(await f.evaluate(()=>window.__DB.tickets['RD-000001'].status)==='diagnose','moving forward still works (Reception → Diagnose)');
+ await f.selectOption('[data-s="RD-000006"]','ready');await page.waitForTimeout(400);
+ {const k=await f.evaluate(()=>window.__DB.tickets['RD-000006']);check(k.status==='ready'&&k.repairedBy==='t9'&&k.repairedByName==='Saker'&&k.repairedAt>0&&k.repairLevel===2,'Ready set at reception: the assigned technician is credited with the repair (for Pay & bonuses)')}
  await page.screenshot({path:path.join(OUT,'12-status-forward-only.png')});
  // bulk: Ready → Diagnose is refused, Diagnose → Repair is done
  await f.click('#bks');for(const c of ['RD-000001','RD-000003'])await f.click(`[data-bk="${c}"]`);

@@ -442,7 +442,8 @@ function nextStatuses(t){if(!t||t.status==='returned')return [t&&t.status||'retu
 const canMove=(t,s)=>s!==t.status&&nextStatuses(t).includes(s);
 async function setStatus(code,s){const t=tickets.find(x=>x.code===code);if(!t)return;
  if(!canMove(t,s)){alert(s==='returned'?tr('A device is returned only through Hand over (payment and customer).'):tr('This status change is not allowed: a ticket only moves forward.'));render();return}let fee;if(s==='returned'&&t.noRepair){const f=prompt(code+' · '+tr('Diagnosis fee (0 if none):'),'0');if(f===null){render();return}fee=Number(f)||0}
- await updateDoc(doc(db,'tickets',code),{status:s,...(fee!==undefined?{noRepairFee:fee}:{}),history:arrayUnion({s,t:Date.now()}),updatedAt:serverTimestamp()});await sync({...t,status:s});logAudit('ticket.status',code+' → '+s)}
+ /* Ready set here (not with the technician's "Repaired" button): credit the assigned technician so Pay & bonuses counts it */
+ await updateDoc(doc(db,'tickets',code),{status:s,...(fee!==undefined?{noRepairFee:fee}:{}),...(s==='ready'&&!t.repairedAt&&t.techId?{repairedBy:t.techId,repairedByName:t.techName||'',repairedAt:Date.now(),repairLevel:num(t.level)}:{}),history:arrayUnion({s,t:Date.now()}),updatedAt:serverTimestamp()});await sync({...t,status:s});logAudit('ticket.status',code+' → '+s)}
 async function del(t,quiet){if(!quiet&&!(await askYes(`Delete ticket ${t.code} for ${t.firstName} ${t.lastName}? This cannot be undone.`)))return;
  await deleteDoc(doc(db,'tickets',t.code));logAudit('ticket.delete',t.code);await deleteDoc(doc(db,'tracking',t.code));
  await setDoc(doc(db,'trackingPhone',pk(t.phone)),{codes:arrayRemove(t.code)},{merge:true})}

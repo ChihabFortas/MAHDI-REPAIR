@@ -76,7 +76,7 @@ function openCard(t){if(!t)return;cur=t;const h=(t.history||[]).slice().sort((a,
  ${it.length?`<b>Parts</b><table style="min-width:0;margin:6px 0"><tbody>${it.map(i=>`<tr><td>${esc(i.name)}</td><td>${i.qty}</td><td>${fm(i.price*i.qty)}</td><td>${esc(i.status)}</td></tr>`).join('')}</tbody></table>`:''}<b>History</b><ul class="tl">${h.map(x=>`<li>${chip(x.s)} <small>${new Date(x.t).toLocaleString()}</small></li>`).join('')}</ul>`;
  const up=async d=>{try{await updateDoc(doc(db,'tickets',t.code),{...d,updatedAt:serverTimestamp()});if(d.status)await updateDoc(doc(db,'tracking',t.code),{status:d.status});logAudit('ticket.update',t.code)}catch(x){alert(x.message)}};
  const kind=msgKind(t);if($('nw')){$('nw').onclick=()=>{window.open(waLink(t,CFG,kind),'_blank');markNotified(t,'whatsapp');$('cd').close()};$('ns').onclick=()=>{markNotified(t,'sms');location.href=smsLink(t,CFG,kind)};$('nc').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(msgText(t,CFG,kind))}}
- $('cs').onchange=()=>{const s=$('cs').value;up({status:s,history:arrayUnion({s,t:Date.now()})});$('cd').close()};
+ $('cs').onchange=()=>{const s=$('cs').value;up({status:s,...(s==='ready'&&!t.repairedAt&&t.techId?{repairedBy:t.techId,repairedByName:t.techName||'',repairedAt:Date.now(),repairLevel:num(t.level)}:{}),history:arrayUnion({s,t:Date.now()})});$('cd').close()};
  $('ct').onchange=()=>{const x=TC.find(y=>y.id===$('ct').value);up({techId:x?x.id:'',techName:x?x.name:'',assignedAt:x?Date.now():null})};$('cl').onchange=()=>up({level:Number($('cl').value)});
  $('cd').showModal()}
 $('cx').onclick=()=>$('cd').close();$('ce').onclick=()=>{$('cd').close();goPage('reception.html#edit:'+cur.code)};$('cq').onclick=()=>{$('cd').close();goPage('quote.html?code='+cur.code)};
