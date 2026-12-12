@@ -6,6 +6,10 @@ All changes to Mahdi Repair, newest first. Since v73 the deploy numbers each upd
 
 # After v73
 
+## Pay & bonuses counts every repaired ticket
+- A repair now counts for its technician even when the ticket was put to **Ready for pickup** from Reception, the repairs dashboard or the status list, or handed over directly, instead of with the technician board's **Repaired** button. Before, those tickets had no `repairedBy` / `repairedAt`, so *Team → Pay & bonuses* (and the team page, staff file, technician history and scheduled reports) left them out while *Statistics → Repairs & technicians* counted them.
+- Such tickets are credited to the **assigned technician**, dated when they became Ready (else the handover). From now on, setting Ready anywhere stamps the assigned technician on the ticket. Returns without repair still earn nothing. Shared rule: `repairOf()` in `js/reportlogic.js`. Tests: `node tests/bonus-levels.test.cjs`, `node tests/status-rules.test.cjs`.
+
 ## Scheduled shop reports (daily, weekly, monthly)
 - **System → Alerts → Scheduled reports**: daily report every day, weekly report on a chosen day (default Thursday), monthly report on the last day of the month, all at **21:00** (Algeria). Each one covers repairs (received, repaired, handed over, without repair, warranty returns), **technicians** (repairs, levels L0–L3, value, bonus), **team attendance** (days, hours), **sales** by type with gross margin, credit and refunds, online orders, **money** (cash in/out by source, net, expenses, losses, register balances) and low stock, compared with the previous period. Preview buttons show each report from live data.
 - Sent on the Alerts channels (email, WhatsApp, Telegram) and as a phone notification to admins. Job: `alerts/report.mjs` + `js/reportlogic.js`, workflow `.github/workflows/shop-reports.yml`; each report is sent once (`settings/reportsLast`, copy in `reportsLog`). Test: `node alerts/report.mjs --sample alerts/report-sample.json --dry`, `node tests/shop-reports.test.cjs`. Warranty returns earn no bonus, as on Pay & bonuses.

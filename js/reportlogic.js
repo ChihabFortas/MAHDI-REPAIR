@@ -3,6 +3,12 @@
 export const REPORT_DEFAULTS={daily:true,weekly:true,monthly:true,weekDay:4,push:true};
 const ms=x=>!x?0:x.toMillis?x.toMillis():x.seconds!==undefined?x.seconds*1000:x._seconds!==undefined?x._seconds*1000:typeof x==='string'?Date.parse(x)||0:+x||0;
 const num=v=>Number(v)||0,pad=n=>String(n).padStart(2,'0');
+/* Who repaired a ticket and when. The technician board's "Repaired" button stamps repairedBy/repairedAt; a ticket moved
+   to Ready another way (reception, repairs dashboard, status list) or handed over directly has no stamp, so it falls back to
+   the assigned technician and the time it became Ready (else its handover). null = not repaired (or no technician). */
+export function repairOf(t){if(!t||t.noRepair)return null;const H=t.history||[],rd=H.filter(h=>h&&h.s==='ready').pop(),rt=H.filter(h=>h&&h.s==='returned').pop();
+ const at=ms(t.repairedAt)||(['ready','returned'].includes(t.status)?(rd&&ms(rd.t))||ms(t.handover&&t.handover.at)||(rt&&ms(rt.t)):0),who=t.repairedBy||t.techId||'';
+ return at&&who?{who,name:t.repairedByName||t.techName||who,at,level:Math.min(3,Math.max(0,Math.round(num(t.repairLevel??t.level))))}:null}
 const ymd=d=>d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate());
 export const addDays=(s,n)=>{const d=new Date(s+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return ymd(d)};
 const wdOf=s=>new Date(s+'T12:00:00Z').getUTCDay();
@@ -49,10 +55,10 @@ export function computePeriod(data,from,to){const off=num(data.tzOff),dOf=v=>{co
  const T=data.tickets||[],retAt=t=>{const h=(t.history||[]).filter(h=>h.s==='returned').pop();return dOf((t.handover&&t.handover.at)||(h&&h.t))};
  const handed=T.filter(t=>t.status==='returned'&&inR(retAt(t)));
  const r={received:T.filter(t=>inR(t.receivedDate)&&!t.isReturn).length,warranty:T.filter(t=>t.isReturn&&inR(t.receivedDate||dOf(t.returnAt))).length,
-  repaired:T.filter(t=>t.repairedAt&&inR(dOf(t.repairedAt))).length,handed:handed.length,norep:T.filter(t=>t.noRepair&&inR(dOf(t.noRepair.at))).length,
+  repaired:T.filter(t=>{const p=repairOf(t);return p&&inR(dOf(p.at))}).length,handed:handed.length,norep:T.filter(t=>t.noRepair&&inR(dOf(t.noRepair.at))).length,
   repRev:handed.reduce((a,t)=>a+(t.noRepair?num(t.noRepairFee):num(t.price)),0),open:T.filter(t=>!['ready','returned','no_repair'].includes(t.status)).length,ready:T.filter(t=>t.status==='ready').length};
  const B=data.bonus||{},rate=(u,l)=>{const o=(B.overrides||{})[u];return o&&o[l]!=null?num(o[l]):num((B.rates||[])[l])},tech={};
- T.filter(t=>t.repairedAt&&inR(dOf(t.repairedAt))).forEach(t=>{const k=t.repairedBy||t.techId||'?',x=tech[k]||(tech[k]={name:t.repairedByName||t.techName||k,n:0,lv:[0,0,0,0],value:0,bonus:0,norep:0,warranty:0}),l=Math.min(3,Math.max(0,num(t.repairLevel)));x.n++;x.lv[l]++;x.value+=num(t.price);if(!t.isReturn)x.bonus+=rate(k,l)});
+ T.forEach(t=>{const p=repairOf(t);if(!p||!inR(dOf(p.at)))return;const k=p.who,x=tech[k]||(tech[k]={name:p.name,n:0,lv:[0,0,0,0],value:0,bonus:0,norep:0,warranty:0}),l=p.level;x.n++;x.lv[l]++;x.value+=num(t.price);if(!t.isReturn)x.bonus+=rate(k,l)});
  T.filter(t=>t.noRepair&&inR(dOf(t.noRepair.at))&&t.techId).forEach(t=>{const x=tech[t.techId]||(tech[t.techId]={name:t.techName||t.techId,n:0,lv:[0,0,0,0],value:0,bonus:0,norep:0,warranty:0});x.norep++});
  T.filter(t=>t.isReturn&&inR(t.receivedDate||dOf(t.returnAt))&&t.origTechId).forEach(t=>{const x=tech[t.origTechId]||(tech[t.origTechId]={name:t.origTechName||t.origTechId,n:0,lv:[0,0,0,0],value:0,bonus:0,norep:0,warranty:0});x.warranty++});
  const D=(data.deliveries||[]).filter(d=>inR(d.date)&&d.status!=='cancelled'),bySrc={};D.forEach(d=>{const k=d.source||'other';bySrc[k]=(bySrc[k]||0)+num(d.total)});
