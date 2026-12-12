@@ -6,6 +6,10 @@ All changes to Mahdi Repair, newest first. Since v73 the deploy numbers each upd
 
 # After v73
 
+## Technician bonus is paid at handover
+- On *Team → Pay & bonuses*, the Team page, the technician's bonus tab and the scheduled reports, a repair counts for the bonus **only once the device is handed over** to the customer, in the **month of the handover**. A device repaired but still waiting for pickup is counted in the month it is collected. The technician is whoever repaired it (else the assigned technician). Rule: `handedRepair()` in `js/reportlogic.js`.
+- The repair list of a technician shows both dates (Repaired, Handed over).
+
 ## Pay & bonuses counts every repaired ticket
 - A repair now counts for its technician even when the ticket was put to **Ready for pickup** from Reception, the repairs dashboard or the status list, or handed over directly, instead of with the technician board's **Repaired** button. Before, those tickets had no `repairedBy` / `repairedAt`, so *Team → Pay & bonuses* (and the team page, staff file, technician history and scheduled reports) left them out while *Statistics → Repairs & technicians* counted them.
 - Such tickets are credited to the **assigned technician**, dated when they became Ready (else the handover). From now on, setting Ready anywhere stamps the assigned technician on the ticket. Returns without repair still earn nothing. Shared rule: `repairOf()` in `js/reportlogic.js`. Tests: `node tests/bonus-levels.test.cjs`, `node tests/status-rules.test.cjs`.
