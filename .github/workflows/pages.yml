@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main, master]
-    paths-ignore: ['mobile/**', 'functions/**', 'alerts/**', '*.md']
+    paths-ignore: ['mobile/**', 'functions/**', 'alerts/**', 'telegram/**', '*.md']
 permissions: { contents: read, pages: write, id-token: write, actions: read }
 concurrency: { group: pages, cancel-in-progress: true }
 jobs:

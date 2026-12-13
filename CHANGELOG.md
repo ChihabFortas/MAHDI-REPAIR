@@ -6,6 +6,12 @@ All changes to Mahdi Repair, newest first. Since v73 the deploy numbers each upd
 
 # After v73
 
+## Telegram shop, phase 1: setup and sample data
+- New folder `telegram/` for the Telegram channel, bot `@MahdiRepairBot`, Mini App and admin panel (built in 7 phases; see `telegram/README.md`). Same Firebase project as the app, but its own collections starting with `tg` (`tgProducts`, `tgOrders`…), so the app's products, orders, customers and counters are not touched. Staff use their app login and role.
+- Phase 1: TypeScript Cloud Functions codebase `telegram` (region europe-west1, `tgPing` test function), settings and secrets, order numbers `MR-YYMMDD-001` (daily counter in a transaction), helpers (DA format, Algerian phone check, accent-free search, repair estimate), seed script with the Mini App's 6 categories, 12 products, 11 brands and 8 repair issues, plus the admin login. Mini App copied to `telegram/hosting/app/` (unchanged).
+- `firebase.json` declares the new codebase and Firebase Hosting (`telegram/hosting`). The website deploy and link check ignore `telegram/`.
+- Test: `cd telegram/functions && npm test` (6 pass); seed checked on the Firestore emulator (second run writes nothing).
+
 ## Scheduled shop reports (daily, weekly, monthly)
 - **System → Alerts → Scheduled reports**: daily report every day, weekly report on a chosen day (default Thursday), monthly report on the last day of the month, all at **21:00** (Algeria). Each one covers repairs (received, repaired, handed over, without repair, warranty returns), **technicians** (repairs, levels L0–L3, value, bonus), **team attendance** (days, hours), **sales** by type with gross margin, credit and refunds, online orders, **money** (cash in/out by source, net, expenses, losses, register balances) and low stock, compared with the previous period. Preview buttons show each report from live data.
 - Sent on the Alerts channels (email, WhatsApp, Telegram) and as a phone notification to admins. Job: `alerts/report.mjs` + `js/reportlogic.js`, workflow `.github/workflows/shop-reports.yml`; each report is sent once (`settings/reportsLast`, copy in `reportsLog`). Test: `node alerts/report.mjs --sample alerts/report-sample.json --dry`, `node tests/shop-reports.test.cjs`. Warranty returns earn no bonus, as on Pay & bonuses.
