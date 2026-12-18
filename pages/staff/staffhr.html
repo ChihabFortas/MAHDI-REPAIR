@@ -39,6 +39,7 @@ import {STAFF} from "../../js/schemas.js?v=72";
 import {$,esc,db,start,user,profile,num,money,SHOP,goPage,logAudit,askYes,canManage} from "../../js/common.js?v=72";
 import {collection,onSnapshot,query,where,doc,setDoc,addDoc,updateDoc,deleteDoc,serverTimestamp,Timestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {ymd,pad,fmtH,clock,atMs,monthStats,dayCalc,expectedFor,monthDates,DAYS,tmin,rating} from "../../js/attlib.js?v=72";
+import {repairOf} from "../../js/reportlogic.js?v=72";
 let U=[],L=[],SC={},cfg={shifts:[],holidays:[]},LV=[],TK=[],DL=[],unsubL=null,tab='today';const T=()=>ymd(new Date()),M=()=>$('mo').value||T().slice(0,7);
 $('mo').value=T().slice(0,7);
 /* staff files live in Team (People) */
@@ -59,7 +60,7 @@ $('mo').onchange=()=>{sub()};
 function fillSel(){const o=U.map(u=>`<option value="${u.id}">${esc(who(u))}</option>`).join('');const v=$('te').value;$('te').innerHTML=o;$('te').value=v||(U[0]&&U[0].id)||'';const r=$('re').value;$('re').innerHTML='<option value="">Whole team (summary)</option>'+o;$('re').value=r;$('eu').innerHTML=o;$('lu').innerHTML=o;$('te').onchange=draw;$('re').onchange=draw}
 const logsOf=(id,m)=>L.filter(l=>l.uid===id&&l.date.startsWith(m));
 const stats=(u,m)=>monthStats(m,logsOf(u.id,m||M()),SC[u.id],shifts(),hol(),LV.filter(l=>l.uid===u.id),cfg,T());
-function output(u,m){const s=m+'-01',e=m+'-31',tk=TK.filter(t=>t.repairedBy===u.id&&t.repairedAt&&ymd(new Date(t.repairedAt))>=s&&ymd(new Date(t.repairedAt))<=e).length,sl=DL.filter(d=>d.by===u.email),rev=sl.reduce((a,d)=>a+num(d.total),0);return {tk,sales:sl.length,rev}}
+function output(u,m){const s=m+'-01',e=m+'-31',tk=TK.filter(t=>{const p=repairOf(t);return p&&p.who===u.id&&ymd(new Date(p.at))>=s&&ymd(new Date(p.at))<=e}).length,sl=DL.filter(d=>d.by===u.email),rev=sl.reduce((a,d)=>a+num(d.total),0);return {tk,sales:sl.length,rev}}
 function draw(){if(tab==='files'){dFiles();return}if(!U.length&&tab!=='plan')return;({today:dToday,time:dTime,plan:dPlan,leave:dLeave,stat:()=>{dStat();dRep()}})[tab]()}
 /* ---- today ---- */
 function dToday(){const t=T(),now=new Date(),nm=now.getHours()*60+now.getMinutes(),grace=+cfg.graceMin||10,rows=U.map(u=>{const m=t.slice(0,7),ev=m===M()?L.filter(l=>l.uid===u.id&&l.date===t):[],ex=expectedFor(t,SC[u.id],shifts(),hol(),LV.filter(l=>l.uid===u.id)),c=dayCalc(ev,ex.shift,cfg,true),last=[...ev].sort((a,b)=>atMs(a.at)-atMs(b.at)).pop(),st=!ev.length?'none':last.type==='out'?'out':last.type==='breakStart'?'br':'in';

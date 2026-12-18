@@ -67,7 +67,7 @@ Project roles map onto these: **Developer** = works on the code (uses admin to t
 - Expenses and losses have their own lists; supplier payments and customer payments feed the registers.
 
 ## 9. Team
-- People (staff files), attendance (kiosk / phone), timesheets, shifts, leaves, staff performance, **bonus per repair level** (set in *Statistics → Repairs & technicians*, admin only; shop amount per level L0–L3 and per-technician overrides), Pay & bonuses.
+- People (staff files), attendance (kiosk / phone), timesheets, shifts, leaves, staff performance, **bonus per repair level** (set in *Team → Pay & bonuses*, admin only; paid only once the device is handed over to the customer, in the month of the handover; shop amount per level L0–L3 and per-technician overrides), Pay & bonuses.
 
 ## 10. Online shop
 - `shop.html`: public catalogue built from **Shop content** (`catalog.html`, admin) → published items `shopItems` (no buy/wholesale prices) + details. Search by phone first. Cart, account (Google/Facebook/email), checkout (delivery fee, pickup), order tracking.
