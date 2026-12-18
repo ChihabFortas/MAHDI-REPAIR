@@ -24,10 +24,12 @@ const share=(path,id)=>{if(BC)try{BC.postMessage({path,id,v:col(path)[id]===unde
 if(BC)BC.onmessage=e=>{const {path,id,v}=e.data||{};if(!path)return;if(v===null)delete col(path)[id];else col(path)[id]=v;notify()};
 export async function getDoc(r){return snap(r.path,r.id)}export async function getDocs(r){return run(r)}
 export function onSnapshot(r,cb,err){const f=()=>{try{cb(r.kind==='doc'?snap(r.path,r.id):run(r))}catch(e){console.error(e)}};subs.add(f);setTimeout(f,0);return ()=>subs.delete(f)}
-export async function setDoc(r,data,o){col(r.path)[r.id]=apply(col(r.path)[r.id],data,o&&o.merge);window.__LOG.push(['set',r.path,r.id]);share(r.path,r.id);notify()}
+/* weak Wi-Fi: window.__SLOW = ms. Like the real SDK, a write shows on this device at once; its promise resolves when the "server" answers. */
+const ack=()=>window.__SLOW?new Promise(r=>setTimeout(r,window.__SLOW)):undefined;
+export async function setDoc(r,data,o){col(r.path)[r.id]=apply(col(r.path)[r.id],data,o&&o.merge);window.__LOG.push(['set',r.path,r.id]);share(r.path,r.id);notify();return ack()}
 export async function addDoc(c,data){const r=doc(c);await setDoc(r,data);return r}
-export async function updateDoc(r,data){if(col(r.path)[r.id]===undefined)throw new Error('No document to update: '+r.path+'/'+r.id);col(r.path)[r.id]=apply(col(r.path)[r.id],data,true);window.__LOG.push(['update',r.path,r.id,Object.keys(data)]);share(r.path,r.id);notify()}
-export async function deleteDoc(r){delete col(r.path)[r.id];window.__LOG.push(['delete',r.path,r.id]);share(r.path,r.id);notify()}
+export async function updateDoc(r,data){if(col(r.path)[r.id]===undefined)throw new Error('No document to update: '+r.path+'/'+r.id);col(r.path)[r.id]=apply(col(r.path)[r.id],data,true);window.__LOG.push(['update',r.path,r.id,Object.keys(data)]);share(r.path,r.id);notify();return ack()}
+export async function deleteDoc(r){delete col(r.path)[r.id];window.__LOG.push(['delete',r.path,r.id]);share(r.path,r.id);notify();return ack()}
 export function writeBatch(){const ops=[];return {set:(r,d,o)=>ops.push(()=>setDoc(r,d,o)),update:(r,d)=>ops.push(()=>updateDoc(r,d)),delete:r=>ops.push(()=>deleteDoc(r)),commit:async()=>{for(const o of ops)await o()}}}
 export async function runTransaction(_db,fn){return fn({get:getDoc,set:setDoc,update:updateDoc,delete:deleteDoc})}
 window.__LOG=window.__LOG||[];

@@ -1383,6 +1383,10 @@ Higher urgency is repaired first|Les plus urgents sont réparés en premier|ال
 🛡 Add a screen protector with the screen replacement|🛡 Ajouter une protection d’écran avec le remplacement|🛡 إضافة واقي شاشة مع تغيير الشاشة
 🛡 Screen protector|🛡 Protection d’écran|🛡 واقي الشاشة
 Saving…|Enregistrement…|جارٍ الحفظ…
+Sending to the server…|Envoi au serveur…|جارٍ الإرسال إلى الخادم…
+Not saved on the server:|Non enregistré sur le serveur :|لم يُحفظ على الخادم:
+Photos|Photos|الصور
+Deposit|Acompte|العربون
 Data export|Export des données|تصدير البيانات
 📤 Data export|📤 Export des données|📤 تصدير البيانات
 Products & stock|Produits et stock|المنتجات والمخزون
