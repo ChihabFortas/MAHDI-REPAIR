@@ -6,6 +6,12 @@ All changes to Mahdi Repair, newest first. Since v73 the deploy numbers each upd
 
 # After v73
 
+## New tickets save at once on weak Wi-Fi (Reception desk)
+- **Save** / **Save & print** no longer wait for the server. The ticket, customer tracking, new customer, deposit and photos are written on the device first and sent in the background, so the form closes and the receipt prints in about a second even on a weak connection. Before, the desk waited for 5 to 10 server answers one after the other (each photo was one more), which took 1–2 minutes on weak Wi-Fi.
+- A small badge **⏳ Sending to the server…** (bottom corner) shows while writes are still going out; closing the page while it shows asks first. Anything not yet sent stays on the device and goes out when the connection comes back. A write the server refuses (permissions) is reported with the ticket code.
+- Ticket codes were already made on the device (no server counter), so nothing changes for codes, tracking or receipts.
+- Test: `node tests/weak-wifi.test.cjs` (the fake database can now answer slowly with `window.__SLOW`).
+
 ## Technician bonus is paid at handover
 - On *Team → Pay & bonuses*, the Team page, the technician's bonus tab and the scheduled reports, a repair counts for the bonus **only once the device is handed over** to the customer, in the **month of the handover**. A device repaired but still waiting for pickup is counted in the month it is collected. The technician is whoever repaired it (else the assigned technician). Rule: `handedRepair()` in `js/reportlogic.js`.
 - The repair list of a technician shows both dates (Repaired, Handed over).

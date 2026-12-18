@@ -332,7 +332,7 @@ const LK=lockEditor($('flock'),null,tr);
 /* deposit → the shop's default cash register (same entry kind as payments) */
 let REGS=[],RCFG={...REP_DEF};
 async function depositCash(t,amount){const r=REGS.find(x=>x.id===RCFG.depositRegister)||REGS.find(x=>x.isDefault&&x.type==='cash')||REGS.find(x=>x.type==='cash');if(!r){alert(tr('The deposit is saved on the ticket, but there is no cash register yet. Create one in Settings → Repairs & tickets.'));return}
- try{await setDoc(doc(db,'cashEntries','DEPOSIT_'+t.code),{registerId:r.id,date:today(),time:new Date().toTimeString().slice(0,8),kind:'in',amount,source:'DEPOSIT',ref:t.code,mode:'Cash',remark:[t.firstName,t.lastName].filter(Boolean).join(' ')+' · '+(t.model||''),by:user.email,createdAt:serverTimestamp()});logAudit('ticket.deposit',t.code+' · '+amount)}catch(e){alert(tr('Deposit saved on the ticket, but not in the register:')+' '+e.message)}}
+ try{bg(setDoc(doc(db,'cashEntries','DEPOSIT_'+t.code),{registerId:r.id,date:today(),time:new Date().toTimeString().slice(0,8),kind:'in',amount,source:'DEPOSIT',ref:t.code,mode:'Cash',remark:[t.firstName,t.lastName].filter(Boolean).join(' ')+' · '+(t.model||''),by:user.email,createdAt:serverTimestamp()}),tr('Deposit')+' · '+t.code);logAudit('ticket.deposit',t.code+' · '+amount)}catch(e){alert(tr('Deposit saved on the ticket, but not in the register:')+' '+e.message)}}
 /* customer tablet at the counter: the customer types or draws the lock code there (pages/repairs/tablet.html) */
 let TAB=null,TAB_ID=null,SIG=null,SIG_ID=null;/* SIG: the customer's signature (PNG) for this ticket */
 function tabDraw(){const on=online(TAB)&&$('dlg').open;$('tabAsk').hidden=!on&&!TAB_ID;$('sigAsk').hidden=(!RCFG.signature&&!SIG)||(!on&&!SIG_ID&&!SIG);if(TAB_ID&&!on)$('tabSt').textContent=tr('The tablet is not connected.')}
@@ -359,7 +359,7 @@ async function cliApply(v){v.noPhone=$('f').dataset.np==='1'||isDefPhone(v.phone
  if(l.pct&&$('loyc')&&$('loyc').checked&&v.price!=null){v.loyalty={pct:l.pct,done:l.done,listPrice:v.price};v.price=applyPct(v.price,l.pct)}else v.loyalty=null;
  let c=CL||(v.noPhone?null:phoneClient(v.phone));
  if(!c&&!v.noPhone&&digits(v.phone).length>=6){const id=gen('C-'),d={name:[v.firstName,v.lastName].filter(Boolean).join(' ').trim()||v.phone,firstName:v.firstName||'',lastName:v.lastName||'',phone:v.phone||'',segment:'repair',type:'r',status:'active',source:'walkin',since:today(),lang:'ar',prefContact:'phone',createdAt:serverTimestamp()};
-  await setDoc(doc(db,'customers',id),d);c={...d,id};CU.push(c);logAudit('customer.create',d.name+' · reception')}
+  bg(setDoc(doc(db,'customers',id),d),d.name);c={...d,id};CU.push(c);logAudit('customer.create',d.name+' · reception')}
  v.customerId=c?c.id:'';CL=c||null}
 ['ffn','fln','fph'].forEach(id=>{const e=$(id);e.addEventListener('input',ev=>{csShow(ev);if(id==='fph'){clDraw();loyDraw()}});e.addEventListener('focus',csShow);e.addEventListener('blur',()=>setTimeout(()=>{$('csug').hidden=true},150));e.addEventListener('keydown',csKey)});
 $('f').price.addEventListener('input',loyDraw);
@@ -426,21 +426,27 @@ $('dfSave').onclick=()=>{const v={type:$('dfType').value,problem:$('dfProb').val
 $('dfReset').onclick=()=>{saveTkDef({});drawDefs();if(!editing)applyDefaults()};
 
 const track=t=>({code:t.code,firstName:t.firstName,model:t.model+(t.color?' ('+t.color+')':''),problem:t.problem,status:t.status,price:t.price??null,priceText:t.price!=null&&t.price!==''?money(t.price):'',receivedDate:t.receivedDate,estDelivery:t.estDelivery||''});
-async function sync(t,oldPhone){
- await setDoc(doc(db,'tracking',t.code),track(t));
- if(oldPhone&&pk(oldPhone)!==pk(t.phone))await setDoc(doc(db,'trackingPhone',pk(oldPhone)),{codes:arrayRemove(t.code)},{merge:true});
- if(!t.noPhone)await setDoc(doc(db,'trackingPhone',pk(t.phone)),{codes:arrayUnion(t.code)},{merge:true})}
+/* weak Wi-Fi at the desk: Firestore writes every change on this device first (offline cache) and sends it in the background.
+   bg() never makes the desk wait for the server: the ticket is saved and printed at once, a small badge shows what is still being sent,
+   and a write the server refuses is reported. Writes still waiting are kept on the device and sent when the connection comes back. */
+let BGN=0;const bgDraw=()=>{let b=$('bgsync');if(!b){b=document.createElement('div');b.id='bgsync';b.setAttribute('role','status');b.style.cssText='position:fixed;bottom:10px;inset-inline-start:10px;z-index:50;background:#14212b;color:#fff;padding:6px 12px;border-radius:999px;font-size:13px;box-shadow:0 2px 8px #0003';document.body.append(b)}b.hidden=!BGN;b.textContent='⏳ '+tr('Sending to the server…')+(BGN>1?' ('+BGN+')':'')};
+function bg(p,what){BGN++;bgDraw();return Promise.resolve(p).catch(e=>{alert(tr('Not saved on the server:')+' '+(what||'')+' · '+e.message)}).finally(()=>{BGN--;bgDraw()})}
+window.addEventListener('beforeunload',e=>{if(BGN){e.preventDefault();e.returnValue=''}});
+/* customer tracking (track.html): the three writes go out together, not one after the other */
+function sync(t,oldPhone){const w=[setDoc(doc(db,'tracking',t.code),track(t))];
+ if(oldPhone&&pk(oldPhone)!==pk(t.phone))w.push(setDoc(doc(db,'trackingPhone',pk(oldPhone)),{codes:arrayRemove(t.code)},{merge:true}));
+ if(!t.noPhone)w.push(setDoc(doc(db,'trackingPhone',pk(t.phone)),{codes:arrayUnion(t.code)},{merge:true}));return Promise.all(w)}
 let saving=false;const busy=on=>{saving=on;['sv','sp'].forEach(i=>{$(i).disabled=on});$('sv').textContent=on?tr('Saving…'):tr('Save')};
 $('f').onsubmit=async e=>{e.preventDefault();if(saving)return;addPr();if(!PR.length){alert(tr('Add at least one problem'));$('fprob').focus();return}const f=e.target,v=Object.fromEntries(new FormData(f));busy(true);
  v.price=v.price===''?null:Number(v.price);{const L=levelOf(PR,levelsNow());v.level=L.level;v.levelBy=L.by}v.urgency=Math.min(5,Math.max(1,Number(v.urgency)||2));v.screenProtector=!$('spw').hidden&&$('fsp').checked;if(SIG&&!(editing&&editing.signature&&editing.signature.img===SIG))v.signature={img:SIG,at:Date.now(),terms:'v1'};v.warrantyDays=Math.max(0,Math.floor(Number(v.warrantyDays)||0));{const W=warrantyFor(PR,RCFG);v.warrantyBy=v.warrantyDays===W.days?W.by.map(x=>({problem:x.problem,days:x.days})):null}{const dep=Math.max(0,Number(v.deposit)||0);delete v.deposit;if(dep>0&&!(editing&&editing.deposit)){if(v.price!=null&&dep>Number(v.price)){busy(false);alert(tr('The deposit is more than the repair price.'));return}v.deposit={amount:dep,at:Date.now(),by:user.email,mode:'Cash'};v.paidTotal=num(editing&&editing.paidTotal)+dep}}v.device=dv.get();v.lock=LK.get();if(v.lock.type!=='none'&&!v.lock.value){busy(false);alert(tr('Draw or type the device lock, or choose “No lock”.'));return}const typedModel=v.model;{const b=v.device.brand;if(b&&!v.model.toLowerCase().startsWith(b.toLowerCase().split(' ')[0]))v.model=b+' '+v.model}if(!editing)v.status='received';else v.status=editing.status;if(QUOTE&&!editing){v.items=QUOTE.items||[];v.services=QUOTE.services||[];v.fromQuote={at:QUOTE.at||Date.now(),total:QUOTE.price||0}}v.photoCount=EX.length-DEL.length+PH.length;const tc=techs.find(x=>x.id===v.techId);v.techName=tc?tc.name:'';if(v.techId!==((editing&&editing.techId)||''))v.assignedAt=Date.now();let t;
  try{await cliApply(v);if(editing){t={...editing,...v};const h=editing.status!==v.status?{history:arrayUnion({s:v.status,t:Date.now()})}:{};
-   await updateDoc(doc(db,'tickets',t.code),{...v,...h,updatedAt:serverTimestamp()});await sync(t,editing.phone)}
+   bg(updateDoc(doc(db,'tickets',t.code),{...v,...h,updatedAt:serverTimestamp()}),t.code);bg(sync(t,editing.phone),t.code)}
   else{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='RD-';for(let i=0;i<6;i++)c+=A[Math.floor(Math.random()*A.length)];
-   t={...v,code:c};const hs=[{s:v.status,t:Date.now()}];await setDoc(doc(db,'tickets',c),{...t,history:hs,createdAt:serverTimestamp()});
+   t={...v,code:c};const hs=[{s:v.status,t:Date.now()}];bg(setDoc(doc(db,'tickets',c),{...t,history:hs,createdAt:serverTimestamp()}),c);
    /* the ticket exists now: if a later step fails and Save is clicked again, update this ticket instead of creating a second one */
-   editing={...t,history:hs};await sync(t)}
+   editing={...t,history:hs};bg(sync(t),c)}
   if(v.deposit&&v.deposit.amount)await depositCash(t,v.deposit.amount);
-  if(PH.length||DEL.length){try{for(const id of DEL)await deletePhoto(db,t.code,id);await savePhotos(db,t.code,PH,user.email)}catch(pe){alert('Photos not saved: '+pe.message)}}logAudit(editing?'ticket.update':'ticket.create',t.code);rememberDevice(v.device.type,v.device.brand,typedModel,t.code).catch(()=>{});busy(false);$('dlg').close();if(after){await print('rc',t);await print('lb',t)}}catch(err){alert('Could not save: '+err.message)}finally{busy(false)}};
+  if(PH.length||DEL.length){const ph=PH.slice(),dl=DEL.slice(),pc=t.code;bg((async()=>{for(const id of dl)await deletePhoto(db,pc,id);await savePhotos(db,pc,ph,user.email)})(),tr('Photos')+' · '+pc)}logAudit(editing?'ticket.update':'ticket.create',t.code);rememberDevice(v.device.type,v.device.brand,typedModel,t.code).catch(()=>{});busy(false);$('dlg').close();if(after){await print('rc',t);await print('lb',t)}}catch(err){alert('Could not save: '+err.message)}finally{busy(false)}};
 /* statuses only move forward; "Returned" is set only by the Hand over procedure (payment + customer),
    "Return without repair" only by its own button (reason). Managers may step back to fix a mistake. */
 const FLOW=['received','diagnose','awaiting_approval','waiting_parts','repair','ready'];
