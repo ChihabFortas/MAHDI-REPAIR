@@ -1774,6 +1774,17 @@ My preferences|Mes préférences|تفضيلاتي
 🖼️ Editor (corrections)|🖼️ Éditeur (corrections)|🖼️ المحرر (تصحيحات)
 Warranty (days)|Garantie (jours)|الضمان (أيام)
 Default warranty (days)|Garantie par défaut (jours)|الضمان الافتراضي (أيام)
+Warranty by problem|Garantie par problème|الضمان حسب العطل
+(days after hand over)|(jours après la remise)|(أيام بعد التسليم)
+(problems not in the list)|(problèmes absents de la liste)|(الأعطال غير الموجودة في القائمة)
+Each problem on a ticket gets the days of its line. A line matches a problem with the same name or whose name contains its words: “Battery” matches “Battery replacement”. The ticket keeps the longest warranty of its problems, and the receipt prints each one.|Chaque problème du ticket reçoit les jours de sa ligne. Une ligne correspond à un problème du même nom ou dont le nom contient ses mots : « Battery » correspond à « Battery replacement ». Le ticket garde la plus longue garantie de ses problèmes, et le reçu les imprime toutes.|كل عطل في التذكرة يأخذ أيام سطره. السطر يطابق العطل الذي له نفس الاسم أو الذي يحتوي اسمه على كلماته: «Battery» يطابق «Battery replacement». التذكرة تأخذ أطول ضمان بين أعطالها، والإيصال يطبع كل واحد.
+e.g. Charging connector, LCD, Battery|ex. Connecteur de charge, LCD, Batterie|مثال: موصل الشحن، LCD، البطارية
+Days|Jours|أيام
+＋ Add problem|＋ Ajouter un problème|＋ إضافة عطل
+No problems: every repair gets the default warranty.|Aucun problème : chaque réparation reçoit la garantie par défaut.|لا أعطال: كل إصلاح يأخذ الضمان الافتراضي.
+Set by hand. By problem:|Saisie à la main. Par problème :|مدخل يدويًا. حسب العطل:
+Use warranty by problem|Utiliser la garantie par problème|استعمال الضمان حسب العطل
+day|jour|يوم
 Deposit paid now|Acompte payé maintenant|العربون المدفوع الآن
 (cash, into the register; Hand over asks only for the rest)|(espèces, en caisse ; la remise ne demande que le reste)|(نقداً، في الصندوق؛ عند التسليم يُطلب الباقي فقط)
 Deposit already taken on|Acompte déjà pris le|تم أخذ العربون بتاريخ
