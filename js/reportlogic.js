@@ -3,6 +3,18 @@
 export const REPORT_DEFAULTS={daily:true,weekly:true,monthly:true,weekDay:4,push:true};
 const ms=x=>!x?0:x.toMillis?x.toMillis():x.seconds!==undefined?x.seconds*1000:x._seconds!==undefined?x._seconds*1000:typeof x==='string'?Date.parse(x)||0:+x||0;
 const num=v=>Number(v)||0,pad=n=>String(n).padStart(2,'0');
+/* Who repaired a ticket and when. The technician board's "Repaired" button stamps repairedBy/repairedAt; a ticket moved
+   to Ready another way (reception, repairs dashboard, status list) or handed over directly has no stamp, so it falls back to
+   the assigned technician and the time it became Ready (else its handover). null = not repaired (or no technician). */
+/* Bonus rule (SAM, 2026-12-12): a repair is paid to its technician only once the device is handed over to the customer,
+   in the month of the handover. Technician = whoever repaired it (else the assigned one). null = not handed over yet,
+   or returned without repair. */
+export function handedRepair(t){if(!t||t.noRepair||t.status!=='returned')return null;const rt=(t.history||[]).filter(h=>h&&h.s==='returned').pop(),p=repairOf(t),
+ at=ms(t.handover&&t.handover.at)||(rt&&ms(rt.t)),who=t.repairedBy||t.techId||'';
+ return at&&who?{who,name:t.repairedByName||t.techName||who,at,repairedAt:p?p.at:0,level:Math.min(3,Math.max(0,Math.round(num(t.repairLevel??t.level))))}:null}
+export function repairOf(t){if(!t||t.noRepair)return null;const H=t.history||[],rd=H.filter(h=>h&&h.s==='ready').pop(),rt=H.filter(h=>h&&h.s==='returned').pop();
+ const at=ms(t.repairedAt)||(['ready','returned'].includes(t.status)?(rd&&ms(rd.t))||ms(t.handover&&t.handover.at)||(rt&&ms(rt.t)):0),who=t.repairedBy||t.techId||'';
+ return at&&who?{who,name:t.repairedByName||t.techName||who,at,level:Math.min(3,Math.max(0,Math.round(num(t.repairLevel??t.level))))}:null}
 const ymd=d=>d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate());
 export const addDays=(s,n)=>{const d=new Date(s+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return ymd(d)};
 const wdOf=s=>new Date(s+'T12:00:00Z').getUTCDay();
@@ -24,21 +36,21 @@ export function periodRange(kind,D){if(kind==='daily')return {from:D,to:D,prevFr
 const L={
  en:{daily:'Daily report',weekly:'Weekly report',monthly:'Monthly report',vs:'vs',prevD:'same day last week',prevW:'previous week',prevM:'same days last month',
   rep:'REPAIRS',received:'Received',repaired:'Repaired',handed:'Handed over',norep:'Returned without repair',warranty:'Warranty returns',open:'Open now',ready:'Ready, not collected',repRev:'Repair revenue (handed over)',
-  tech:'TECHNICIANS',techLine:'repaired',levels:'levels',value:'value',bonus:'bonus',nobody:'No repairs finished.',
+  tech:'TECHNICIANS',techLine:'handed over',levels:'levels',value:'value',bonus:'bonus',nobody:'No repairs finished.',
   sal:'SALES',salesTotal:'Total sales',src:{pos:'Counter',repair:'Repairs',shop:'Online shop',walkin:'Walk-in',staff:'Staff orders',other:'Other'},credit:'On credit (not paid)',margin:'Gross margin (counter, known cost)',refunds:'Refunds / returns',online:'Online orders',confirmed:'confirmed/shipped/delivered',
   cash:'MONEY',cashIn:'Cash in',cashOut:'Cash out',net:'Net',srcC:{SALE:'Sales',DEPOSIT:'Repair deposits',PAYMENT:'Customer payments',MANUAL:'Manual',REFUND:'Refunds',SUPPLIER:'Supplier payments',RECEIVING:'Purchases',EXPENSE:'Expenses',other:'Other'},balances:'Register balances now',expenses:'Expenses',losses:'Losses',custPay:'Customer payments received',
   team:'TEAM ATTENDANCE',days:'day(s)',
   stock:'STOCK',low:'Items at or below minimum'},
  fr:{daily:'Rapport du jour',weekly:'Rapport de la semaine',monthly:'Rapport du mois',vs:'vs',prevD:'même jour sem. dernière',prevW:'semaine précédente',prevM:'mêmes jours mois dernier',
   rep:'RÉPARATIONS',received:'Reçues',repaired:'Réparées',handed:'Remises au client',norep:'Rendues sans réparation',warranty:'Retours garantie',open:'En cours',ready:'Prêtes non récupérées',repRev:'CA réparations (remises)',
-  tech:'TECHNICIENS',techLine:'réparées',levels:'niveaux',value:'valeur',bonus:'prime',nobody:'Aucune réparation terminée.',
+  tech:'TECHNICIENS',techLine:'remises au client',levels:'niveaux',value:'valeur',bonus:'prime',nobody:'Aucune réparation terminée.',
   sal:'VENTES',salesTotal:'Total ventes',src:{pos:'Comptoir',repair:'Réparations',shop:'Boutique en ligne',walkin:'Passage',staff:'Commandes staff',other:'Autre'},credit:'À crédit (non payé)',margin:'Marge brute (comptoir, coût connu)',refunds:'Remboursements / retours',online:'Commandes en ligne',confirmed:'confirmées/expédiées/livrées',
   cash:'ARGENT',cashIn:'Entrées caisse',cashOut:'Sorties caisse',net:'Net',srcC:{SALE:'Ventes',DEPOSIT:'Acomptes réparation',PAYMENT:'Paiements clients',MANUAL:'Manuel',REFUND:'Remboursements',SUPPLIER:'Paiements fournisseurs',RECEIVING:'Achats',EXPENSE:'Dépenses',other:'Autre'},balances:'Soldes des caisses',expenses:'Dépenses',losses:'Pertes',custPay:'Paiements clients reçus',
   team:'PRÉSENCE ÉQUIPE',days:'jour(s)',
   stock:'STOCK',low:'Articles au minimum ou moins'},
  ar:{daily:'التقرير اليومي',weekly:'التقرير الأسبوعي',monthly:'التقرير الشهري',vs:'مقابل',prevD:'نفس اليوم الأسبوع الماضي',prevW:'الأسبوع الماضي',prevM:'نفس الأيام الشهر الماضي',
   rep:'الإصلاحات',received:'المستلمة',repaired:'المصلحة',handed:'المسلمة للزبون',norep:'رجعت بدون إصلاح',warranty:'رجوع ضمان',open:'قيد العمل الآن',ready:'جاهزة لم تستلم',repRev:'مداخيل الإصلاح (المسلمة)',
-  tech:'التقنيون',techLine:'مصلحة',levels:'المستويات',value:'القيمة',bonus:'المكافأة',nobody:'لا توجد إصلاحات منتهية.',
+  tech:'التقنيون',techLine:'مسلّمة',levels:'المستويات',value:'القيمة',bonus:'المكافأة',nobody:'لا توجد إصلاحات منتهية.',
   sal:'المبيعات',salesTotal:'مجموع المبيعات',src:{pos:'البيع في المحل',repair:'الإصلاحات',shop:'المتجر الإلكتروني',walkin:'زبون عابر',staff:'طلبات الموظفين',other:'أخرى'},credit:'بالكريدي (غير مدفوع)',margin:'الربح الخام (المحل، تكلفة معروفة)',refunds:'الإرجاع / التعويض',online:'طلبات أونلاين',confirmed:'مؤكدة/مرسلة/مسلمة',
   cash:'المال',cashIn:'مداخيل الصندوق',cashOut:'مصاريف الصندوق',net:'الصافي',srcC:{SALE:'مبيعات',DEPOSIT:'تسبيقات الإصلاح',PAYMENT:'دفعات الزبائن',MANUAL:'يدوي',REFUND:'تعويضات',SUPPLIER:'دفعات الموردين',RECEIVING:'مشتريات',EXPENSE:'مصاريف',other:'أخرى'},balances:'أرصدة الصناديق الآن',expenses:'المصاريف',losses:'الخسائر',custPay:'دفعات الزبائن',
   team:'حضور الفريق',days:'يوم',
@@ -49,10 +61,10 @@ export function computePeriod(data,from,to){const off=num(data.tzOff),dOf=v=>{co
  const T=data.tickets||[],retAt=t=>{const h=(t.history||[]).filter(h=>h.s==='returned').pop();return dOf((t.handover&&t.handover.at)||(h&&h.t))};
  const handed=T.filter(t=>t.status==='returned'&&inR(retAt(t)));
  const r={received:T.filter(t=>inR(t.receivedDate)&&!t.isReturn).length,warranty:T.filter(t=>t.isReturn&&inR(t.receivedDate||dOf(t.returnAt))).length,
-  repaired:T.filter(t=>t.repairedAt&&inR(dOf(t.repairedAt))).length,handed:handed.length,norep:T.filter(t=>t.noRepair&&inR(dOf(t.noRepair.at))).length,
+  repaired:T.filter(t=>{const p=repairOf(t);return p&&inR(dOf(p.at))}).length,handed:handed.length,norep:T.filter(t=>t.noRepair&&inR(dOf(t.noRepair.at))).length,
   repRev:handed.reduce((a,t)=>a+(t.noRepair?num(t.noRepairFee):num(t.price)),0),open:T.filter(t=>!['ready','returned','no_repair'].includes(t.status)).length,ready:T.filter(t=>t.status==='ready').length};
  const B=data.bonus||{},rate=(u,l)=>{const o=(B.overrides||{})[u];return o&&o[l]!=null?num(o[l]):num((B.rates||[])[l])},tech={};
- T.filter(t=>t.repairedAt&&inR(dOf(t.repairedAt))).forEach(t=>{const k=t.repairedBy||t.techId||'?',x=tech[k]||(tech[k]={name:t.repairedByName||t.techName||k,n:0,lv:[0,0,0,0],value:0,bonus:0,norep:0,warranty:0}),l=Math.min(3,Math.max(0,num(t.repairLevel)));x.n++;x.lv[l]++;x.value+=num(t.price);if(!t.isReturn)x.bonus+=rate(k,l)});
+ T.forEach(t=>{const p=handedRepair(t);if(!p||!inR(dOf(p.at)))return;const k=p.who,x=tech[k]||(tech[k]={name:p.name,n:0,lv:[0,0,0,0],value:0,bonus:0,norep:0,warranty:0}),l=p.level;x.n++;x.lv[l]++;x.value+=num(t.price);if(!t.isReturn)x.bonus+=rate(k,l)});
  T.filter(t=>t.noRepair&&inR(dOf(t.noRepair.at))&&t.techId).forEach(t=>{const x=tech[t.techId]||(tech[t.techId]={name:t.techName||t.techId,n:0,lv:[0,0,0,0],value:0,bonus:0,norep:0,warranty:0});x.norep++});
  T.filter(t=>t.isReturn&&inR(t.receivedDate||dOf(t.returnAt))&&t.origTechId).forEach(t=>{const x=tech[t.origTechId]||(tech[t.origTechId]={name:t.origTechName||t.origTechId,n:0,lv:[0,0,0,0],value:0,bonus:0,norep:0,warranty:0});x.warranty++});
  const D=(data.deliveries||[]).filter(d=>inR(d.date)&&d.status!=='cancelled'),bySrc={};D.forEach(d=>{const k=d.source||'other';bySrc[k]=(bySrc[k]||0)+num(d.total)});

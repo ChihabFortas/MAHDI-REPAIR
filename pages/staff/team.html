@@ -51,6 +51,7 @@ import {getAuth,createUserWithEmailAndPassword,sendPasswordResetEmail,signOut} f
 import {getFunctions,httpsCallable} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js";
 import {collection,onSnapshot,query,where,doc,getDoc,getDocs,setDoc,addDoc,updateDoc,deleteDoc,serverTimestamp,Timestamp,limit} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {S} from "../../js/ui.js?v=72";
+import {handedRepair} from "../../js/reportlogic.js?v=72";
 /* Team (v74): every staff member as a card; click for their file, attendance, work, bonuses, login and an AI coach.
    Managers add reception / sales / technician / inventory staff; only an admin changes roles. */
 const STAFF_ROLES=['reception','sales','technician','inventory','tablet'],ALL_ROLES=[...STAFF_ROLES,'manager','admin'];
@@ -79,7 +80,8 @@ start(()=>{const c=n=>collection(db,n);
  sub()});
 function sub(){unsub.forEach(f=>f());unsub=[];const m=M(),a=m+'-01',b=m+'-31',[y,mo]=m.split('-').map(Number),s0=new Date(y,mo-1,1).getTime(),s1=new Date(y,mo,1).getTime(),c=n=>collection(db,n);
  unsub.push(onSnapshot(query(c('attendanceLogs'),where('date','>=',a),where('date','<=',b)),s=>{LG=s.docs.map(d=>d.data());draw()},()=>{}));
- unsub.push(onSnapshot(query(c('tickets'),where('repairedAt','>=',s0),where('repairedAt','<',s1)),s=>{TKM=s.docs.map(d=>d.data());draw()},()=>{}));
+ /* repairs of the month = handed over to the customer this month (the bonus is paid at handover), credited to who repaired them */
+ unsub.push(onSnapshot(query(c('tickets'),where('status','==','returned')),s=>{TKM=s.docs.map(d=>d.data()).map(t=>{const p=handedRepair(t);return p&&p.at>=s0&&p.at<s1?{...t,repairedBy:p.who,repairedByName:p.name,repairedAt:p.repairedAt||p.at}:null}).filter(Boolean);draw()},()=>{}));
  unsub.push(onSnapshot(query(c('deliveries'),where('date','>=',a),where('date','<=',b)),s=>{DL=s.docs.map(d=>d.data());draw()},()=>{}));
  unsub.push(onSnapshot(query(c('audit'),where('at','>=',Timestamp.fromMillis(s0)),where('at','<',Timestamp.fromMillis(s1)),limit(4000)),s=>{AU=s.docs.map(d=>d.data());draw()},()=>{}))}
 $('mo').onchange=sub;['q','rf','sf'].forEach(id=>$(id)[id==='q'?'oninput':'onchange']=draw);
