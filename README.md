@@ -25,6 +25,7 @@ data/                 catalog CSV files
 scripts/              build.mjs (deploy build), layout.json (which page lives where), checklinks.mjs
 functions/            Firebase Cloud Functions (AI advisor)
 alerts/               daily alerts job and phone pushes
+telegram/             Telegram shop: bot, Mini App, API, admin panel (Firebase; see telegram/README.md)
 mobile/               Android app (loads the live site)
 tests/                automated tests (node tests/<name>.test.cjs)
 docs/                 SETUP.md (install and deploy), claude-project/ (assistant context)

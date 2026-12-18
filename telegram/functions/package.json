@@ -1,0 +1,21 @@
+{
+  "name": "mahdi-telegram-functions",
+  "private": true,
+  "description": "Mahdi Repair Telegram shop: bot, API, daily posts (Firebase Cloud Functions, 2nd gen)",
+  "main": "lib/index.js",
+  "engines": { "node": "20" },
+  "scripts": {
+    "build": "tsc",
+    "watch": "tsc --watch",
+    "seed": "tsc && node lib/seed/seed.js",
+    "test": "tsc && node --test lib/test/*.test.js"
+  },
+  "dependencies": {
+    "firebase-admin": "^12.7.0",
+    "firebase-functions": "^6.1.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0",
+    "@types/node": "^20.16.0"
+  }
+}

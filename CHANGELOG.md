@@ -6,6 +6,12 @@ All changes to Mahdi Repair, newest first. Since v73 the deploy numbers each upd
 
 # After v73
 
+## Telegram shop, phase 1: setup and sample data
+- New folder `telegram/` for the Telegram channel, bot `@MahdiRepairBot`, Mini App and admin panel (built in 7 phases; see `telegram/README.md`). Same Firebase project as the app, but its own collections starting with `tg` (`tgProducts`, `tgOrders`…), so the app's products, orders, customers and counters are not touched. Staff use their app login and role.
+- Phase 1: TypeScript Cloud Functions codebase `telegram` (region europe-west1, `tgPing` test function), settings and secrets, order numbers `MR-YYMMDD-001` (daily counter in a transaction), helpers (DA format, Algerian phone check, accent-free search, repair estimate), seed script with the Mini App's 6 categories, 12 products, 11 brands and 8 repair issues, plus the admin login. Mini App copied to `telegram/hosting/app/` (unchanged).
+- `firebase.json` declares the new codebase and Firebase Hosting (`telegram/hosting`). The website deploy and link check ignore `telegram/`.
+- Test: `cd telegram/functions && npm test` (6 pass); seed checked on the Firestore emulator (second run writes nothing).
+
 ## Warranty by problem
 - **System → Settings → Repairs & tickets → Warranty & receipt**: a **Warranty by problem** list sets the days for each problem (starting list: charging port / charging connector 7, screen / LCD 30, mainboard / board 7, battery 7). A line matches a problem with the same name or whose name contains its words (“Battery” matches “Battery replacement”). Problems not in the list get the **default warranty**. Only the admin can save (`settings/repairs.warrantyRules`).
 - **Reception → New ticket**: the Warranty (days) field fills itself from the problems; with several problems the ticket keeps the longest and the form lists each one. Days typed by hand are kept (button “Use warranty by problem” to go back). The ticket stores `warrantyBy` [{problem, days}].
