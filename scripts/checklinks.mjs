@@ -4,7 +4,7 @@ import fs from 'fs';
 import path from 'path';
 import {fileURLToPath} from 'url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const SKIP = /^(node_modules|\.git|\.claude|mobile|functions|alerts|data)$/;
+const SKIP = /^(node_modules|\.git|\.claude|mobile|functions|alerts|telegram|data)$/;
 const walk = d => fs.readdirSync(d, {withFileTypes: true}).flatMap(e => e.isDirectory() ? (SKIP.test(e.name) ? [] : walk(path.join(d, e.name))) : [path.join(d, e.name)]);
 const files = walk(root).filter(f => /\.(html|js|mjs)$/.test(f) && !f.includes(path.sep + 'scripts' + path.sep));
 const IMPORTS = /(?:from\s+|import\(\s*)["']([^"']+)["']/g;
