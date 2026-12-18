@@ -94,7 +94,10 @@ html[data-look=glass] .mock{background:radial-gradient(260px 200px at 0 0,color-
 <label style="margin-top:10px">Working days</label><div id="e_d" style="display:flex;gap:8px;flex-wrap:wrap"></div>
 <div style="margin-top:12px"><button class="p" id="e_sv">Save estimation settings</button> <span id="e_m" style="color:var(--mut)"></span></div></div>
  <div class="card" id="wrc"><h3>🛡 Warranty &amp; receipt</h3><p class="hint">For every repair ticket: printed at the bottom of the reception receipt. Only the admin can save.</p>
-<div class="row2"><div><label>Warranty (days after hand over)</label><input type="number" id="w_d" min="0" step="1"></div></div>
+<label>Warranty by problem <small style="color:var(--mut)">(days after hand over)</small></label><p class="hint" style="margin:2px 0 6px">Each problem on a ticket gets the days of its line. A line matches a problem with the same name or whose name contains its words: “Battery” matches “Battery replacement”. The ticket keeps the longest warranty of its problems, and the receipt prints each one.</p>
+<div id="w_wr" class="wl"></div><datalist id="w_fl"></datalist>
+<div class="bar" style="margin-top:6px"><input id="w_wn" list="w_fl" placeholder="e.g. Charging connector, LCD, Battery" autocomplete="off"><input id="w_wd" type="number" min="0" step="1" placeholder="Days" style="flex:0 0 90px"><button type="button" id="w_wa" style="flex:0 0 auto">＋ Add problem</button></div>
+<div class="row2" style="margin-top:10px"><div><label>Default warranty (days) <small style="color:var(--mut)">(problems not in the list)</small></label><input type="number" id="w_d" min="0" step="1"></div></div>
 <label style="margin-top:12px">The warranty does not cover</label><div id="w_l" class="wl"></div>
 <div class="bar" style="margin-top:6px"><input id="w_n" placeholder="e.g. Liquid damage" autocomplete="off"><button type="button" id="w_a" style="flex:0 0 auto">＋ Add condition</button></div>
 <label style="margin-top:12px">Text at the bottom of the receipt <small style="color:var(--mut)">(optional, any language)</small></label><textarea id="w_f" rows="3" placeholder="e.g. Devices not collected after 90 days…"></textarea>
@@ -212,9 +215,16 @@ draw();find(true);
 import {start,role,db,logAudit} from "../../js/common.js?v=72";
 import {t as tr} from "../../js/ui.js?v=72";
 import {watchRepairCfg,saveRepairCfg} from "../../js/repaircfg.js?v=72";
+import {watchLevels} from "../../js/levels.js?v=72";
 import {collection,onSnapshot,addDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let C=null,L=[],RG=[],loaded=false,NEWR='';
+let C=null,L=[],RG=[],WR=[],loaded=false,NEWR='';
+/* warranty by problem: one row per problem name with its days */
+const wrDays=v=>Math.max(0,Math.floor(Number(v)||0));
+function drawWR(){$('w_wr').innerHTML=WR.map((r,i)=>`<div><span dir="auto" style="flex:1">${esc(tr(r.name))}</span><input type="number" min="0" step="1" data-wd="${i}" value="${r.days}" style="width:80px"> <small>${esc(tr('days'))}</small><button type="button" class="d" data-wx="${i}">✕</button></div>`).join('')||`<small style="color:var(--mut)">${esc(tr('No problems: every repair gets the default warranty.'))}</small>`;
+ $('w_wr').querySelectorAll('[data-wx]').forEach(b=>b.onclick=()=>{WR.splice(+b.dataset.wx,1);drawWR()});$('w_wr').querySelectorAll('[data-wd]').forEach(b=>b.oninput=()=>{WR[+b.dataset.wd].days=wrDays(b.value)})}
+const addWR=()=>{const n=$('w_wn').value.trim();if(!n)return;const d=wrDays($('w_wd').value),i=WR.findIndex(r=>r.name.toLowerCase()===n.toLowerCase());if(i>=0)WR[i].days=d;else WR.push({name:n,days:d});$('w_wn').value='';$('w_wd').value='';drawWR();$('w_wn').focus()};
+$('w_wa').onclick=addWR;$('w_wn').onkeydown=$('w_wd').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();addWR()}};
 function drawL(){$('w_l').innerHTML=L.map((c,i)=>`<div><span dir="auto">${esc(c)}</span><button type="button" data-up="${i}" title="Up" ${i?'':'disabled'}>↑</button><button type="button" class="d" data-rm="${i}">✕</button></div>`).join('')||`<small style="color:var(--mut)">${esc(tr('No conditions: only the warranty days are printed.'))}</small>`;
  $('w_l').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{L.splice(+b.dataset.rm,1);drawL()});$('w_l').querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{const i=+b.dataset.up;[L[i-1],L[i]]=[L[i],L[i-1]];drawL()})}
 function drawR(){const v=NEWR||$('w_r').value||(C&&C.depositRegister)||'',cash=RG.filter(r=>r.type==='cash'&&!r.bossOnly);
@@ -223,8 +233,9 @@ const add=()=>{const v=$('w_n').value.trim();if(!v)return;L.push(v);$('w_n').val
 $('w_a').onclick=add;$('w_n').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add()}};
 start(()=>{const adm=role==='admin';$('wrc').hidden=!['manager','admin'].includes(role);$('w_sv').disabled=!adm;$('w_rc').hidden=!['manager','admin'].includes(role);
  onSnapshot(collection(db,'registers'),s=>{RG=s.docs.map(d=>({...d.data(),id:d.id}));drawR()},()=>{});
- watchRepairCfg(c=>{C=c;if(loaded)return;loaded=true;$('w_d').value=c.warrantyDays;L=[...c.conditions];$('w_f').value=c.footer||'';$('w_s').checked=!!c.signature;drawL();drawR()})});
+ watchLevels(v=>{$('w_fl').innerHTML=v.faults.map(f=>`<option value="${esc(f.name)}">`).join('')});
+ watchRepairCfg(c=>{C=c;if(loaded)return;loaded=true;$('w_d').value=c.warrantyDays;WR=c.warrantyRules.map(r=>({...r}));drawWR();L=[...c.conditions];$('w_f').value=c.footer||'';$('w_s').checked=!!c.signature;drawL();drawR()})});
 $('w_rc').onclick=async()=>{try{const r=await addDoc(collection(db,'registers'),{name:tr('Deposits'),type:'cash',initial:0,isDefault:false,bossOnly:false,defaultFor:[],createdAt:serverTimestamp()});logAudit('register.create','Deposits');NEWR=r.id;drawR();$('w_m').textContent=tr('Register created: press Save.')}catch(e){alert(e.message)}};
-$('w_sv').onclick=async()=>{const c={warrantyDays:Math.max(0,Math.floor(+$('w_d').value||0)),conditions:L.map(x=>String(x).trim()).filter(Boolean),footer:$('w_f').value.trim(),signature:$('w_s').checked,depositRegister:$('w_r').value||''};
- try{await saveRepairCfg(c);logAudit('settings.repairs','warranty '+c.warrantyDays+'d');$('w_m').textContent=tr('Saved ✓')}catch(e){$('w_m').textContent=tr('Could not save (admin only):')+' '+e.message}};
+$('w_sv').onclick=async()=>{const c={warrantyDays:Math.max(0,Math.floor(+$('w_d').value||0)),warrantyRules:WR.filter(r=>r.name.trim()).map(r=>({name:r.name.trim(),days:wrDays(r.days)})),conditions:L.map(x=>String(x).trim()).filter(Boolean),footer:$('w_f').value.trim(),signature:$('w_s').checked,depositRegister:$('w_r').value||''};
+ try{await saveRepairCfg(c);logAudit('settings.repairs','warranty '+c.warrantyDays+'d; '+c.warrantyRules.map(r=>r.name+' '+r.days+'d').join(', '));$('w_m').textContent=tr('Saved ✓')}catch(e){$('w_m').textContent=tr('Could not save (admin only):')+' '+e.message}};
 </script></body></html>
