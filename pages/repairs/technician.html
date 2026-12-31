@@ -17,18 +17,19 @@ import {$,gen,esc,db,start,money,num,norm,watchParts,moveStock,logAudit,role,use
 import {hasLock,lockLabel,showLock} from "../../js/lock.js?v=72";
 import {autoTask} from "../../js/tasks.js?v=72";
 import {handedRepair} from "../../js/reportlogic.js?v=72";
+import {openQuery,rangeOf,periodQueries} from "../../js/ticketload.js?v=72";
 import {collection,onSnapshot,doc,setDoc,updateDoc,query,where,arrayUnion,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const LV=['Basic','Normal','Difficult','Most difficult'],ST=[["received","Reception","#6b7c8a"],["diagnose","Diagnose","#c27a00"],["awaiting_approval","Waiting approval","#a44fb3"],["waiting_parts","Waiting parts","#8a5a3c"],["repair","Repair","#1f6fd1"],["ready","Ready for pickup","#1e8e4e"],["no_repair","Return without repair","#7a7a7a"],["returned","Returned","#14212b"]],SM=Object.fromEntries(ST.map(s=>[s[0],s]));
 const COLS=[['To diagnose',['received','diagnose']],['Waiting',['awaiting_approval','waiting_parts']],['In repair',['repair']],['Ready for pickup',['ready','no_repair']]];
 let S1={},S2={},MAP={},BN={rates:[0,0,0,0],overrides:{}},P=[],A=[],TC=[],cur=null,tfv='';const fm=money,today=()=>new Date().toISOString().slice(0,10),ym=today().slice(0,7);
 const T=[['my','My devices'],['hs','History']];$('tabs').innerHTML=T.map(([k,l])=>`<button data-t="${k}">${l}</button>`).join('');
 const tab=k=>{T.forEach(([x])=>$('t-'+x).hidden=x!==k);document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===k))};document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.t));tab('my');
-document.querySelectorAll('.cx').forEach(b=>b.onclick=()=>b.closest('dialog').close());$('hm').value='';$('sm').value=ym;
+document.querySelectorAll('.cx').forEach(b=>b.onclick=()=>b.closest('dialog').close());$('hm').value='';/* technicians: all their own tickets; managers: one month at a time */$('sm').value=ym;
 const items=()=>[...P.map(p=>({...p,_c:'parts'})),...A.map(p=>({...p,_c:'products'}))],colOf=k=>P.find(x=>x.id===k)?'parts':'products',buy=k=>num((P.find(x=>x.id===k)||A.find(x=>x.id===k)||{}).buy);
 const sub=(q,set)=>onSnapshot(q,s=>{const m={};s.docs.forEach(d=>m[d.id]=d.data());set(m);MAP={...S1,...S2};draw()},e=>console.warn(e.message));
 start(()=>{const tech=role==='technician';if(tech)document.documentElement.classList.add('tech');
  if(tech){sub(query(collection(db,'tickets'),where('techId','==',user.uid)),m=>S1=m);sub(query(collection(db,'tickets'),where('repairedBy','==',user.uid)),m=>S2=m)}
- else{$('tfb').hidden=false;sub(collection(db,'tickets'),m=>S1=m);onSnapshot(collection(db,'technicians'),s=>{TC=s.docs.map(d=>({...d.data(),id:d.id}));$('tf').innerHTML='<option value="">All</option><option value="none">Unassigned</option>'+TC.filter(t=>!t.hidden).map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('');$('tf').value=tfv})}
+ else{$('tfb').hidden=false;$('hm').value=ym;sub(openQuery(),m=>S1=m);histLoad();onSnapshot(collection(db,'technicians'),s=>{TC=s.docs.map(d=>({...d.data(),id:d.id}));$('tf').innerHTML='<option value="">All</option><option value="none">Unassigned</option>'+TC.filter(t=>!t.hidden).map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('');$('tf').value=tfv})}
  onSnapshot(doc(db,'settings','bonus'),s=>{BN={rates:[0,0,0,0],overrides:{},...(s.data()||{})};draw()},()=>{});watchParts(p=>{P=p});onSnapshot(collection(db,'products'),s=>{A=s.docs.map(d=>({...d.data(),id:d.id})).filter(p=>!p.hidden)})});
 $('tf').onchange=()=>{tfv=$('tf').value;draw()};
 const rate=(uid,l)=>{const o=(BN.overrides||{})[uid];return o&&o[l]!=null?num(o[l]):num((BN.rates||[])[l])};
@@ -65,9 +66,11 @@ async function done(t){if(t.status==='awaiting_approval')return;const issued=(t.
  const itemsN=(t.items||[]).map(i=>i.status==='issued'?{...i,status:'used',cost:buy(i.sku)}:i),uid=t.techId||user.uid,nm=t.techId?t.techName:((profile&&profile.name)||user.email);
  try{await updateDoc(doc(db,'tickets',t.code),{status:'ready',items:itemsN,repairedBy:uid,repairedByName:nm,repairedAt:Date.now(),repairLevel:num(t.level),history:arrayUnion({s:'ready',t:Date.now()}),updatedAt:serverTimestamp()});await updateDoc(doc(db,'tracking',t.code),{status:'ready'});logAudit('ticket.repaired',t.code+' · L'+num(t.level))}catch(x){alert(x.message)}}
 // history + stats
+/* managers: open tickets are always loaded, the History tab loads the chosen month (empty month = everything) */
+let hun=[];function histLoad(){if(role==='technician')return;hun.forEach(u=>u());const m=$('hm').value,part=[];hun=periodQueries(rangeOf(m||'all')).map((q,i)=>sub(q,x=>{part[i]=x;S2=Object.assign({},...part)}))}
 function hist(){const m=$('hm').value,f=$('hst').value;const L=all().filter(t=>(role!=='technician'||t.techId===user.uid)&&(!m||(t.receivedDate||'').startsWith(m))&&(!f||(f==='open'?!['ready','returned'].includes(t.status):t.status===f))).sort((a,b)=>(b.receivedDate||'')>(a.receivedDate||'')?1:-1);
  $('hl').innerHTML=L.map(t=>`<tr><td><b>${t.code}</b></td><td>${esc(t.model)} ${esc(t.color)}<br><small>${esc(t.problem)}</small></td><td>${lvH(t.level)}</td><td>${t.receivedDate||''}</td><td>${SM[t.status]?SM[t.status][1]:t.status}</td><td>${t.repairedAt?new Date(t.repairedAt).toISOString().slice(0,10):''}</td></tr>`).join('')||'<tr><td colspan="6">Nothing to show.</td></tr>'}
-$('hm').onchange=hist;$('hst').onchange=hist;
+$('hm').onchange=()=>{histLoad();hist()};$('hst').onchange=hist;
 function stats(){const m=$('sm').value||ym,R=Object.values(MAP).map(t=>{const p=handedRepair(t);return p?{...t,repairedBy:p.who,repairedAt:p.at,repairLevel:p.level}:null})/* bonus counted at handover, in the handover month */.filter(t=>t&&new Date(t.repairedAt).toISOString().slice(0,7)===m&&(role==='technician'?t.repairedBy===user.uid:(!tfv||(tfv==='none'?false:t.repairedBy===tfv)))).sort((a,b)=>b.repairedAt-a.repairedAt);
  const c=[0,1,2,3].map(l=>R.filter(t=>num(t.repairLevel)===l).length),bonus=R.reduce((a,t)=>a+(t.isReturn?0:rate(t.repairedBy,num(t.repairLevel))),0);
  $('sk').innerHTML=[...c.map((n,l)=>`<div><b>${n}</b><span>L${l} · ${LV[l]}</span></div>`),`<div><b>${R.length}</b><span>Total</span></div>`,`<div class="mny"><b>${fm(bonus)}</b><span>Bonus</span></div>`].join('');

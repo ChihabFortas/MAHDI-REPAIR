@@ -805,6 +805,14 @@ Mode|Mode|الطريقة
 Remark|Remarque|ملاحظة
 Today|Aujourd'hui|اليوم
 Last 7 days|7 derniers jours|آخر 7 أيام
+Show more|Afficher plus|عرض المزيد
+Last month|Mois dernier|الشهر الماضي
+Choose a day…|Choisir un jour…|اختر يوماً…
+Choose a month…|Choisir un mois…|اختر شهراً…
+Open + period|En cours + période|المفتوحة + الفترة
+Search all tickets|Chercher dans tous les tickets|البحث في كل التذاكر
+Not found? Search every ticket (slower).|Pas trouvé ? Chercher dans tous les tickets (plus lent).|لم تجدها؟ ابحث في كل التذاكر (أبطأ).
+Open repairs always show; handed-over tickets only for the chosen period.|Les réparations en cours sont toujours affichées ; les tickets restitués seulement pour la période choisie.|الإصلاحات المفتوحة تظهر دائماً؛ أما التذاكر المسلّمة فتظهر حسب الفترة المختارة فقط.
 This month|Ce mois|هذا الشهر
 All|Tout|الكل
 Total cash in:|Total encaissements :|إجمالي الإيداعات:

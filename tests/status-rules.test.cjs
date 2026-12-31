@@ -20,7 +20,7 @@ let failures=0;const check=(ok,msg)=>{console.log((ok?'✓ ':'✗ ')+msg);if(!ok
    return r.abort()});
   const page=await ctx.newPage();page.errs=[];page.on('pageerror',e=>page.errs.push(e.message));page.on('dialog',dl=>dl.dismiss());
   await page.goto(BASE+'app.html#reception.html');let f;for(let i=0;i<60&&!f;i++){f=page.frames().find(x=>/\/pages\/repairs\/reception\.html/.test(x.url()));if(f&&!(await f.$('[data-bk]').catch(()=>null)))f=null;if(!f)await page.waitForTimeout(250)}
-  if(!f)throw new Error('reception did not load: '+page.errs.join(' | '));return {page,f}}
+  if(!f)throw new Error('reception did not load: '+page.errs.join(' | '));await f.selectOption('#per','all');await page.waitForTimeout(400);/* old returned tickets show only with “All tickets” */return {page,f}}
  const opts=(f,c)=>f.$eval(`[data-s="${c}"]`,s=>[...s.options].map(o=>o.value).join(','));
  // ---- receptionist ----
  let {page,f}=await open('u-rec');

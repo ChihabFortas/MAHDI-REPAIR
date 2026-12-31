@@ -6,6 +6,16 @@ All changes to Mahdi Repair, newest first. Since v73 the deploy numbers each upd
 
 # After v73
 
+## Tickets load by day or month (faster app)
+- **Reception desk** no longer downloads every ticket ever made. A new **period** list next to the search box: Today, Last 7 days, **This month** (default), Last month, Choose a day, Choose a month, All tickets. The choice is remembered on the device, except a chosen day or month and “All tickets”.
+- **Every repair still in the shop always shows**, whatever its age. The period only applies to tickets already handed over: received in the period, or handed over in it.
+- **Old tickets are still found**: typing a ticket code, a phone number or the start of a first / last name also looks on the server. Search by model, or by the middle of a name, looks in the loaded tickets; the **Search all tickets** button under the list loads everything. The same works in *Return after repair*.
+- The number of repairs of a client and the **loyalty discount** still count all their past tickets (looked up when the phone number or the client is entered).
+- Long lists show 100 rows, then **Show more**. “Select all” ticks the rows shown.
+- **Notifications** (running on every page for reception, managers and admins) listened to all tickets; now only to the open ones.
+- **Technician board** for managers and reception: open repairs, and History one month at a time (this month first; clear the month to load everything). Technicians still get all their own tickets.
+- Code: `js/ticketload.js`. Test: `node tests/ticket-period.test.cjs`.
+
 ## New tickets save at once on weak Wi-Fi (Reception desk)
 - **Save** / **Save & print** no longer wait for the server. The ticket, customer tracking, new customer, deposit and photos are written on the device first and sent in the background, so the form closes and the receipt prints in about a second even on a weak connection. Before, the desk waited for 5 to 10 server answers one after the other (each photo was one more), which took 1–2 minutes on weak Wi-Fi.
 - A small badge **⏳ Sending to the server…** (bottom corner) shows while writes are still going out; closing the page while it shows asks first. Anything not yet sent stays on the device and goes out when the connection comes back. A write the server refuses (permissions) is reported with the ticket code.
