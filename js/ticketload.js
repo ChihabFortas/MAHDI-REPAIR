@@ -14,7 +14,8 @@ export function rangeOf(p,now=new Date()){if(p==='all')return null;const y=now.g
  if(p==='today')return {from:ymd(now),to:ymd(now)};if(p==='week')return {from:ymd(new Date(y,m,d-6)),to:ymd(now)};if(p==='last')return mon(y,m-1);
  let k=/^(\d{4})-(\d{2})-(\d{2})$/.exec(p||'');if(k)return {from:p,to:p};k=/^(\d{4})-(\d{2})$/.exec(p||'');if(k)return mon(+k[1],+k[2]-1);return mon(y,m)}
 const msOf=(s,add=0)=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d+add).getTime()};
-export const inRange=(t,r)=>{if(!r||t.status!=='returned')return true;const h=t.handover&&t.handover.at;return (t.receivedDate>=r.from&&t.receivedDate<=r.to)||(h>=msOf(r.from)&&h<msOf(r.to,1))};
+/* received in the period, or handed over in it */
+export const inRange=(t,r)=>{if(!r)return true;const h=t.handover&&t.handover.at;return (t.receivedDate>=r.from&&t.receivedDate<=r.to)||(h>=msOf(r.from)&&h<msOf(r.to,1))};
 export const periodQueries=r=>r?[query(col(),where('receivedDate','>=',r.from),where('receivedDate','<=',r.to)),query(col(),where('handover.at','>=',msOf(r.from)),where('handover.at','<',msOf(r.to,1)))]:[col()];
 
 /* live tickets from several queries ("layers"), merged by code, newest first */

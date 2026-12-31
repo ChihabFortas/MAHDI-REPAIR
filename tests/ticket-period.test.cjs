@@ -36,20 +36,24 @@ let failures=0;const check=(ok,msg)=>{console.log((ok?'✓ ':'✗ ')+msg);if(!ok
  await wait(800);
  const Q=[...await f.evaluate(()=>window.__QUERIES||[]),...await page.evaluate(()=>window.__QUERIES||[])];
  check(Q.some(q=>q.startsWith('tickets?'))&&!Q.includes('tickets'),'nothing downloads the whole ticket list when the app opens (reception and notifications)');
- check(await has('RD-OPENOLD'),'an open repair from last year still shows');
- check(await has('RD-TODAY1','RD-DONETD'),'this month: received today, and an old ticket handed over today');
+ check(!(await has('RD-OPENOLD')),'the list opens on the last 7 days only');
+ check(/\(1\)/.test(await f.textContent('#oldo')),'the button above the statuses counts the older open repair');
+ check(await f.evaluate(()=>document.getElementById('per').getBoundingClientRect().bottom<=document.getElementById('stats').getBoundingClientRect().top),'the date filter sits above the statuses');
+ await page.screenshot({path:path.join(OUT,'ticket-period-top.png')});
+ await f.click('#oldo');await wait(200);check(await has('RD-OPENOLD'),'one tap shows it');
+ check(await has('RD-TODAY1','RD-DONETD'),'last 7 days: received today, and an old ticket handed over today');
  check(!(await has('RD-OLD0'))&&!(await has('RD-KARIM1'))&&!(await has('RD-LASTM1')),'older handed-over tickets are not loaded');
  await page.screenshot({path:path.join(OUT,'ticket-period.png')});
- await f.selectOption('#per','last');await wait(300);check(await has('RD-LASTM1','RD-OPENOLD')&&!(await has('RD-DONETD')),'Last month: its tickets plus the open repairs');
- await f.selectOption('#per','day');await f.fill('#perD',OLD);await f.dispatchEvent('#perD','change');await wait(300);check(await has('RD-KARIM1','RD-DONETD')&&!(await has('RD-LASTM1')),'Choose a day');
- await f.selectOption('#per','mon');await f.fill('#perM','2025-01');await f.dispatchEvent('#perM','change');await wait(400);check((await f.$$('#rows tr')).length===100&&await f.isVisible('#pmore'),'Choose a month: a long list shows 100 rows, then “Show more”');
+ await f.click('[data-p="last"]');await wait(300);check(await has('RD-LASTM1','RD-OPENOLD')&&!(await has('RD-DONETD')),'Last month: its tickets plus the open repairs');
+ await f.click('[data-p="day"]');await f.fill('#perD',OLD);await f.dispatchEvent('#perD','change');await wait(300);check(await has('RD-KARIM1','RD-DONETD')&&!(await has('RD-LASTM1')),'Choose a day');
+ await f.click('[data-p="mon"]');await f.fill('#perM','2025-01');await f.dispatchEvent('#perM','change');await wait(400);check((await f.$$('#rows tr')).length===100&&await f.isVisible('#pmore'),'Choose a month: a long list shows 100 rows, then “Show more”');
  await f.click('#pmore');await wait(200);check((await f.$$('#rows tr')).length>250,'Show more adds the next rows');
- await f.selectOption('#per','today');await wait(300);check(await has('RD-TODAY1','RD-DONETD','RD-OPENOLD')&&!(await has('RD-LASTM1')),'Today');
+ await f.click('[data-p="today"]');await wait(300);check(await has('RD-TODAY1','RD-DONETD','RD-OPENOLD')&&!(await has('RD-LASTM1')),'Today');
  // ---- old tickets stay findable ----
  for(const [q,c] of [['walid','RD-LASTM1'],['0699887766','RD-LASTM1'],['+213 555 12 34 56','RD-KARIM2'],['rd-karim1','RD-KARIM1'],['Haddad','RD-KARIM3']]){await f.fill('#s',q);await wait(700);check(await has(c),'search “'+q+'” finds the old ticket '+c)}
  await f.fill('#s','iPhone 8');await wait(700);check(!(await has('RD-KARIM3')),'a model alone is not looked up on the server');
  await f.click('#pall');await wait(400);check(await has('RD-KARIM3'),'“Search all tickets” finds it');
- await f.fill('#s','');await page.reload();f=await fr();await wait(600);check(await f.$eval('#per',e=>e.value)==='today','next opening is back to the last period, not All');
+ await f.fill('#s','');await page.reload();f=await fr();await wait(600);check(await f.$eval('#per .on',e=>e.dataset.p)==='today','next opening is back to the last period, not All');
  // ---- loyalty needs every past repair of the client ----
  await f.evaluate(()=>document.getElementById('nw').click());await f.fill('#fph','0555123456');await wait(500);
  const ck=(await f.textContent('#clk')).trim();check(/3 repair/.test(ck),'New ticket: the 3 old repairs of the client are counted, however the number was typed ('+ck+')');

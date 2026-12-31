@@ -7,8 +7,8 @@ All changes to Mahdi Repair, newest first. Since v73 the deploy numbers each upd
 # After v73
 
 ## Tickets load by day or month (faster app)
-- **Reception desk** no longer downloads every ticket ever made. A new **period** list next to the search box: Today, Last 7 days, **This month** (default), Last month, Choose a day, Choose a month, All tickets. The choice is remembered on the device, except a chosen day or month and “All tickets”.
-- **Every repair still in the shop always shows**, whatever its age. The period only applies to tickets already handed over: received in the period, or handed over in it.
+- **Reception desk** no longer downloads every ticket ever made. A row of **date buttons above the statuses**: Today, **Last 7 days** (default), This month, Last month, Choose a day, Choose a month, All tickets. The list and the status numbers follow it: tickets received in the period, or handed over in it. The choice is remembered on the device, except a chosen day or month and “All tickets”.
+- **Open repairs from before the period** are never lost: the orange button **Older open repairs (N)** in the same row counts them and shows them with one tap. The pickup reminder and the delivery estimate still use every open repair.
 - **Old tickets are still found**: typing a ticket code, a phone number or the start of a first / last name also looks on the server. Search by model, or by the middle of a name, looks in the loaded tickets; the **Search all tickets** button under the list loads everything. The same works in *Return after repair*.
 - The number of repairs of a client and the **loyalty discount** still count all their past tickets (looked up when the phone number or the client is entered).
 - Long lists show 100 rows, then **Show more**. “Select all” ticks the rows shown.
