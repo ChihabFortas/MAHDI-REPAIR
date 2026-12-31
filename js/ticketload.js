@@ -1,6 +1,6 @@
 // Loads repair tickets by period instead of downloading the whole history.
 // Every ticket still in the shop (not handed over) is always loaded, whatever its age. Closed tickets are loaded only for the
-// chosen period: received in it, or handed over in it. Older tickets are looked up on the server when someone searches.
+// chosen period, by the moment the customer picked the device up. Older tickets are looked up on the server when someone searches.
 import {db} from "./common.js?v=72";
 import {collection,query,where,onSnapshot,getDocs,getDoc,doc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import {digits} from "./clients.js?v=72";
@@ -14,8 +14,13 @@ export function rangeOf(p,now=new Date()){if(p==='all')return null;const y=now.g
  if(p==='today')return {from:ymd(now),to:ymd(now)};if(p==='week')return {from:ymd(new Date(y,m,d-6)),to:ymd(now)};if(p==='last')return mon(y,m-1);
  let k=/^(\d{4})-(\d{2})-(\d{2})$/.exec(p||'');if(k)return {from:p,to:p};k=/^(\d{4})-(\d{2})$/.exec(p||'');if(k)return mon(+k[1],+k[2]-1);return mon(y,m)}
 const msOf=(s,add=0)=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d+add).getTime()};
-/* received in the period, or handed over in it */
-export const inRange=(t,r)=>{if(!r)return true;const h=t.handover&&t.handover.at;return (t.receivedDate>=r.from&&t.receivedDate<=r.to)||(h>=msOf(r.from)&&h<msOf(r.to,1))};
+/* the moment the customer picked the device up (0 = still in the shop, or not recorded); older tickets have it only in the status history */
+export const pickedAt=t=>t.status!=='returned'?0:(t.handover&&t.handover.at)||Math.max(0,...(t.history||[]).filter(h=>h&&h.s==='returned').map(h=>h.t||0));
+/* picked-up tickets belong to the day they were picked up; tickets still in the shop to the day they were received */
+export const inRange=(t,r)=>{if(!r)return true;const h=pickedAt(t);return h?h>=msOf(r.from)&&h<msOf(r.to,1):t.receivedDate>=r.from&&t.receivedDate<=r.to};
+/* list order, newest first: by pickup moment when picked up, else by the time the ticket was made */
+export const lastMove=t=>pickedAt(t)||(t.createdAt===undefined?0:t.createdAt&&t.createdAt.seconds!=null?t.createdAt.seconds*1000:Infinity);
+export const byMove=(a,b)=>{const x=lastMove(a),y=lastMove(b);return x===y?0:y>x?1:-1};
 export const periodQueries=r=>r?[query(col(),where('receivedDate','>=',r.from),where('receivedDate','<=',r.to)),query(col(),where('handover.at','>=',msOf(r.from)),where('handover.at','<',msOf(r.to,1)))]:[col()];
 
 /* live tickets from several queries ("layers"), merged by code, newest first */

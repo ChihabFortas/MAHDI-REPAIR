@@ -810,10 +810,12 @@ Last month|Mois dernier|الشهر الماضي
 Choose a day…|Choisir un jour…|اختر يوماً…
 Choose a month…|Choisir un mois…|اختر شهراً…
 Tickets shown|Tickets affichés|التذاكر المعروضة
-Older open repairs|Réparations en cours plus anciennes|إصلاحات مفتوحة أقدم
+Other open repairs|Autres réparations en cours|إصلاحات مفتوحة أخرى
 Search all tickets|Chercher dans tous les tickets|البحث في كل التذاكر
 Not found? Search every ticket (slower).|Pas trouvé ? Chercher dans tous les tickets (plus lent).|لم تجدها؟ ابحث في كل التذاكر (أبطأ).
-Tickets received or handed over in the chosen period.|Tickets reçus ou restitués pendant la période choisie.|التذاكر المستلمة أو المسلّمة في الفترة المختارة.
+Picked-up tickets go by their pickup date; the others by the date received.|Les tickets retirés sont classés par date de retrait ; les autres par date de réception.|التذاكر المسلّمة حسب تاريخ الاستلام من طرف الزبون؛ والباقي حسب تاريخ الإيداع.
+Picked up|Retiré|استلمه الزبون
+Delivery|Livraison|التسليم
 This month|Ce mois|هذا الشهر
 All|Tout|الكل
 Total cash in:|Total encaissements :|إجمالي الإيداعات:

@@ -18,6 +18,9 @@ const SEED={users:{'u-admin':{role:'admin',active:true,name:'Test admin'}},techn
   T('RD-OPENOLD','Amina','Belkacem','0661234567','Redmi Note 10','Charging port','repair',OLD),
   T('RD-TODAY1','Yanis','Cherif','0770112233','Galaxy S21','Screen','received',TD),
   T('RD-DONETD','Sara','Mansouri','0550998877','Oppo A74','Camera','returned',OLD,{handover:{at:Date.now()}}),
+  T('RD-PICK2','Nadia','Kaci','0561000002','Phone B','Screen','returned','2025-03-12',{estDelivery:'2025-05-01',handover:{at:AT('2025-04-02')}}),
+  T('RD-PICK1','Omar','Kaci','0561000001','Phone A','Screen','returned','2025-03-01',{estDelivery:'2025-03-02',handover:{at:AT('2025-04-20')}}),
+  T('RD-PICK3','Rym','Kaci','0561000003','Phone C','Screen','returned','2025-04-03',{history:[{s:'returned',t:AT('2025-04-10')}]}),
   T('RD-LASTM1','Walid','Ziani','0699887766','iPhone 12','Face ID','returned',LM,{handover:{at:AT(LM)}}),
   T('RD-KARIM1','Karim','Haddad','0555123456','Samsung A52','Screen','returned',OLD,{customerId:'C-KARIM',handover:{at:AT(OLD)}}),
   T('RD-KARIM2','Karim','Haddad','+213555123456','iPhone 11','Battery','returned',OLD,{handover:{at:AT(OLD)}}),
@@ -45,10 +48,13 @@ let failures=0;const check=(ok,msg)=>{console.log((ok?'✓ ':'✗ ')+msg);if(!ok
  check(!(await has('RD-OLD0'))&&!(await has('RD-KARIM1'))&&!(await has('RD-LASTM1')),'older handed-over tickets are not loaded');
  await page.screenshot({path:path.join(OUT,'ticket-period.png')});
  await f.click('[data-p="last"]');await wait(300);check(await has('RD-LASTM1','RD-OPENOLD')&&!(await has('RD-DONETD')),'Last month: its tickets plus the open repairs');
- await f.click('[data-p="day"]');await f.fill('#perD',OLD);await f.dispatchEvent('#perD','change');await wait(300);check(await has('RD-KARIM1','RD-DONETD')&&!(await has('RD-LASTM1')),'Choose a day');
+ await f.click('[data-p="day"]');await f.fill('#perD',OLD);await f.dispatchEvent('#perD','change');await wait(300);check(await has('RD-KARIM1')&&!(await has('RD-DONETD'))&&!(await has('RD-LASTM1')),'Choose a day: picked up that day, not the one received that day and picked up later');
  await f.click('[data-p="mon"]');await f.fill('#perM','2025-01');await f.dispatchEvent('#perM','change');await wait(400);check((await f.$$('#rows tr')).length===100&&await f.isVisible('#pmore'),'Choose a month: a long list shows 100 rows, then “Show more”');
  await f.click('#pmore');await wait(200);check((await f.$$('#rows tr')).length>250,'Show more adds the next rows');
  await f.click('[data-p="today"]');await wait(300);check(await has('RD-TODAY1','RD-DONETD','RD-OPENOLD')&&!(await has('RD-LASTM1')),'Today');
+ await f.click('[data-p="mon"]');await f.fill('#perM','2025-04');await f.dispatchEvent('#perM','change');await wait(300);
+ const ord=await f.$$eval('#rows [data-bk]',e=>e.map(x=>x.dataset.bk).filter(c=>c.includes('PICK')).join());check(ord==='RD-PICK1,RD-PICK3,RD-PICK2','picked-up tickets are sorted by the real pickup moment, not the expected or received date ('+ord+')');
+ check((await rows()).includes('2025-04-20 12:00'),'the list shows the pickup date and time');await f.click('[data-p="today"]');await wait(300);
  // ---- old tickets stay findable ----
  for(const [q,c] of [['walid','RD-LASTM1'],['0699887766','RD-LASTM1'],['+213 555 12 34 56','RD-KARIM2'],['rd-karim1','RD-KARIM1'],['Haddad','RD-KARIM3']]){await f.fill('#s',q);await wait(700);check(await has(c),'search “'+q+'” finds the old ticket '+c)}
  await f.fill('#s','iPhone 8');await wait(700);check(!(await has('RD-KARIM3')),'a model alone is not looked up on the server');
