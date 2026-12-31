@@ -16,6 +16,10 @@ const SEED={users:{'u-admin':{role:'admin',active:true,name:'Mahdi',email:'admin
   d2:{no:'BL-2',date:D,customerId:'c2',total:5000,status:'done',by:'admin@test.local',lines:[{sku:'A2',name:'Case',qty:50,price:100}]}},
  orders:{o1:{status:'delivered',createdAt:{seconds:Math.floor(NOW/1000)-600,nanoseconds:0},total:1500,fee:0,items:[{id:'A1',title:'Charger',qty:1,price:1500}]}},
  tickets:{K1:tk('RD-001','t1','Karim',0,3000),K2:tk('RD-002','t1','Karim',1,4000),K3:tk('RD-003','t1','Karim',1,4000),K4:tk('RD-004','t2','Yacine',3,9000),K5:tk('RD-005','t2','Yacine',2,6000)}};
+SEED.tickets.K1.problem='Charging port replacement';SEED.tickets.K2.problem='Cracked screen';SEED.tickets.K3.problem='cracked  screen + Battery replacement';SEED.tickets.K4.problem='Water damage';SEED.tickets.K5.problem='Cracked screen';
+SEED.tickets.K6={...tk('RD-006','t1','Karim',1,0),problem:'Cracked screen',isReturn:true};
+SEED.tickets.K7={...tk('RD-007','t2','Yacine',1,5000),problem:'Cracked screen',status:'ready',handover:null};/* repaired, not handed over yet */
+SEED.tickets.K8={...tk('RD-008','','',1,1000),techId:'',problem:'Cracked screen'};/* nobody assigned */
 let failures=0;const check=(ok,msg)=>{console.log((ok?'✓ ':'✗ ')+msg);if(!ok)failures++};
 const frameOf=async(page,re,sel='body')=>{for(let i=0;i<60;i++){const f=page.frames().find(x=>re.test(x.url()));if(f&&await f.$(sel).catch(()=>null))return f;await page.waitForTimeout(250)}throw new Error('page did not load: '+re)};
 async function context(b,uid,role,seed){const ctx=await b.newContext({viewport:{width:1440,height:900},deviceScaleFactor:2});
@@ -44,16 +48,34 @@ const ST=/\/pages\/finance\/statistics\.html/;
  await f.click('#stb [data-t=rep]');await page.waitForTimeout(400);
  const rows=await f.evaluate(()=>[...document.querySelectorAll('#rpt tbody tr')].map(r=>[...r.cells].map(c=>c.textContent.trim())));
  const ka=rows.find(r=>r[0]==='Karim'),ya=rows.find(r=>r[0]==='Yacine');
- check(ka&&ka.slice(1,6).join(',')==='1,2,0,0,3'&&ya&&ya.slice(1,6).join(',')==='0,0,1,1,2','each technician: repairs per level L0–L3 and total (Karim 1/2/0/0 = 3, Yacine 0/0/1/1 = 2)');
+ check(ka&&ka.slice(1,6).join(',')==='1,3,0,0,4'&&ya&&ya.slice(1,6).join(',')==='0,0,1,1,2','each technician: repairs per level L0–L3 and total (Karim 1/3/0/0 = 4 with a warranty return, Yacine 0/0/1/1 = 2, not handed over = not counted)');
  const bo=s=>s.replace(/[^\d]/g,'').replace(/00$/,'');
  check(ka&&bo(ka[8])==='500'&&ya&&bo(ya[8])==='1100','bonus uses the level amounts and the technician’s own amount (Karim 500, Yacine 300 + 800 = 1 100)');
  await f.evaluate(()=>document.querySelector('#rpt tbody tr[data-w="t2"]').click());await page.waitForTimeout(200);
  check(await f.evaluate(()=>!document.getElementById('rpd').hidden&&/RD-004/.test(document.getElementById('rpdl').innerText)&&/RD-005/.test(document.getElementById('rpdl').innerText)&&!/RD-001/.test(document.getElementById('rpdl').innerText)),'clicking a technician lists his repairs');
  check(await f.evaluate(()=>!document.querySelector('#bnr')&&/L0/.test(document.getElementById('bnsum').textContent)),'Statistics shows the bonus amounts and links to Pay & bonuses, where they are set');
+ // technician detail: most frequent faults, revenue, bonus
+ const tx=(sel)=>f.evaluate(s=>[...document.querySelectorAll(s+' tbody tr')].map(r=>[...r.cells].map(c=>c.textContent.trim())),sel),N=s=>String(s).replace(/[.,]00(?!\d)/,'').replace(/\D/g,'');
+ const pickT=async id=>{await f.evaluate(i=>document.querySelector(`#rpt tbody tr[data-w="${i}"]`).click(),id);await page.waitForTimeout(150)};
+ await pickT('t1');let fr=await tx('#rpdf');
+ check(fr[0][0]==='Cracked screen'&&fr[0][1]==='3'&&N(fr[0][3])==='8000'&&N(fr[0][4])==='400'&&fr.length===3,'Karim: cracked screen is the most frequent fault (3 times, 8 000 DA, bonus 400; the warranty return earns none)');
+ const kpi=await f.evaluate(()=>document.getElementById('rpdk').innerText);check(/11[\s,.  ]?000/.test(kpi)&&/500/.test(kpi),'Karim: total revenue 11 000 and bonus 500');
+ const nob=(await tx('#rpt')).find(r=>r[0]==='–');check(nob&&N(nob[8])==='0','a repair with no technician is listed apart and earns no bonus');
+ await page.screenshot({path:path.join(OUT,'stats-tech.png'),fullPage:true});
+ // filters: level, fault type
+ await f.selectOption('#frl','1');await page.waitForTimeout(150);let rr=await tx('#rpt');
+ check(!rr.some(r=>r[0]==='Yacine')&&rr.find(r=>r[0]==='Karim')[5]==='3','level filter L1: only the L1 repairs are counted');
+ await f.selectOption('#frl','');await f.selectOption('#frf','cracked screen');await page.waitForTimeout(150);rr=await tx('#rpt');
+ check(rr.find(r=>r[0]==='Karim')[5]==='3'&&rr.find(r=>r[0]==='Yacine')[5]==='1'&&N(rr.find(r=>r[0]==='Yacine')[8])==='300','fault filter: cracked screen repairs, revenue and bonus per technician');
+ await f.click('#frs');await page.waitForTimeout(300);check((await tx('#rpt')).find(r=>r[0]==='Karim')[5]==='4','Clear filters brings everything back');
  // month filter applies to the repairs sub-page
  await f.fill('#fm','2020-01');await f.dispatchEvent('#fm','change');await page.waitForTimeout(400);
  check(await f.evaluate(()=>/No delivered repairs/.test(document.querySelector('#rpt tbody').innerText)),'choosing another month updates the repairs sub-page');
  await page.screenshot({path:path.join(OUT,'stats-repairs.png')});
+ // speed: opened on Repairs & technicians, the page asks only for the period's repairs, not for sales, stock or customers
+ const c3=await context(b,'u-admin','admin',SEED);const p3=await c3.newPage();p3.on('pageerror',e=>errs.push(e.message));await p3.goto(BASE+'app.html#statistics.html%23rep');const f3=await frameOf(p3,ST,'#rpt tbody tr[data-w]');await p3.waitForTimeout(600);
+ const q=await f3.evaluate(()=>window.__QUERIES);check(q.includes('tickets?handover.at,handover.at')&&!q.some(x=>/^(deliveries|products|parts|customers|receivings|orders|movements|users)/.test(x))&&!q.some(x=>/^tickets(\?status)?$/.test(x)),'the technicians tab downloads only the chosen period’s repairs ('+q.join(' · ')+')');
+ await f3.click('#stb [data-t=ov]');await p3.waitForTimeout(900);check(await f3.evaluate(()=>window.__QUERIES.some(x=>/^deliveries\?date,date/.test(x))),'Overview loads its data when it is opened, for the period only');
  // a sales login (given Statistics) does not get the repairs sub-page
  const S2=JSON.parse(JSON.stringify(SEED));S2.settings.access={pages:{'statistics.html':['sales','manager','admin']}};
  const c2=await context(b,'u-sales','sales',S2);const p2=await c2.newPage();p2.on('pageerror',e=>errs.push(e.message));await p2.goto(BASE+'app.html#statistics.html%23rep');const f2=await frameOf(p2,ST,'#stb button');await p2.waitForTimeout(900);

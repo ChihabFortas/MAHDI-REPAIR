@@ -6,6 +6,12 @@ All changes to Mahdi Repair, newest first. Since v73 the deploy numbers each upd
 
 # After v73
 
+## Statistics: each technician's repairs, faults, revenue and bonus (faster page)
+- *Statistics → 🔧 Repairs & technicians*: technicians are listed by number of repairs. **Click a technician** to see their most frequent faults (times, share, revenue, bonus), their repairs, revenue and bonus per level, and the repair list with the fault of each one.
+- Two new filters: **Repair level** (L0–L3) and **Fault type** (the faults of the period, most frequent first). They apply to every figure of the tab. Print and Excel now give this tab's own tables.
+- Who gets a repair and when it counts is the same rule as *Team → Pay & bonuses* (`handedRepair()`): handed over, in the handover period. A repair with no technician earns no bonus. A repair with several faults counts once under each fault.
+- **Faster**: only the chosen period is downloaded (repairs, sales, receiving notes, losses, returns) instead of all handed-over tickets since the start, and the technicians tab no longer waits for products, customers and sales. Test: `node tests/stats-tabs.test.cjs`.
+
 ## New tickets save at once on weak Wi-Fi (Reception desk)
 - **Save** / **Save & print** no longer wait for the server. The ticket, customer tracking, new customer, deposit and photos are written on the device first and sent in the background, so the form closes and the receipt prints in about a second even on a weak connection. Before, the desk waited for 5 to 10 server answers one after the other (each photo was one more), which took 1–2 minutes on weak Wi-Fi.
 - A small badge **⏳ Sending to the server…** (bottom corner) shows while writes are still going out; closing the page while it shows asks first. Anything not yet sent stays on the device and goes out when the connection comes back. A write the server refuses (permissions) is reported with the ticket code.
