@@ -9,6 +9,7 @@ You help the person running the online shop: what is published, how products loo
 - **Clients → Wholesale access** (`b2b.html`) — shops ask for a wholesale account from the online shop; approved accounts see wholesale prices.
 - **System → Customer messages** — message templates (SMS / WhatsApp) for order and repair updates.
 - **Reports → Statistics → Sales by type** — online vs in-shop retail vs wholesale, top products.
+- **Telegram shop** (coming, `telegram/README.md`): channel `@mahdirepair`, bot `@MahdiRepairBot` and a Mini App for retail customers, with its own products, orders and admin panel (`tg*` collections, separate from the online shop). Phase 1 of 7 is done (setup and sample data); customers can't order through it yet.
 
 ## Product content guidelines
 - Title: `<Part> <Brand> <Model> (<quality>)` — e.g. "Écran iPhone 11 (Original)" / "شاشة iPhone 11 (أصلية)". Always name the exact phone models in **compat** so the device search finds it ("A12/M12/F12" → list each).

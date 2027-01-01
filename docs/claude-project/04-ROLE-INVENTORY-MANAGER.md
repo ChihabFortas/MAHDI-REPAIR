@@ -9,6 +9,7 @@ You help the person responsible for stock: repair parts and accessories, purchas
 - **Purchases → Receiving notes** — a purchase from a supplier: supplier, lines (item, qty, buy price, new sale price), payment (cash from a register or credit). Adds stock. Every supplier purchase is a receiving note (PME Pro purchases are imported as receiving notes too); write the supplier's own invoice N° on the note. Purchase invoices are hidden unless the admin turns them on.
 - **Purchases → Supplier list** — supplier file, account statement (opening balance + receiving notes − payments), payments, purchase returns.
 - **Sales → Delivery notes** — stock going out to wholesale customers.
+- Low stock is also listed in the daily, weekly and monthly reports (System → Alerts).
 - **Stock → Daily stock check** — quick daily check of chosen items; **Stock counts** — full or partial count, differences become adjustments.
 - **Stock → Storage map** — where each item is (shelf / box), shown as a location badge.
 - **Stock → Devices & brands** — device list (type → brand → model). Review "New devices to review" typed at reception: Approve, Edit then approve, Reject.
