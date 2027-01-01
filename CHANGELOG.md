@@ -6,6 +6,16 @@ All changes to Mahdi Repair, newest first. Since v73 the deploy numbers each upd
 
 # After v73
 
+## Tickets load by day or month (faster app)
+- **Reception desk** no longer downloads every ticket ever made. A row of **date buttons above the statuses**: Today, **Last 7 days** (default), This month, Last month, Choose a day, Choose a month, All tickets. The list and the status numbers follow it: **picked-up tickets by the moment the customer picked them up**, the others by the date received. The list is in that order too, newest first, and a picked-up ticket shows its pickup date and time in the Delivery column. The choice is remembered on the device, except a chosen day or month and “All tickets”.
+- **Open repairs from outside the period** are never lost: the orange button **Other open repairs (N)** in the same row counts them and shows them with one tap. The pickup reminder and the delivery estimate still use every open repair.
+- **Old tickets are still found**: typing a ticket code, a phone number or the start of a first / last name also looks on the server. Search by model, or by the middle of a name, looks in the loaded tickets; the **Search all tickets** button under the list loads everything. The same works in *Return after repair*.
+- The number of repairs of a client and the **loyalty discount** still count all their past tickets (looked up when the phone number or the client is entered).
+- Long lists show 100 rows, then **Show more**. “Select all” ticks the rows shown.
+- **Notifications** (running on every page for reception, managers and admins) listened to all tickets; now only to the open ones.
+- **Technician board** for managers and reception: open repairs, and History one month at a time (this month first; clear the month to load everything). Technicians still get all their own tickets.
+- Code: `js/ticketload.js`. Test: `node tests/ticket-period.test.cjs`.
+
 ## New tickets save at once on weak Wi-Fi (Reception desk)
 - **Save** / **Save & print** no longer wait for the server. The ticket, customer tracking, new customer, deposit and photos are written on the device first and sent in the background, so the form closes and the receipt prints in about a second even on a weak connection. Before, the desk waited for 5 to 10 server answers one after the other (each photo was one more), which took 1–2 minutes on weak Wi-Fi.
 - A small badge **⏳ Sending to the server…** (bottom corner) shows while writes are still going out; closing the page while it shows asks first. Anything not yet sent stays on the device and goes out when the connection comes back. A write the server refuses (permissions) is reported with the ticket code.

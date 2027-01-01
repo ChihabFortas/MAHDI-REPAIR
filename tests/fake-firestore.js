@@ -6,7 +6,7 @@ export const initializeFirestore=()=>({});export const getFirestore=()=>({});exp
 export const collection=(_db,...p)=>({kind:'col',path:p.join('/')});
 export function doc(a,...p){if(a&&a.kind==='col'){const id=p[0]||('auto'+(++idn)+Math.random().toString(36).slice(2,7));return {kind:'doc',path:a.path,id}}const all=p.join('/').split('/');return {kind:'doc',path:all.slice(0,-1).join('/'),id:all[all.length-1]}}
 export const where=(f,op,v)=>({t:'w',f,op,v});export const orderBy=(f,d='asc')=>({t:'o',f,d});export const limit=n=>({t:'l',n});
-export const query=(c,...q)=>({kind:'q',path:c.path,q});
+export const query=(c,...q)=>({kind:'q',path:c.path,q:[...(c.q||[]),...q]});
 export const serverTimestamp=()=>SV.ts;export const arrayUnion=(...v)=>({[SV.union]:v});export const arrayRemove=(...v)=>({[SV.remove]:v});export const deleteField=()=>({__del:1});
 const get=(o,f)=>f.split('.').reduce((a,k)=>a==null?a:a[k],o);
 function apply(old,data,merge){const r=merge?{...(old||{})}:{};for(const [k,v] of Object.entries(data)){
@@ -23,7 +23,7 @@ const BC=typeof BroadcastChannel!=='undefined'?new BroadcastChannel('fake-firest
 const share=(path,id)=>{if(BC)try{BC.postMessage({path,id,v:col(path)[id]===undefined?null:JSON.parse(JSON.stringify(col(path)[id]))})}catch(_){}};
 if(BC)BC.onmessage=e=>{const {path,id,v}=e.data||{};if(!path)return;if(v===null)delete col(path)[id];else col(path)[id]=v;notify()};
 export async function getDoc(r){return snap(r.path,r.id)}export async function getDocs(r){return run(r)}
-export function onSnapshot(r,cb,err){const f=()=>{try{cb(r.kind==='doc'?snap(r.path,r.id):run(r))}catch(e){console.error(e)}};subs.add(f);setTimeout(f,0);return ()=>subs.delete(f)}
+export function onSnapshot(r,cb,err){(window.__QUERIES||(window.__QUERIES=[])).push(r.path+(r.id?'/'+r.id:'')+((r.q||[]).length?'?'+r.q.map(x=>x.f||x.t).join(','):''));const f=()=>{try{cb(r.kind==='doc'?snap(r.path,r.id):run(r))}catch(e){console.error(e)}};subs.add(f);setTimeout(f,0);return ()=>subs.delete(f)}
 /* weak Wi-Fi: window.__SLOW = ms. Like the real SDK, a write shows on this device at once; its promise resolves when the "server" answers. */
 const ack=()=>window.__SLOW?new Promise(r=>setTimeout(r,window.__SLOW)):undefined;
 export async function setDoc(r,data,o){col(r.path)[r.id]=apply(col(r.path)[r.id],data,o&&o.merge);window.__LOG.push(['set',r.path,r.id]);share(r.path,r.id);notify();return ack()}
