@@ -32,7 +32,7 @@ async function midClick(page,f,sel){await f.evaluate(()=>scrollTo(0,document.scr
  await f.evaluate(()=>document.querySelector('dialog[open] .cx').click());await page.waitForTimeout(900);let y1=await y(f);
  check(y0>500&&Math.abs(y1-y0)<5,'technician board: after closing, the list stays where it was ('+y0+' → '+y1+'), even though the data refreshed');
  // Reception: a close handler that focuses the search box at the top
- await page.goto(BASE+'app.html?x=2#reception.html');f=await frameOf(page,/\/pages\/repairs\/reception\.html/,'[data-e]');await page.waitForTimeout(800);
+ await page.goto(BASE+'app.html?x=2#reception.html');f=await frameOf(page,/\/pages\/repairs\/reception\.html/,'#rows tr td');await f.click('[data-p="all"]');await f.waitForSelector('[data-e]');await page.waitForTimeout(800);
  y0=await midClick(page,f,'[data-e]');await f.evaluate(()=>{const d=document.querySelector('dialog[open]');d.close();document.getElementById('s').focus()});await page.waitForTimeout(900);y1=await y(f);
  check(y0>500&&Math.abs(y1-y0)<5,'reception: a close handler that focuses the search box no longer scrolls to the top ('+y0+' → '+y1+')');
  // After the user scrolls on purpose, nothing pulls the page back

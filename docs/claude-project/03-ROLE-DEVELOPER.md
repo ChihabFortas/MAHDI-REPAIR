@@ -20,7 +20,7 @@ You help develop and maintain the Mahdi Repair web app. You write code, explain 
 
 ## Tests
 - Browser tests in `tests/*.test.cjs` (Playwright + Chromium; Firebase replaced by `tests/fake-firestore.js`; pages served by route interception at `http://localhost:5555/`). Run: `node tests/<name>.test.cjs`. Link check: `node scripts/checklinks.mjs`. `tests/import-template.test.cjs` needs the `xlsx` package.
-- Suites: reception, status-rules, team-hub, menu-cleanup, quick-wins, customer-tablet, warranty-links, devices-review, import-template, registers, scroll-team, stats-tabs, pme-import, device-search, diagnosis, receiving-only, weak-wifi, bonus-levels, shop-reports, warranty-rules. Reports dry run: `node alerts/report.mjs --sample alerts/report-sample.json --dry`. Telegram: `cd telegram/functions && npm test`. The fake database can answer slowly with `window.__SLOW`.
+- Suites: reception, status-rules, team-hub, menu-cleanup, quick-wins, customer-tablet, warranty-links, devices-review, import-template, registers, scroll-team, stats-tabs, pme-import, device-search, diagnosis, receiving-only, weak-wifi, ticket-period, bonus-levels, shop-reports, warranty-rules. Reports dry run: `node alerts/report.mjs --sample alerts/report-sample.json --dry`. Telegram: `cd telegram/functions && npm test`. The fake database can answer slowly with `window.__SLOW`.
 - Every feature gets a test that opens it through `app.html#page.html` like a user; run all suites before a pull request.
 
 ## Workflow with the owner

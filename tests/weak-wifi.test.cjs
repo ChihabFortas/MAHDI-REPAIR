@@ -30,7 +30,7 @@ let failures=0;const check=(ok,msg)=>{console.log((ok?'✓ ':'✗ ')+msg);if(!ok
  const page=await ctx.newPage();const errs=[];page.on('pageerror',e=>errs.push(e.message));
  await page.goto(BASE+'app.html#reception.html');
  const fr=async()=>{for(let i=0;i<60;i++){const f=page.frames().find(f=>/\/pages\/repairs\/reception\.html/.test(f.url()));if(f&&await f.$('#rows tr td').catch(()=>null))return f;await page.waitForTimeout(250)}throw new Error('reception did not load; errors: '+errs.join(' | '))};
- const f=await fr();await f.waitForSelector('[data-bk]',{state:'attached'});
+ const f=await fr();await f.click('[data-p="all"]');await f.waitForSelector('[data-bk]',{state:'attached'});
  // in the shell, frames share window.__DB with the frame, not the top page
  const DB=()=>f.evaluate(()=>window.__DB);
  // ---- weak Wi-Fi: every server answer takes 6 s ----
