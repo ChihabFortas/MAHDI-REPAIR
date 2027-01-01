@@ -51,7 +51,9 @@ const frameOf=async(page,re,sel='body')=>{for(let i=0;i<60;i++){const f=page.fra
  await page.goto(BASE+'app.html?h=1#'+encodeURIComponent('handover.html?code='+code));const h=await frameOf(page,/\/pages\/repairs\/handover\.html/,'#vw');await page.waitForTimeout(800);
  check(/3[\s,. ]?500/.test(await h.textContent('#vw')),'Hand over: amount due is 3 500 (4 500 − 1 000 deposit)');
  // ---- repair profit ----
- await page.goto(BASE+'app.html?s=1#statistics.html');const st=await frameOf(page,/\/pages\/finance\/statistics\.html/,'#rpt tbody tr');await page.waitForTimeout(600);
+ await page.goto(BASE+'app.html?s=1#statistics.html%23rep');const st=await frameOf(page,/\/pages\/finance\/statistics\.html/,'#rpt tbody tr');await page.waitForTimeout(600);
+ /* a period that does not depend on today's date: the sample repairs can fall in last year */
+ await st.evaluate(()=>{const e=document.getElementById('sf');e.value='2000-01-01';e.dispatchEvent(new Event('change'))});await page.waitForTimeout(400);
  const tot=await st.$eval('#rpt tbody tr:last-child',r=>r.textContent);
  check(/Total/.test(tot)&&/8[\s,. ]?500/.test(tot),'Repair profit: 3 repairs, profit 8 500 (5 000−1 800−300 + 2×(3 000−200))');
  check(/2[\s,. ]?800/.test(await st.$eval('#rpw tbody tr:first-child',r=>r.textContent)),'least profitable repairs listed first');

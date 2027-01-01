@@ -75,7 +75,7 @@ async function context(b,uid,role,seed){const ctx=await b.newContext({viewport:{
  await iv.click('[data-rv="BR-0001"]');const rv2=await frameOf(page,/\/pages\/purchases\/receiving\.html/,'#mt');await page.waitForTimeout(500);
  check(/FAC-/.test(await rv2.$eval('#mt',e=>[...e.querySelectorAll('tr')].find(r=>r.textContent.includes('BR-0001'))?.textContent||'')),'back in Receiving notes, BR-0001 now shows its invoice number');
  // ---- repair profit: managers and admins only ----
- await page.goto(BASE+'app.html?s=2#statistics.html');const s1=await frameOf(page,/\/pages\/finance\/statistics\.html/,'#rpk');await page.waitForTimeout(500);
+ await page.goto(BASE+'app.html?s=2#statistics.html%23rep');const s1=await frameOf(page,/\/pages\/finance\/statistics\.html/,'#rpk');await page.waitForTimeout(500);
  check(await s1.$eval('#rpc',e=>!e.hidden),'admin sees Repair profit');
  check(!errs.length,'no JavaScript errors'+(errs.length?': '+errs.join(' | '):''));
  const c2=await context(b,'u-sales','sales',SEED);const p2=await c2.newPage();await p2.goto(BASE+'app.html#statistics.html');const s2=await frameOf(p2,/\/pages\/finance\/statistics\.html/,'main');await p2.waitForTimeout(900);
