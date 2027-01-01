@@ -34,7 +34,7 @@ Project roles map onto these: **Developer** = works on the code (uses admin to t
 - **Purchases**: Receiving notes · Supplier list (Purchase invoices only when *Features → Purchase invoices* is on; off by default)
 - **Stock**: Products · Movements · Daily stock check · Stock counts · Storage map · Devices & brands · Shop content · Import products
 - **Accounting**: Sales / Proforma / Credit note invoices (only when *Features → Sales invoices* is on) · Registers · Daily closing · Expenses · Losses
-- **Reports**: Manager overview · Statistics (sub-pages Overview / Sales by type / Repairs & technicians) · CRM dashboard · Analytics (AI) · Data export
+- **Reports**: Manager overview · Statistics (sub-pages Overview / Sales by type / Repairs & technicians: click a technician for their most frequent faults, revenue and bonus; filters by repair level and fault type) · CRM dashboard · Analytics (AI) · Data export
 - **Team**: People · Attendance today · Timesheets · Shifts & schedule · Leaves · Pay & bonuses · Staff performance · My attendance
 - **System**: Settings (look & feel, language, currency, printers, warranty & receipt with warranty by problem, session) · Access rights · Features · Customer messages · Alerts (with Scheduled reports) · Audit log · Import from PME Pro (with Backup & restore)
 
