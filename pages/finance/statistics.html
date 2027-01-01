@@ -16,7 +16,10 @@ td.n,th.n{text-align:end}tr.tt td{font-weight:700;background:var(--bg)}.neg{colo
 /* sub-pages */
 .stb{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}.stb button{min-height:40px;padding:0 18px;border-radius:999px;font-weight:700}.stb button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
 body:not([data-st=ov]) #s-ov,body:not([data-st=sales]) #s-sales,body:not([data-st=rep]) #rpc{display:none!important}
-body[data-st=sales] #fch,body[data-st=sales] #fct,body[data-st=rep] #fch,body[data-st=rep] #fct,body[data-st=rep] #fst,body[data-st=rep] #fpr{opacity:.45;pointer-events:none}
+body[data-st=sales] #fch,body[data-st=sales] #fct{opacity:.45;pointer-events:none}
+body:not([data-st=rep]) .flt>.ro,body[data-st=rep] .flt>.no,body[data-st=rep] #fnote{display:none}
+#rpd{margin-top:14px;padding:14px;border:1px solid var(--line);border-top:4px solid var(--ac);border-radius:14px;scroll-margin-top:10px}.rph{display:flex;align-items:center;gap:10px;margin-bottom:10px}.rph b{font-size:18px}.rph button{margin-inline-start:auto;flex:0 0 auto}
+.rp2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:14px;align-items:start}.rp2>div{overflow-x:auto}.rp2 h4,#rpd h4{margin:10px 0 6px;font-size:15px}
 .sc3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-bottom:14px}.sc3>div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;border-top:4px solid var(--c)}
 .sc3 h3{margin:0 0 8px;font-size:16px}.sc3 .big{font-size:24px;font-weight:800}.sc3 dl{display:grid;grid-template-columns:1fr auto;gap:3px 10px;margin:8px 0;font-size:13.5px}.sc3 dt{color:var(--mut)}.sc3 dd{margin:0;text-align:end;font-weight:600}
 .sc3 ol{margin:6px 0 0;padding-inline-start:18px;font-size:13px}.sc3 ol li{display:flex;justify-content:space-between;gap:8px}.sc3 small{color:var(--mut)}
@@ -26,10 +29,12 @@ body[data-st=sales] #fch,body[data-st=sales] #fct,body[data-st=rep] #fch,body[da
 <main><div class="stb" id="stb" data-tabs><button data-t="ov">📊 Overview</button><button data-t="sales">🛒 Sales by type</button><button data-t="rep">🔧 Repairs &amp; technicians</button></div><input type="hidden" id="sf"><input type="hidden" id="st"><input type="hidden" id="sg" value="month">
 <div class="flt" id="flt">
  <div><label>Month <small style="font-weight:400">(empty = this year)</small></label><input type="month" id="fm"></div>
- <div><label>Type of sale</label><select id="fch"><option value="">All sales</option><option value="shop">In-shop (counter &amp; delivery notes)</option><option value="online">Online shop</option><option value="repair">Repairs</option></select></div>
- <div><label>Type of customer</label><select id="fct"><option value="">All customers</option><option value="r">Retail (and walk-in)</option><option value="w">Wholesale</option><option value="p">Repair customers</option></select></div>
- <div><label>Staff / account</label><select id="fst"><option value="">Everyone</option></select></div>
- <div><label>Product</label><input id="fpr" list="fpl" placeholder="Code or name…" autocomplete="off"><datalist id="fpl"></datalist></div>
+ <div class="no"><label>Type of sale</label><select id="fch"><option value="">All sales</option><option value="shop">In-shop (counter &amp; delivery notes)</option><option value="online">Online shop</option><option value="repair">Repairs</option></select></div>
+ <div class="no"><label>Type of customer</label><select id="fct"><option value="">All customers</option><option value="r">Retail (and walk-in)</option><option value="w">Wholesale</option><option value="p">Repair customers</option></select></div>
+ <div class="no"><label>Staff / account</label><select id="fst"><option value="">Everyone</option></select></div>
+ <div class="no"><label>Product</label><input id="fpr" list="fpl" placeholder="Code or name…" autocomplete="off"><datalist id="fpl"></datalist></div>
+ <div class="ro"><label>Repair level</label><select id="frl"><option value="">All levels</option><option value="0">L0 · Basic</option><option value="1">L1 · Normal</option><option value="2">L2 · Difficult</option><option value="3">L3 · Most difficult</option></select></div>
+ <div class="ro"><label>Fault type</label><select id="frf"><option value="">All faults</option></select></div>
  <div style="align-self:end"><button type="button" id="frs" style="width:100%">↺ Clear filters</button><button type="button" id="xl" hidden></button><button type="button" id="pr" hidden></button></div>
 </div>
 <div class="fnote" id="fnote"></div>
@@ -38,55 +43,67 @@ body[data-st=sales] #fch,body[data-st=sales] #fct,body[data-st=rep] #fch,body[da
 <section id="s-ov"><div class="kp" id="kp"></div>
 <div class="sw"><div class="card"><table id="tbl"><thead><tr><th>Period</th><th class="n">Purchases</th><th class="n">In-shop sales</th><th class="n">Online sales</th><th class="n">Repair revenue</th><th class="n">Total sales</th><th class="n">Expenses</th><th class="n">Losses</th><th class="n">Inventory gap</th><th class="n">Gross profit</th><th class="n">Gross %</th><th class="n">Net profit</th><th class="n">Net %</th></tr></thead><tbody id="rows"></tbody></table></div>
 <aside class="chp"><div class="cht" id="cht"><button data-c="time" class="on">📈 Over time</button><button data-c="growth">📊 Growth</button><button data-c="mix">🍩 Mix</button></div><div id="chv"></div></aside></div>
-<p style="color:var(--mut)">Gross profit = total sales − cost of goods sold (parts and products at buy price). Net profit = gross profit − expenses − losses − inventory gaps. Repairs count when the ticket is returned. Online sales count confirmed, shipped and delivered orders.</p></section></main><section class="card rp" id="rpc" hidden style="max-width:1600px;margin:0 auto 20px"><h3 style="margin:0 0 4px">🔧 Repairs &amp; technicians</h3><p style="color:var(--mut);margin:0 0 10px">Repairs handed over in the month above, per technician and repair level: price − parts used (purchase price) − technician bonus. Warranty returns count as cost. Click a technician to see their repairs.</p>
+<p style="color:var(--mut)">Gross profit = total sales − cost of goods sold (parts and products at buy price). Net profit = gross profit − expenses − losses − inventory gaps. Repairs count when the ticket is returned. Online sales count confirmed, shipped and delivered orders.</p></section></main><section class="card rp" id="rpc" hidden style="max-width:1600px;margin:0 auto 20px"><h3 style="margin:0 0 4px">🔧 Repairs &amp; technicians</h3><p style="color:var(--mut);margin:0 0 10px">Repairs handed over in the period above. Click a technician to see their most frequent faults, revenue and bonus. Profit = price − parts used (purchase price) − bonus; warranty returns count as cost.</p>
 <div class="kp" id="rpk"></div><div style="overflow-x:auto"><table id="rpt"><thead><tr><th>Technician</th><th class="n">L0</th><th class="n">L1</th><th class="n">L2</th><th class="n">L3</th><th class="n">Repairs</th><th class="n">Revenue</th><th class="n">Parts</th><th class="n">Bonus</th><th class="n">Profit</th><th class="n">Per repair</th><th class="n">Margin</th></tr></thead><tbody></tbody></table></div>
-<div id="rpd" hidden style="margin-top:12px"><b id="rpdt"></b><div style="overflow-x:auto"><table id="rpdl"><thead><tr><th>Ticket</th><th>Device</th><th>Level</th><th>Handed over</th><th class="n">Price</th><th class="n">Parts</th><th class="n">Bonus</th><th class="n">Profit</th></tr></thead><tbody></tbody></table></div></div>
-<div style="overflow-x:auto;margin-top:10px"><table id="rpl"><thead><tr><th>Level</th><th class="n">Repairs</th><th class="n">Revenue</th><th class="n">Profit</th><th class="n">Per repair</th></tr></thead><tbody></tbody></table></div>
+<div id="rpd" hidden><div class="rph"><b id="rpdt"></b><small id="rpdp" style="color:var(--mut)"></small><button type="button" id="rpdx">✕ Close</button></div><div class="kp" id="rpdk"></div>
+<div class="rp2"><div><h4>Most frequent faults</h4><table id="rpdf"><thead><tr><th>Fault</th><th class="n">Repairs</th><th class="n">Share</th><th class="n">Revenue</th><th class="n">Bonus</th></tr></thead><tbody></tbody></table></div><div><h4>Repairs by level</h4><table id="rpdv"><thead><tr><th>Level</th><th class="n">Repairs</th><th class="n">Revenue</th><th class="n">Bonus per repair</th><th class="n">Bonus</th></tr></thead><tbody></tbody></table></div></div>
+<h4>Repair list</h4><div style="overflow-x:auto"><table id="rpdl"><thead><tr><th>Ticket</th><th>Device</th><th>Fault</th><th>Level</th><th>Handed over</th><th class="n">Price</th><th class="n">Parts</th><th class="n">Bonus</th><th class="n">Profit</th></tr></thead><tbody></tbody></table></div><button type="button" id="rpda" style="margin-top:8px" hidden>Show the full list</button></div>
+<div class="rp2" style="margin-top:14px"><div><h4>Most frequent faults (all technicians)</h4><table id="rpf"><thead><tr><th>Fault</th><th class="n">Repairs</th><th class="n">Share</th><th class="n">Revenue</th><th class="n">Bonus</th></tr></thead><tbody></tbody></table></div>
+<div><h4>All technicians by level</h4><table id="rpl"><thead><tr><th>Level</th><th class="n">Repairs</th><th class="n">Revenue</th><th class="n">Profit</th><th class="n">Per repair</th></tr></thead><tbody></tbody></table></div></div>
+<p id="rpfn" style="color:var(--mut);font-size:12.5px;margin:6px 0 0" hidden>A repair with several faults is counted once under each of its faults, so the fault lines can add up to more than the total.</p>
 <div class="card" id="bnc" style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b>🏅 Bonus per repair level</b> <small id="bnsum" style="color:var(--mut)"></small><button class="p" id="bng" style="margin-inline-start:auto;flex:0 0 auto">Set the amounts and levels in Team → Pay &amp; bonuses</button></div>
 <details style="margin-top:10px"><summary>Least profitable repairs</summary><div style="overflow-x:auto"><table id="rpw"><thead><tr><th>Ticket</th><th>Device</th><th>Technician</th><th class="n">Price</th><th class="n">Parts</th><th class="n">Bonus</th><th class="n">Profit</th></tr></thead><tbody></tbody></table></div></details></section><div id="pa"></div>
 <script type="module">
 import {$,esc,db,start,money,num,watchParts,role} from "../../js/common.js?v=72";
 import {collection,onSnapshot,query,where} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 let RT=[],DL=[],TK=[],RV=[],LO=[],MV=[],EX=[],P=[],A=[],CU=[],OR=[],US=[],un=[],CH='time';const fm=money,iso=t=>new Date(t).toISOString().slice(0,10),dg=s=>String(s||'').replace(/\D/g,'');
-const buy=k=>{const p=P.find(x=>x.id===k)||A.find(x=>x.id===k);return num(p&&p.buy)};
+/* quick lookups (id → item), rebuilt only when their list changes */
+let BI=null,CI=null,UI=null;const buy=k=>{if(!BI)BI=new Map([...A,...P].map(p=>[p.id,num(p.buy)]));return BI.get(k)||0};
+const cusIx=()=>{if(!CI){CI={id:new Map(),ph:new Map()};CU.forEach(c=>{CI.id.set(c.id,c);const d=dg(c.phone);if(d&&!CI.ph.has(d))CI.ph.set(d,c)})}return CI};
+let ON=false,LK='',BASE=false,DT=0;const later=()=>{if(!DT)DT=setTimeout(()=>{DT=0;draw()},60)};/* several answers arriving together redraw once */
 const ms=x=>!x?0:x.toMillis?x.toMillis():x.seconds!==undefined?x.seconds*1000:+x||0;
 const y=new Date().getFullYear();$('sf').value=y+'-01-01';$('st').value=iso(Date.now());
-function load(){un.forEach(u=>u());un=[];const f=$('sf').value||'2000-01-01',s=(c,q,set)=>un.push(onSnapshot(q,x=>{set(x.docs.map(d=>({...d.data(),id:d.id})));draw()},e=>console.warn(c,e.message)));
- s('deliveries',query(collection(db,'deliveries'),where('date','>=',f)),x=>DL=x);s('tickets',query(collection(db,'tickets'),where('status','==','returned')),x=>TK=x);
- s('receivings',query(collection(db,'receivings'),where('date','>=',f)),x=>RV=x);s('losses',query(collection(db,'losses'),where('date','>=',f)),x=>LO=x);
- s('returns',query(collection(db,'returns'),where('date','>=',f)),x=>RT=x);s('movements',query(collection(db,'movements'),where('type','==','adjust')),x=>MV=x);s('expenses',role==='admin'?collection(db,'expenses'):query(collection(db,'expenses'),where('adminOnly','==',false)),x=>EX=x);
+/* Only the chosen period is downloaded, and only when Overview or Sales by type is open (Repairs & technicians has its own, lighter load below).
+   Hand over always writes handover.at, so a period's returned tickets are found by that date. Days are UTC days, as on Pay & bonuses. */
+function base(){if(BASE)return;BASE=true;watchParts(p=>{P=p;BI=null;prodList();later()},true);onSnapshot(collection(db,'products'),s=>{A=s.docs.map(d=>({...d.data(),id:d.id}));BI=null;prodList();later()});
+ onSnapshot(collection(db,'customers'),s=>{CU=s.docs.map(d=>({...d.data(),id:d.id}));CI=null;later()},()=>{});
+ onSnapshot(collection(db,'users'),s=>{US=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>String(a.name).localeCompare(String(b.name)));UI=null;const v=$('fst').value;$('fst').innerHTML='<option value="">Everyone</option>'+US.map(u=>`<option value="${esc(u.email)}">${esc(u.name||u.email)} · ${esc(u.role||'')}</option>`).join('')+'<option value="—">Online / no staff</option>';$('fst').value=v;later()},()=>{});
+ const s=(c,q,set)=>onSnapshot(q,x=>{set(x.docs.map(d=>({...d.data(),id:d.id})));later()},e=>console.warn(c,e.message));
+ s('movements',query(collection(db,'movements'),where('type','==','adjust')),x=>MV=x);if(role!=='admin')s('expenses',query(collection(db,'expenses'),where('adminOnly','==',false)),x=>EX=x);
  s('orders',query(collection(db,'orders'),where('status','in',['confirmed','shipped','delivered'])),x=>OR=x)}
-start(()=>{if(!['manager','admin'].includes(role)){const b=$('stb').querySelector('[data-t=rep]');if(b)b.remove()}stab(document.body.dataset.st);watchParts(p=>{P=p;prodList();draw()},true);onSnapshot(collection(db,'products'),s=>{A=s.docs.map(d=>({...d.data(),id:d.id}));prodList();draw()});
- onSnapshot(collection(db,'customers'),s=>{CU=s.docs.map(d=>({...d.data(),id:d.id}));draw()},()=>{});
- onSnapshot(collection(db,'users'),s=>{US=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>String(a.name).localeCompare(String(b.name)));const v=$('fst').value;$('fst').innerHTML='<option value="">Everyone</option>'+US.map(u=>`<option value="${esc(u.email)}">${esc(u.name||u.email)} · ${esc(u.role||'')}</option>`).join('')+'<option value="—">Online / no staff</option>';$('fst').value=v;draw()},()=>{});load()});
+function load(){if(!ON||document.body.dataset.st==='rep')return;base();const f=$('sf').value||'2000-01-01',t=$('st').value||'2999-12-31';if(LK===f+t)return;LK=f+t;un.forEach(u=>u());un=[];
+ const s=(c,q,set)=>un.push(onSnapshot(q,x=>{set(x.docs.map(d=>({...d.data(),id:d.id})));later()},e=>console.warn(c,e.message))),per=c=>query(collection(db,c),where('date','>=',f),where('date','<=',t));
+ s('deliveries',per('deliveries'),x=>DL=x);s('receivings',per('receivings'),x=>RV=x);s('losses',per('losses'),x=>LO=x);s('returns',per('returns'),x=>RT=x);if(role==='admin')s('expenses',per('expenses'),x=>EX=x);
+ s('tickets',query(collection(db,'tickets'),where('handover.at','>=',Date.parse(f)),where('handover.at','<',Date.parse(t)+864e5)),x=>TK=x.filter(k=>k.status==='returned'))}
+start(()=>{if(!['manager','admin'].includes(role)){const b=$('stb').querySelector('[data-t=rep]');if(b)b.remove()}ON=true;stab(document.body.dataset.st)});
 function prodList(){$('fpl').innerHTML=[...P,...A].slice(0,4000).map(p=>`<option value="${esc(p.id)}">${esc((p.name||'')+(p.model?' · '+p.model:''))}</option>`).join('')}
-$('sf').onchange=()=>{$('fm').value='';load();draw()};$('st').onchange=()=>{$('fm').value='';draw()};$('sg').onchange=draw;
+$('sf').onchange=()=>{$('fm').value='';load();draw()};$('st').onchange=()=>{$('fm').value='';load();draw()};$('sg').onchange=draw;
 // the Print / Excel buttons at the top of the page use this page's own landscape print and Excel workbook
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.rp-tools [data-rp]');if(!t)return;e.stopPropagation();e.preventDefault();$(t.dataset.rp==='p'?'pr':'xl').click()},true);
-const STABS=['ov','sales','rep'],stab=k=>{if(!STABS.includes(k)||(k==='rep'&&(!$('rpc')||(role&&!['manager','admin'].includes(role)))))k='ov';document.body.dataset.st=k;$('stb').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===k))};
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.rp-tools [data-rp]');if(!t)return;e.stopPropagation();e.preventDefault();if(document.body.dataset.st==='rep'){document.dispatchEvent(new CustomEvent('stats:out',{detail:t.dataset.rp}));return}$(t.dataset.rp==='p'?'pr':'xl').click()},true);
+const STABS=['ov','sales','rep'],stab=k=>{if(!STABS.includes(k)||(k==='rep'&&(!$('rpc')||(role&&!['manager','admin'].includes(role)))))k='ov';document.body.dataset.st=k;$('stb').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===k));if(ON){load();draw()}};
 $('stb').querySelectorAll('button').forEach(b=>b.onclick=()=>{stab(b.dataset.t);try{history.replaceState(null,'',location.pathname+location.search+'#'+b.dataset.t)}catch(_){}});stab(location.hash.slice(1)||'ov');
 const yearView=()=>{$('sf').value=new Date().getFullYear()+'-01-01';$('st').value=iso(Date.now());$('sg').value='month';load();draw()};
 $('fm').onchange=()=>{const m=$('fm').value;if(!m)return yearView();const [yy,mm]=m.split('-').map(Number),last=new Date(yy,mm,0).getDate();$('sf').value=m+'-01';$('st').value=m+'-'+String(last).padStart(2,'0');$('sg').value='day';load();draw()};
 ['fch','fct','fst'].forEach(id=>$(id).onchange=draw);$('fpr').oninput=()=>{clearTimeout($('fpr')._t);$('fpr')._t=setTimeout(draw,250)};
-$('frs').onclick=()=>{['fch','fct','fst','fpr','fm'].forEach(id=>$(id).value='');yearView()};
+$('frs').onclick=()=>{['fch','fct','fst','fpr','fm','frl','frf'].forEach(id=>$(id).value='');yearView()};
 $('cht').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;CH=b.dataset.c;$('cht').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));chart()};
 /* one list of sales from every channel, so the same filters apply everywhere */
-const userBy=s=>US.find(u=>u.email===s||u.id===s||u.name===s);
-function sales(){const R=[],cust=id=>CU.find(c=>c.id===id),lc=(l,sku)=>num(l.qty)*(l.cost!=null&&l.cost!==''?num(l.cost):buy(sku));
+const userBy=s=>{if(!UI){UI=new Map();['name','id','email'].forEach(k=>[...US].reverse().forEach(u=>u[k]&&UI.set(u[k],u)))}return UI.get(s)};
+function sales(){const R=[],cust=id=>cusIx().id.get(id),lc=(l,sku)=>num(l.qty)*(l.cost!=null&&l.cost!==''?num(l.cost):buy(sku));
  DL.forEach(d=>{if(d.source==='repair'||['cancelled','draft','held','opened'].includes(d.status))return;const c=cust(d.customerId),st=d.by||(userBy(d.seller)||{}).email||d.seller||'';
   R.push({date:d.date,ch:'shop',ct:(c&&c.type)||'r',staff:st,amount:num(d.total),cogs:(d.lines||[]).reduce((a,l)=>a+lc(l,l.sku),0),lines:(d.lines||[]).map(l=>({sku:l.sku,name:l.name,qty:num(l.qty),amount:num(l.qty)*num(l.price),cogs:lc(l,l.sku)}))})});
- TK.forEach(k=>{const h=(k.history||[]).filter(h=>h.s==='returned').pop(),date=h?iso(h.t):(k.estDelivery||k.receivedDate),c=CU.find(x=>dg(x.phone)&&dg(x.phone)===dg(k.phone)),used=(k.items||[]).filter(i=>i.status==='used'),amt=k.noRepair?num(k.noRepairFee):num(k.price);
+ TK.forEach(k=>{const h=(k.history||[]).filter(h=>h.s==='returned').pop(),date=h?iso(h.t):(k.estDelivery||k.receivedDate),c=cusIx().ph.get(dg(k.phone)),used=(k.items||[]).filter(i=>i.status==='used'),amt=k.noRepair?num(k.noRepairFee):num(k.price);
   R.push({date,ch:'repair',ct:(c&&c.type)||'p',staff:(k.handover&&k.handover.by)||(userBy(k.repairedBy)||{}).email||'',amount:amt,cogs:k.noRepair?0:used.reduce((a,i)=>a+lc(i,i.sku),0),
    lines:used.map(i=>({sku:i.sku,name:i.name,qty:num(i.qty),amount:num(i.qty)*num(i.price),cogs:lc(i,i.sku)}))})});
  OR.forEach(o=>{const t=ms(o.createdAt);if(!t)return;R.push({date:iso(t),ch:'online',ct:'r',staff:'—',amount:num(o.total)-num(o.fee),cogs:(o.items||[]).reduce((a,i)=>a+num(i.qty)*buy(i.id||i.sid),0),lines:(o.items||[]).map(i=>({sku:i.id||i.sid||'',name:i.title,qty:num(i.qty),amount:num(i.qty)*num(i.price),cogs:num(i.qty)*buy(i.id||i.sid)}))})});
  RT.forEach(r=>{if(r.kind==='purchase')return;const c=cust(r.customerId);R.push({date:r.date,ch:'shop',ct:(c&&c.type)||'r',staff:r.by||'',amount:-num(r.total),cogs:-(r.lines||[]).reduce((a,l)=>a+lc(l,l.sku),0),lines:(r.lines||[]).map(l=>({sku:l.sku,name:l.name,qty:-num(l.qty),amount:-num(l.qty)*num(l.price),cogs:-lc(l,l.sku)}))})});
  return R}
 let ROWS=[],TOT={},SEL={};
-function draw(){const f=$('sf').value,t=$('st').value,g=$('sg').value,key=d=>g==='day'?d:g==='year'?d.slice(0,4):d.slice(0,7),B={},inR=d=>d&&(!f||d>=f)&&(!t||d<=t),b=k=>B[k]||(B[k]={pur:0,shop:0,online:0,rep:0,cogs:0,exp:0,loss:0,gap:0,units:0,n:0});
+function draw(){if(document.body.dataset.st==='rep'){document.dispatchEvent(new Event('stats:range'));return}const AS=sales(),f=$('sf').value,t=$('st').value,g=$('sg').value,key=d=>g==='day'?d:g==='year'?d.slice(0,4):d.slice(0,7),B={},inR=d=>d&&(!f||d>=f)&&(!t||d<=t),b=k=>B[k]||(B[k]={pur:0,shop:0,online:0,rep:0,cogs:0,exp:0,loss:0,gap:0,units:0,n:0});
  const fch=$('fch').value,fct=$('fct').value,fst=$('fst').value,fpr=$('fpr').value.trim().toLowerCase(),anyF=!!(fch||fct||fst||fpr),onlyProd=!!fpr&&!fch&&!fct&&!fst;
  ['fch','fct','fst','fpr'].forEach(id=>$(id).classList.toggle('on',!!$(id).value));
  const pm=l=>fpr&&(String(l.sku||'').toLowerCase()===fpr||String(l.name||'').toLowerCase().includes(fpr));
- const S=sales().filter(s=>inR(s.date)&&(!fch||s.ch===fch)&&(!fct||s.ct===fct)&&(!fst||s.staff===fst));SEL={ch:{},ct:{},staff:{}};
+ const S=AS.filter(s=>inR(s.date)&&(!fch||s.ch===fch)&&(!fct||s.ct===fct)&&(!fst||s.staff===fst));SEL={ch:{},ct:{},staff:{}};
  S.forEach(s=>{let amt=s.amount,cogs=s.cogs,units=0;if(fpr){const L=s.lines.filter(pm);if(!L.length)return;amt=L.reduce((a,l)=>a+l.amount,0);cogs=L.reduce((a,l)=>a+l.cogs,0);units=L.reduce((a,l)=>a+l.qty,0)}
   const x=b(key(s.date));x[s.ch==='repair'?'rep':s.ch]+=amt;x.cogs+=cogs;x.units+=units;x.n++;SEL.ch[s.ch]=(SEL.ch[s.ch]||0)+amt;SEL.ct[s.ct]=(SEL.ct[s.ct]||0)+amt;SEL.staff[s.staff||'—']=(SEL.staff[s.staff||'—']||0)+amt});
  // purchases follow the product filter; costs that cannot be split by sale type, customer or staff are shown only without those filters
@@ -100,11 +117,11 @@ function draw(){const f=$('sf').value,t=$('st').value,g=$('sg').value,key=d=>g==
  const cls=v=>v<0?'neg':'pos',pc=v=>v.toFixed(2)+'%',row=(r,c)=>`<tr class="${c||''}"><td>${r.k}</td><td class="n">${fm(r.pur)}</td><td class="n">${fm(r.shop)}</td><td class="n">${fm(r.online)}</td><td class="n">${fm(r.rep)}</td><td class="n">${fm(r.sales)}</td><td class="n">${fm(r.exp)}</td><td class="n">${fm(r.loss)}</td><td class="n">${fm(r.gap)}</td><td class="n ${cls(r.gross)}">${fm(r.gross)}</td><td class="n">${pc(r.gp)}</td><td class="n ${cls(r.net)}">${fm(r.net)}</td><td class="n">${pc(r.np)}</td></tr>`;
  $('rows').innerHTML=ROWS.map(r=>row(r)).join('')+(ROWS.length?row(TOT,'tt'):'<tr><td colspan="13">Nothing to show.</td></tr>');
  const K=[['Total sales',fm(TOT.sales)],['Number of sales',TOT.n],...(fpr?[['Units sold',Math.round(TOT.units*100)/100]]:[]),['Purchases',fm(TOT.pur)],['Gross profit',fm(TOT.gross)+' · '+pc(TOT.gp)],...(anyF?[]:[['Expenses',fm(TOT.exp)],['Losses',fm(TOT.loss)],['Inventory gap',fm(TOT.gap)]]),['Net profit',fm(TOT.net)+' · '+pc(TOT.np)]];
- $('kp').innerHTML=K.map(([l,v])=>`<div><b>${esc(String(v))}</b><span>${l}</span></div>`).join('');chart();drawSales(f,t,g,key,fst,fpr,pm);document.dispatchEvent(new Event('stats:range'))}
+ $('kp').innerHTML=K.map(([l,v])=>`<div><b>${esc(String(v))}</b><span>${l}</span></div>`).join('');chart();drawSales(AS,f,t,g,key,fst,fpr,pm)}
 /* ---------- Sales by type: in-shop retail, wholesale, online ---------- */
 const TYP=[['retail','🏪 In-shop retail','#2563eb'],['whole','🏢 Wholesale','#0891b2'],['online','🌐 Online','#9333ea']],typ=s=>s.ch==='online'?'online':s.ch==='shop'?(s.ct==='w'?'whole':'retail'):null;
-function drawSales(f,t,g,key,fst,fpr,pm){const inR=d=>d&&(!f||d>=f)&&(!t||d<=t),A={},P2={};TYP.forEach(([k])=>A[k]={amt:0,cogs:0,n:0,prod:{},staff:{}});
- sales().forEach(s=>{const k=typ(s);if(!k||!inR(s.date)||(fst&&s.staff!==fst))return;let L=s.lines,amt=s.amount,cogs=s.cogs;if(fpr){L=L.filter(pm);if(!L.length)return;amt=L.reduce((a,l)=>a+l.amount,0);cogs=L.reduce((a,l)=>a+l.cogs,0)}
+function drawSales(AS,f,t,g,key,fst,fpr,pm){const inR=d=>d&&(!f||d>=f)&&(!t||d<=t),A={},P2={};TYP.forEach(([k])=>A[k]={amt:0,cogs:0,n:0,prod:{},staff:{}});
+ AS.forEach(s=>{const k=typ(s);if(!k||!inR(s.date)||(fst&&s.staff!==fst))return;let L=s.lines,amt=s.amount,cogs=s.cogs;if(fpr){L=L.filter(pm);if(!L.length)return;amt=L.reduce((a,l)=>a+l.amount,0);cogs=L.reduce((a,l)=>a+l.cogs,0)}
   const x=A[k];x.amt+=amt;x.cogs+=cogs;if(s.amount>0)x.n++;L.forEach(l=>{const pk=l.sku||l.name;const q=x.prod[pk]||(x.prod[pk]={name:l.name||l.sku,qty:0,amt:0});q.qty+=l.qty;q.amt+=l.amount});const sk=s.staff||'—';x.staff[sk]=(x.staff[sk]||0)+amt;
   const pr=P2[key(s.date)]||(P2[key(s.date)]={retail:0,whole:0,online:0,cogs:0});pr[k]+=amt;pr.cogs+=cogs});
  const all=TYP.reduce((a,[k])=>a+A[k].amt,0),nm=k=>k==='—'?'Online / no staff':((userBy(k)||{}).name||String(k).split('@')[0]);
@@ -139,30 +156,60 @@ function chart(){const W=360,H=230,pl=38,pr=8,pt=10,pb=28,iw=W-pl-pr,ih=H-pt-pb,
 $('xl').onclick=()=>{const h=['Period','Purchases','In-shop sales','Online sales','Repair revenue','Total sales','Expenses','Losses','Inventory gap','Gross profit','Gross %','Net profit','Net %'],a=[h,...[...ROWS,TOT].map(r=>[r.k,r.pur,r.shop,r.online,r.rep,r.sales,r.exp,r.loss,r.gap,r.gross,+r.gp.toFixed(2),r.net,+r.np.toFixed(2)])],wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(a),'Statistics');XLSX.writeFile(wb,'statistics.xlsx')};
 $('pr').onclick=()=>{$('pa').innerHTML=`<h2>Statistics ${$('sf').value} → ${$('st').value}${$('fnote').textContent?' · '+esc($('fnote').textContent):''}</h2>`+$('tbl').outerHTML+`<div style="max-width:420px;margin-top:10px">${$('chv').innerHTML}</div>`;let st=$('ps');if(!st){st=document.createElement('style');st.id='ps';document.head.appendChild(st)}st.textContent='@page{size:A4 landscape;margin:10mm}';setTimeout(()=>rdPrint('report'),150)};
 </script><script type="module">import {reportTools} from "../../js/report.js?v=72";reportTools();</script><script type="module">
-/* Repair profit: price − parts used (their purchase cost) − technician bonus, for repairs handed over in the period */
-import {$,esc,db,start,money,num,role,goPage} from "../../js/common.js?v=72";
-import {collection,onSnapshot,doc,setDoc,query,where,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-let TK=[],SELW=null,TS=[],edited=false,BN={rates:[0,0,0,0],overrides:{}};const LV=['L0 · Basic','L1 · Normal','L2 · Difficult','L3 · Most difficult'];
-const rate=(u,l)=>{const o=(BN.overrides||{})[u];return o&&o[l]!=null?num(o[l]):num((BN.rates||[])[l])};
-const iso=ms=>ms?new Date(ms).toISOString().slice(0,10):'';
+/* Repairs & technicians: repairs handed over in the period, per technician; click one for their most frequent faults, revenue and bonus.
+   Who gets a repair, and when it counts, is handedRepair() – the same rule as Team → Pay & bonuses. Profit = price − parts used (purchase cost) − bonus. */
+import {$,esc,db,start,money,num,role,goPage,t as tr} from "../../js/common.js?v=72";
+import {bonusOf,rateOf} from "../../js/levels.js?v=72";
+import {handedRepair} from "../../js/reportlogic.js?v=72";
+import {collection,onSnapshot,doc,query,where} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+let TK=null,SELW=null,FULL=false,ON=false,LK='',un=null,BN={rates:[0,0,0,0],overrides:{}},OUT=null;const LV=['L0 · Basic','L1 · Normal','L2 · Difficult','L3 · Most difficult'],NOF='–',MAXL=100;
+const iso=ms=>new Date(ms).toISOString().slice(0,10),sum=(L,k)=>L.reduce((a,r)=>a+r[k],0),pct=(p,r)=>r?Math.round(p/r*100)+'%':'–';
 const parts=t=>(t.items||[]).filter(i=>i.status==='used').reduce((a,i)=>a+num(i.cost)*(num(i.qty)||1),0);
-function rows(){const f=$('sf').value,to=$('st').value;return TK.filter(t=>!t.noRepair).map(t=>{const d=iso(t.handover&&t.handover.at)||iso(t.repairedAt);const lvl=Math.min(3,Math.max(0,num(t.repairLevel??t.level))),who=t.repairedBy||t.techId||'',rev=t.isReturn?0:num(t.price),pc=parts(t),bo=t.isReturn?0:rate(who,lvl);
- return {t,d,lvl,who,name:t.repairedByName||t.techName||'–',rev,pc,bo,pr:rev-pc-bo}}).filter(r=>r.d&&(!f||r.d>=f)&&(!to||r.d<=to))}
-function draw(){$('rpc').hidden=false;const R=rows(),sum=(L,k)=>L.reduce((a,r)=>a+r[k],0),pct=(p,r)=>r?Math.round(p/r*100)+'%':'–';
- const rev=sum(R,'rev'),pr=sum(R,'pr');
- $('rpk').innerHTML=[['Repairs',R.length],['Revenue',money(rev)],['Parts used',money(sum(R,'pc'))],['Bonuses',money(sum(R,'bo'))],['Profit',money(pr)],['Per repair',R.length?money(pr/R.length):'–'],['Margin',pct(pr,rev)]].map(([l,v])=>`<div><span>${l}</span><b>${esc(String(v))}</b></div>`).join('');
- const g={};R.forEach(r=>{const x=g[r.who]||(g[r.who]={id:r.who,name:r.name,L:[]});x.L.push(r)});
+/* a ticket keeps its faults as "A + B"; the same fault typed with other capitals or spaces is one fault */
+const fkey=s=>s.toLowerCase(),faultsOf=t=>{const m=new Map();String(t.problem||'').split(' + ').map(x=>x.trim().replace(/\s+/g,' ')).filter(Boolean).forEach(x=>m.has(fkey(x))||m.set(fkey(x),x));return m.size?[...m.values()]:[NOF]};
+/* only the chosen period is downloaded, and only once this tab is opened */
+function load(){const f=$('sf').value||'2000-01-01',to=$('st').value||'2999-12-31';if(LK===f+to)return;LK=f+to;un&&un();TK=null;
+ un=onSnapshot(query(collection(db,'tickets'),where('handover.at','>=',Date.parse(f)),where('handover.at','<',Date.parse(to)+864e5)),s=>{TK=s.docs.map(d=>d.data());draw()},e=>{TK=[];draw();console.warn('tickets',e.message)})}
+function rows(){return (TK||[]).map(t=>{const own=t.repairedBy||t.techId,p=handedRepair(own?t:{...t,techId:'—',techName:'–'});if(!p)return null;
+ const rev=t.isReturn?0:num(t.price),pc=parts(t),bo=own?bonusOf(BN,t):0;return {t,d:iso(p.at),lvl:p.level,who:p.who,name:p.name,F:faultsOf(t),rev,pc,bo,pr:rev-pc-bo}}).filter(Boolean)}
+function faults(L){const g=new Map();L.forEach(r=>r.F.forEach(n=>{const k=fkey(n),x=g.get(k)||{k,n,c:0,rev:0,bo:0};x.c++;x.rev+=r.rev;x.bo+=r.bo;g.set(k,x)}));return [...g.values()].sort((a,b)=>b.c-a.c||b.rev-a.rev)}
+const kp=L=>L.map(([l,v])=>`<div><span>${l}</span><b>${esc(String(v))}</b></div>`).join('');
+const frow=(L,max)=>faults(L).slice(0,max).map(x=>`<tr><td>${esc(x.n===NOF?'No fault written':x.n)}</td><td class="n"><b>${x.c}</b></td><td class="n">${pct(x.c,L.length)}</td><td class="n">${money(x.rev)}</td><td class="n">${money(x.bo)}</td></tr>`).join('')||'<tr><td colspan="5">Nothing to show.</td></tr>';
+function draw(){if(!ON||document.body.dataset.st!=='rep')return;load();$('rpc').hidden=false;
+ if(!TK){OUT=null;$('rpk').innerHTML='';$('rpd').hidden=true;['rpf','rpl','rpw'].forEach(i=>$(i).tBodies[0].innerHTML='');$('rpt').tBodies[0].innerHTML='<tr><td colspan="12">Loading…</td></tr>';return}
+ const ALL=rows(),lv=$('frl').value;let fa=$('frf').value;
+ /* the fault list holds the faults of the period, most frequent first; the chosen one stays even when another month has none */
+ {const F=faults(ALL.filter(r=>lv===''||r.lvl===+lv)),cur=$('frf').selectedOptions[0];if(fa&&!F.some(x=>x.k===fa))F.push({k:fa,n:cur.dataset.n,c:0});
+  const h='<option value="">All faults</option>'+F.map(x=>`<option value="${esc(x.k)}" data-n="${esc(x.n)}">${esc(x.n===NOF?tr('No fault written'):tr(x.n))} (${x.c})</option>`).join('');if($('frf')._h!==h){$('frf')._h=h;$('frf').innerHTML=h;$('frf').value=fa}}
+ ['frl','frf'].forEach(i=>$(i).classList.toggle('on',!!$(i).value));
+ const R=ALL.filter(r=>(lv===''||r.lvl===+lv)&&(!fa||r.F.some(n=>fkey(n)===fa))),rev=sum(R,'rev'),pr=sum(R,'pr');
+ $('rpk').innerHTML=kp([['Repairs',R.length],['Revenue',money(rev)],['Parts used',money(sum(R,'pc'))],['Bonuses',money(sum(R,'bo'))],['Profit',money(pr)],['Per repair',R.length?money(pr/R.length):'–'],['Margin',pct(pr,rev)]]);
+ const g={};R.forEach(r=>{const x=g[r.who]||(g[r.who]={id:r.who,name:r.name,L:[]});x.L.push(r)});const G=Object.values(g).sort((a,b)=>b.L.length-a.L.length||sum(b.L,'rev')-sum(a.L,'rev'));
  const line=(n,L,b,w)=>`<tr${b?' style="font-weight:700"':''}${w!=null?` data-w="${esc(w)}" class="${w===SELW?'sel':''}"`:''}><td>${esc(n)}</td>${[0,1,2,3].map(l=>`<td class="n">${L.filter(r=>r.lvl===l).length}</td>`).join('')}<td class="n"><b>${L.length}</b></td><td class="n">${money(sum(L,'rev'))}</td><td class="n">${money(sum(L,'pc'))}</td><td class="n">${money(sum(L,'bo'))}</td><td class="n">${money(sum(L,'pr'))}</td><td class="n">${L.length?money(sum(L,'pr')/L.length):'–'}</td><td class="n">${pct(sum(L,'pr'),sum(L,'rev'))}</td></tr>`;
- $('rpt').tBodies[0].innerHTML=Object.values(g).sort((a,b)=>sum(b.L,'pr')-sum(a.L,'pr')).map(x=>line(x.name,x.L,0,x.id)).join('')+(R.length?line('Total',R,1):'<tr><td colspan="12">No delivered repairs in this period.</td></tr>');
- $('rpt').querySelectorAll('[data-w]').forEach(tr=>tr.onclick=()=>{SELW=SELW===tr.dataset.w?null:tr.dataset.w;draw()});
- const sw=g[SELW];$('rpd').hidden=!sw;if(sw){$('rpdt').textContent=sw.name+' · '+sw.L.length+' repairs · bonus '+money(sum(sw.L,'bo'));$('rpdl').tBodies[0].innerHTML=[...sw.L].sort((a,b)=>a.d<b.d?1:-1).map(r=>`<tr><td><b>${esc(r.t.code||'')}</b>${r.t.isReturn?' <small>↩ warranty</small>':''}</td><td>${esc(r.t.model||'')}</td><td>${LV[r.lvl]}</td><td>${r.d}</td><td class="n">${money(r.rev)}</td><td class="n">${money(r.pc)}</td><td class="n">${money(r.bo)}</td><td class="n">${money(r.pr)}</td></tr>`).join('')}
+ $('rpt').tBodies[0].innerHTML=G.map(x=>line(x.name,x.L,0,x.id)).join('')+(R.length?line('Total',R,1):'<tr><td colspan="12">No delivered repairs in this period.</td></tr>');
+ $('rpt').querySelectorAll('[data-w]').forEach(tr=>tr.onclick=()=>{SELW=SELW===tr.dataset.w?null:tr.dataset.w;FULL=false;draw();if(SELW)$('rpd').scrollIntoView({behavior:'smooth',block:'nearest'})});
+ const sw=g[SELW];$('rpd').hidden=!sw;if(sw)detail(sw);
+ $('rpf').tBodies[0].innerHTML=frow(R,10);$('rpfn').hidden=!R.some(r=>r.F.length>1);
  $('rpl').tBodies[0].innerHTML=[0,1,2,3].map(l=>{const L=R.filter(r=>r.lvl===l);return `<tr><td>${LV[l]}</td><td class="n">${L.length}</td><td class="n">${money(sum(L,'rev'))}</td><td class="n">${money(sum(L,'pr'))}</td><td class="n">${L.length?money(sum(L,'pr')/L.length):'–'}</td></tr>`}).join('');
- $('rpw').tBodies[0].innerHTML=[...R].sort((a,b)=>a.pr-b.pr).slice(0,8).map(r=>`<tr><td>${esc(r.t.code||'')}${r.t.isReturn?' <small>↩</small>':''}</td><td>${esc(r.t.model||'')}</td><td>${esc(r.name)}</td><td class="n">${money(r.rev)}</td><td class="n">${money(r.pc)}</td><td class="n">${money(r.bo)}</td><td class="n"><b style="color:${r.pr<0?'#dc2626':'inherit'}">${money(r.pr)}</b></td></tr>`).join('')||'<tr><td colspan="7">–</td></tr>'}
+ $('rpw').tBodies[0].innerHTML=[...R].sort((a,b)=>a.pr-b.pr).slice(0,8).map(r=>`<tr><td>${esc(r.t.code||'')}${r.t.isReturn?' <small>↩</small>':''}</td><td>${esc(r.t.model||'')}</td><td>${esc(r.name)}</td><td class="n">${money(r.rev)}</td><td class="n">${money(r.pc)}</td><td class="n">${money(r.bo)}</td><td class="n"><b style="color:${r.pr<0?'#dc2626':'inherit'}">${money(r.pr)}</b></td></tr>`).join('')||'<tr><td colspan="7">–</td></tr>';
+ OUT={R,G,sw}}
+function detail(x){const L=x.L,wr=L.filter(r=>r.t.isReturn).length,pr=sum(L,'pr'),own=x.id!=='—';$('rpdt').textContent=x.name;$('rpdp').textContent=$('sf').value+' → '+$('st').value;
+ $('rpdk').innerHTML=kp([['Repairs',L.length],['Revenue',money(sum(L,'rev'))],['Bonus',money(sum(L,'bo'))],['Profit',money(pr)],...(wr?[['Warranty returns (no bonus)',wr]]:[])]);
+ $('rpdf').tBodies[0].innerHTML=frow(L,15);
+ $('rpdv').tBodies[0].innerHTML=[0,1,2,3].map(l=>{const Q=L.filter(r=>r.lvl===l);return `<tr><td>${LV[l]}</td><td class="n">${Q.length}</td><td class="n">${money(sum(Q,'rev'))}</td><td class="n">${own?money(rateOf(BN,x.id,l)):'–'}</td><td class="n"><b>${money(sum(Q,'bo'))}</b></td></tr>`}).join('');
+ $('rpda').hidden=FULL||L.length<=MAXL;
+ $('rpdl').tBodies[0].innerHTML=[...L].sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0).slice(0,FULL?L.length:MAXL).map(r=>`<tr><td><b>${esc(r.t.code||'')}</b>${r.t.isReturn?' <small>↩ warranty</small>':''}</td><td>${esc(r.t.model||'')}</td><td>${esc(r.F.map(n=>n===NOF?n:tr(n)).join(' + '))}</td><td>${LV[r.lvl]}</td><td>${r.d}</td><td class="n">${money(r.rev)}</td><td class="n">${money(r.pc)}</td><td class="n">${money(r.bo)}</td><td class="n">${money(r.pr)}</td></tr>`).join('')}
+$('rpdx').onclick=()=>{SELW=null;draw()};$('rpda').onclick=()=>{FULL=true;draw()};['frl','frf'].forEach(i=>$(i).onchange=draw);
+/* Print / Excel at the top of the page, for this tab */
+document.addEventListener('stats:out',e=>{if(!OUT)return;const per=$('sf').value+' → '+$('st').value,flt=['frl','frf'].filter(i=>$(i).value).map(i=>$(i).selectedOptions[0].text).join(' · '),{R,G,sw}=OUT;
+ if(e.detail==='p'){$('pa').innerHTML=`<h2>${esc(tr('Repairs & technicians'))} ${per}${flt?' · '+esc(flt):''}</h2>`+$('rpt').outerHTML+(sw?`<h2 style="margin-top:12px">${esc(sw.name)}</h2>`+$('rpdf').outerHTML+'<br>'+$('rpdv').outerHTML:'<br>'+$('rpf').outerHTML);let st=$('ps');if(!st){st=document.createElement('style');st.id='ps';document.head.appendChild(st)}st.textContent='@page{size:A4 landscape;margin:10mm}';setTimeout(()=>rdPrint('report'),150);return}
+ const wb=XLSX.utils.book_new(),add=(n,a)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(a),n),n=(L,l)=>L.filter(r=>r.lvl===l).length;
+ add('Technicians',[['Technician','L0','L1','L2','L3','Repairs','Revenue','Parts','Bonus','Profit'],...G.map(x=>[x.name,...[0,1,2,3].map(l=>n(x.L,l)),x.L.length,sum(x.L,'rev'),sum(x.L,'pc'),sum(x.L,'bo'),sum(x.L,'pr')])]);
+ add('Faults',[['Technician','Fault','Repairs','Revenue','Bonus'],...G.flatMap(x=>faults(x.L).map(f=>[x.name,f.n,f.c,f.rev,f.bo]))]);
+ add('Repairs',[['Ticket','Technician','Device','Fault','Level','Handed over','Price','Parts','Bonus','Profit'],...R.map(r=>[r.t.code,r.name,r.t.model||'',r.F.join(' + '),'L'+r.lvl,r.d,r.rev,r.pc,r.bo,r.pr])]);XLSX.writeFile(wb,'technicians.xlsx')});
 start(()=>{/* profit is for managers and admins only, even if Access rights open Statistics to others */if(!['manager','admin'].includes(role)){$('rpc').remove();return}
- onSnapshot(query(collection(db,'tickets'),where('status','==','returned')),s=>{TK=s.docs.map(d=>d.data());draw()},()=>{});
- onSnapshot(doc(db,'settings','bonus'),s=>{BN={rates:[0,0,0,0],overrides:{},...(s.data()||{})};draw();drawBn()},()=>{});
- onSnapshot(collection(db,'technicians'),s=>{TS=s.docs.map(d=>({...d.data(),id:d.id})).filter(t=>t.active!==false).sort((a,b)=>(a.name||'').localeCompare(b.name||''));drawBn()},()=>{});
- document.addEventListener('stats:range',draw)});
+ ON=true;onSnapshot(doc(db,'settings','bonus'),s=>{BN={rates:[0,0,0,0],overrides:{},...(s.data()||{})};draw();drawBn()},()=>{});
+ document.addEventListener('stats:range',draw);draw()});
 /* bonus per repair level: shown here, set in Team → Pay & bonuses (one place) */
 function drawBn(){$('bnsum').textContent='· '+[0,1,2,3].map(i=>'L'+i+' '+money(num(BN.rates[i]))).join(' · ')}
 $('bng').onclick=()=>goPage('techreport.html');

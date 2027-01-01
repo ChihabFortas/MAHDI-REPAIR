@@ -779,6 +779,29 @@ Number of sales|Nombre de ventes|عدد المبيعات
 🏅 Bonus per repair level|🏅 Prime par niveau de réparation|🏅 المكافأة حسب مستوى الإصلاح
 Bonus per repair level|Prime par niveau de réparation|المكافأة حسب مستوى الإصلاح
 Save amounts|Enregistrer les montants|حفظ المبالغ
+Parts|Pièces|القطع
+↺ Clear filters|↺ Effacer les filtres|↺ مسح الفلاتر
+(empty = this year)|(vide = cette année)|(فارغ = هذه السنة)
+↩ warranty|↩ garantie|↩ ضمان
+All levels|Tous les niveaux|كل المستويات
+All faults|Toutes les pannes|كل الأعطال
+No fault written|Panne non indiquée|عطل غير مكتوب
+Most frequent faults|Pannes les plus fréquentes|الأعطال الأكثر تكراراً
+Most frequent faults (all technicians)|Pannes les plus fréquentes (tous les techniciens)|الأعطال الأكثر تكراراً (كل الفنيين)
+All technicians by level|Tous les techniciens par niveau|كل الفنيين حسب المستوى
+Repairs by level|Réparations par niveau|الإصلاحات حسب المستوى
+Repair list|Liste des réparations|قائمة الإصلاحات
+Show the full list|Afficher toute la liste|عرض القائمة كاملة
+Share|Part|النسبة
+L0 · Basic|L0 · Basique|L0 · بسيط
+L1 · Normal|L1 · Normal|L1 · عادي
+L2 · Difficult|L2 · Difficile|L2 · صعب
+L3 · Most difficult|L3 · Très difficile|L3 · الأصعب
+✕ Close|✕ Fermer|✕ إغلاق
+Loading…|Chargement…|جارٍ التحميل…
+No delivered repairs in this period.|Aucune réparation remise dans cette période.|لا توجد إصلاحات مسلّمة في هذه الفترة.
+Repairs handed over in the period above. Click a technician to see their most frequent faults, revenue and bonus. Profit = price − parts used (purchase price) − bonus; warranty returns count as cost.|Réparations remises au client dans la période ci-dessus. Cliquez sur un technicien pour voir ses pannes les plus fréquentes, le chiffre d'affaires et la prime. Bénéfice = prix − pièces utilisées (prix d'achat) − prime ; les retours garantie comptent comme un coût.|الإصلاحات المسلّمة للزبون في الفترة المختارة أعلاه. اضغط على فني لرؤية أكثر الأعطال التي أصلحها والإيرادات والمكافأة. الربح = السعر − القطع المستعملة (سعر الشراء) − المكافأة؛ ورجوع الضمان يُحسب كتكلفة.
+A repair with several faults is counted once under each of its faults, so the fault lines can add up to more than the total.|Une réparation avec plusieurs pannes est comptée une fois pour chacune ; la somme des lignes peut donc dépasser le total.|الإصلاح الذي فيه عدة أعطال يُحسب مرة تحت كل عطل، لذلك قد يفوق مجموع الأسطر المجموع الكلي.
 Set the amounts in Statistics → Repairs & technicians|Régler les montants dans Statistiques → Réparations & techniciens|حدد المبالغ في الإحصائيات ← الإصلاحات والفنيون
 Postal account (CCP)|Compte postal (CCP)|حساب بريدي (CCP)
 Destination|Destination|الوجهة

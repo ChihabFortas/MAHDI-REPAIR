@@ -6,6 +6,12 @@ All changes to Mahdi Repair, newest first. Since v73 the deploy numbers each upd
 
 # After v73
 
+## Statistics: each technician's repairs, faults, revenue and bonus (faster page)
+- *Statistics → 🔧 Repairs & technicians*: technicians are listed by number of repairs. **Click a technician** to see their most frequent faults (times, share, revenue, bonus), their repairs, revenue and bonus per level, and the repair list with the fault of each one.
+- Two new filters: **Repair level** (L0–L3) and **Fault type** (the faults of the period, most frequent first). They apply to every figure of the tab. Print and Excel now give this tab's own tables.
+- Who gets a repair and when it counts is the same rule as *Team → Pay & bonuses* (`handedRepair()`): handed over, in the handover period. A repair with no technician earns no bonus. A repair with several faults counts once under each fault.
+- **Faster**: only the chosen period is downloaded (repairs, sales, receiving notes, losses, returns) instead of all handed-over tickets since the start, and the technicians tab no longer waits for products, customers and sales. Test: `node tests/stats-tabs.test.cjs`.
+
 ## Tickets load by day or month (faster app)
 - **Reception desk** no longer downloads every ticket ever made. A row of **date buttons above the statuses**: Today, **Last 7 days** (default), This month, Last month, Choose a day, Choose a month, All tickets. The list and the status numbers follow it: **picked-up tickets by the moment the customer picked them up**, the others by the date received. The list is in that order too, newest first, and a picked-up ticket shows its pickup date and time in the Delivery column. The choice is remembered on the device, except a chosen day or month and “All tickets”.
 - **Open repairs from outside the period** are never lost: the orange button **Other open repairs (N)** in the same row counts them and shows them with one tap. The pickup reminder and the delivery estimate still use every open repair.
